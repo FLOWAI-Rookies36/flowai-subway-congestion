@@ -1,0 +1,16632 @@
+{
+"source": "Seoul_subway_linemap_ko.svg — IRTC1015, Wikimedia Commons, Public Domain (https://commons.wikimedia.org/wiki/File:Seoul_subway_linemap_ko.svg)",
+"svg": "linemap_ko.svg",
+"count": 656,
+"excludedGreyLabels": [
+"학익"
+],
+"droppedMarkers": [
+[
+"line",
+620,
+3625
+]
+],
+"stations": [
+{
+"id": "K000",
+"name": "보라매병원",
+"aliases": [],
+"x": 2785.5,
+"y": 3138,
+"r": 10,
+"transfer": false,
+"lines": [
+"신림선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 42
+}
+],
+"svgTexts": [
+29
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K001",
+"name": "응봉",
+"aliases": [],
+"x": 3608.9,
+"y": 2548,
+"r": 10,
+"transfer": false,
+"lines": [
+"경의중앙선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 483
+}
+],
+"svgTexts": [
+30
+],
+"csvName": "응봉",
+"codes": {
+"경의중앙선": "K115"
+}
+},
+{
+"id": "K002",
+"name": "한양대",
+"aliases": [],
+"x": 3700,
+"y": 2548,
+"r": 10,
+"transfer": false,
+"lines": [
+"2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 434
+}
+],
+"svgTexts": [
+31
+],
+"csvName": "한양대",
+"codes": {
+"2호선": "209"
+}
+},
+{
+"id": "K003",
+"name": "영등포시장",
+"aliases": [],
+"x": 2628,
+"y": 2808,
+"r": 10,
+"transfer": false,
+"lines": [
+"5호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 323
+}
+],
+"svgTexts": [
+32
+],
+"csvName": "영등포시장",
+"codes": {
+"5호선": "524"
+}
+},
+{
+"id": "K004",
+"name": "을지로3가",
+"aliases": [],
+"x": 3275.9,
+"y": 2411.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"2호선",
+"3호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 13
+}
+],
+"svgTexts": [
+33
+],
+"csvName": "을지로3가",
+"codes": {
+"3호선": "330",
+"2호선": "203"
+}
+},
+{
+"id": "K005",
+"name": "을지로4가",
+"aliases": [],
+"x": 3347.9,
+"y": 2411.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"2호선",
+"5호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 12
+}
+],
+"svgTexts": [
+34
+],
+"csvName": "을지로4가",
+"codes": {
+"5호선": "535",
+"2호선": "204"
+}
+},
+{
+"id": "K006",
+"name": "동대문역사문화공원",
+"aliases": [],
+"x": 3419.9,
+"y": 2417.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"2호선",
+"4호선",
+"5호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 10
+}
+],
+"svgTexts": [
+35
+],
+"csvName": "동대문역사문화공원",
+"codes": {
+"5호선": "536",
+"2호선": "205",
+"4호선": "422"
+}
+},
+{
+"id": "K007",
+"name": "신설동",
+"aliases": [],
+"x": 3600.9,
+"y": 2338.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"1호선",
+"2호선",
+"우이신설선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 6
+}
+],
+"svgTexts": [
+36
+],
+"csvName": "신설동",
+"codes": {
+"우이신설선": "953",
+"2호선": "211-4",
+"1호선": "126"
+}
+},
+{
+"id": "K008",
+"name": "성남",
+"aliases": [],
+"x": 4284.8,
+"y": 4104,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"GTX-A",
+"경강선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 34
+}
+],
+"svgTexts": [
+37
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K009",
+"name": "광화문",
+"aliases": [],
+"x": 3156,
+"y": 2304,
+"r": 10,
+"transfer": false,
+"lines": [
+"5호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 327
+}
+],
+"svgTexts": [
+38
+],
+"csvName": "광화문",
+"codes": {
+"5호선": "533"
+}
+},
+{
+"id": "K010",
+"name": "서대문",
+"aliases": [],
+"x": 3060,
+"y": 2396,
+"r": 10,
+"transfer": false,
+"lines": [
+"5호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 326
+}
+],
+"svgTexts": [
+39
+],
+"csvName": "서대문",
+"codes": {
+"5호선": "532"
+}
+},
+{
+"id": "K011",
+"name": "불광",
+"aliases": [],
+"x": 2843.9,
+"y": 1979.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"3호선",
+"6호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 98
+}
+],
+"svgTexts": [
+40
+],
+"csvName": "불광",
+"codes": {
+"6호선": "612",
+"3호선": "322"
+}
+},
+{
+"id": "K012",
+"name": "시청",
+"aliases": [],
+"x": 3167.9,
+"y": 2411.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"1호선",
+"2호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 0
+}
+],
+"svgTexts": [
+41
+],
+"csvName": "시청",
+"codes": {
+"2호선": "201",
+"1호선": "132"
+}
+},
+{
+"id": "K013",
+"name": "화정",
+"aliases": [],
+"x": 2072,
+"y": 1728,
+"r": 10,
+"transfer": false,
+"lines": [
+"3호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 401
+}
+],
+"svgTexts": [
+42
+],
+"csvName": "화정",
+"codes": {
+"3호선": "316"
+}
+},
+{
+"id": "K014",
+"name": "경기광주",
+"aliases": [],
+"x": 5374,
+"y": 4042,
+"r": 10,
+"transfer": false,
+"lines": [
+"경강선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 162
+}
+],
+"svgTexts": [
+69
+],
+"csvName": "경기광주",
+"codes": {
+"경강선": "K413"
+}
+},
+{
+"id": "K015",
+"name": "금곡",
+"aliases": [],
+"x": 4970.5,
+"y": 1728,
+"r": 10,
+"transfer": false,
+"lines": [
+"경춘선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 455
+}
+],
+"svgTexts": [
+70
+],
+"csvName": "금곡",
+"codes": {
+"경춘선": "P127"
+}
+},
+{
+"id": "K016",
+"name": "퇴계원",
+"aliases": [],
+"x": 4514.5,
+"y": 1584,
+"r": 10,
+"transfer": false,
+"lines": [
+"경춘선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 440
+}
+],
+"svgTexts": [
+71
+],
+"csvName": "퇴계원",
+"codes": {
+"경춘선": "P125"
+}
+},
+{
+"id": "K017",
+"name": "갈매",
+"aliases": [],
+"x": 4274,
+"y": 1774,
+"r": 10,
+"transfer": false,
+"lines": [
+"경춘선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 441
+}
+],
+"svgTexts": [
+72
+],
+"csvName": "갈매",
+"codes": {
+"경춘선": "P123"
+}
+},
+{
+"id": "K018",
+"name": "별내",
+"aliases": [],
+"x": 4392,
+"y": 1656,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"8호선",
+"경춘선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 40
+}
+],
+"svgTexts": [
+73
+],
+"csvName": "별내",
+"codes": {
+"경춘선": "P124"
+}
+},
+{
+"id": "K019",
+"name": "사릉",
+"aliases": [],
+"x": 4792.8,
+"y": 1588.8,
+"r": 10,
+"transfer": false,
+"lines": [
+"경춘선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 456
+}
+],
+"svgTexts": [
+74
+],
+"csvName": "사릉",
+"codes": {
+"경춘선": "P126"
+}
+},
+{
+"id": "K020",
+"name": "병점",
+"aliases": [],
+"x": 3600,
+"y": 5940,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 79
+}
+],
+"svgTexts": [
+75
+],
+"csvName": "병점",
+"codes": {
+"1호선": "P157"
+}
+},
+{
+"id": "K021",
+"name": "세류",
+"aliases": [],
+"x": 3524,
+"y": 5540,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 528
+}
+],
+"svgTexts": [
+76
+],
+"csvName": "세류",
+"codes": {
+"1호선": "P156"
+}
+},
+{
+"id": "K022",
+"name": "화서",
+"aliases": [],
+"x": 3216,
+"y": 5232,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 526
+}
+],
+"svgTexts": [
+77
+],
+"csvName": "화서",
+"codes": {
+"1호선": "P154"
+}
+},
+{
+"id": "K023",
+"name": "성균관대",
+"aliases": [],
+"x": 3080,
+"y": 5096,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 567
+}
+],
+"svgTexts": [
+78
+],
+"csvName": "성균관대",
+"codes": {
+"1호선": "P153"
+}
+},
+{
+"id": "K024",
+"name": "세마",
+"aliases": [],
+"x": 3752,
+"y": 6228,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 529
+}
+],
+"svgTexts": [
+79
+],
+"csvName": "세마",
+"codes": {
+"1호선": "P158"
+}
+},
+{
+"id": "K025",
+"name": "서동탄",
+"aliases": [],
+"x": 3741.2,
+"y": 6081.2,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 530
+}
+],
+"svgTexts": [
+80
+],
+"csvName": "서동탄",
+"codes": {
+"1호선": "P157-1"
+}
+},
+{
+"id": "K026",
+"name": "동탄",
+"aliases": [],
+"x": 4070.8,
+"y": 6009.2,
+"r": 10,
+"transfer": false,
+"lines": [
+"GTX-A"
+],
+"svg": [
+{
+"tag": "line",
+"i": 26
+}
+],
+"svgTexts": [
+81
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K027",
+"name": "오산대",
+"aliases": [],
+"x": 3800.6,
+"y": 6228,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 531
+}
+],
+"svgTexts": [
+82
+],
+"csvName": "오산대",
+"codes": {
+"1호선": "P159"
+}
+},
+{
+"id": "K028",
+"name": "오산",
+"aliases": [],
+"x": 3849.3,
+"y": 6228,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 532
+}
+],
+"svgTexts": [
+83
+],
+"csvName": "오산",
+"codes": {
+"1호선": "P160"
+}
+},
+{
+"id": "K029",
+"name": "진위",
+"aliases": [],
+"x": 3897.9,
+"y": 6228,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 533
+}
+],
+"svgTexts": [
+84
+],
+"csvName": "진위",
+"codes": {
+"1호선": "P161"
+}
+},
+{
+"id": "K030",
+"name": "송탄",
+"aliases": [],
+"x": 3946.5,
+"y": 6228,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 534
+}
+],
+"svgTexts": [
+85
+],
+"csvName": "송탄",
+"codes": {
+"1호선": "P162"
+}
+},
+{
+"id": "K031",
+"name": "서정리",
+"aliases": [],
+"x": 3995.2,
+"y": 6228,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 535
+}
+],
+"svgTexts": [
+86
+],
+"csvName": "서정리",
+"codes": {
+"1호선": "P163"
+}
+},
+{
+"id": "K032",
+"name": "평택지제",
+"aliases": [],
+"x": 4043.8,
+"y": 6228,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 536
+}
+],
+"svgTexts": [
+87
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K033",
+"name": "평택",
+"aliases": [],
+"x": 4092.4,
+"y": 6228,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 537
+}
+],
+"svgTexts": [
+88
+],
+"csvName": "평택",
+"codes": {
+"1호선": "P165"
+}
+},
+{
+"id": "K034",
+"name": "성환",
+"aliases": [],
+"x": 4141.0,
+"y": 6228,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 538
+}
+],
+"svgTexts": [
+89
+],
+"csvName": "성환",
+"codes": {
+"1호선": "P166"
+}
+},
+{
+"id": "K035",
+"name": "직산",
+"aliases": [],
+"x": 4189.7,
+"y": 6228,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 539
+}
+],
+"svgTexts": [
+90
+],
+"csvName": "직산",
+"codes": {
+"1호선": "P167"
+}
+},
+{
+"id": "K036",
+"name": "두정",
+"aliases": [],
+"x": 4238.3,
+"y": 6228,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 540
+}
+],
+"svgTexts": [
+91
+],
+"csvName": "두정",
+"codes": {
+"1호선": "P168"
+}
+},
+{
+"id": "K037",
+"name": "천안",
+"aliases": [],
+"x": 4286.9,
+"y": 6228,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 541
+}
+],
+"svgTexts": [
+92
+],
+"csvName": "천안",
+"codes": {
+"1호선": "P169"
+}
+},
+{
+"id": "K038",
+"name": "봉명",
+"aliases": [],
+"x": 4335.6,
+"y": 6228,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 543
+}
+],
+"svgTexts": [
+93
+],
+"csvName": "봉명",
+"codes": {
+"1호선": "P170"
+}
+},
+{
+"id": "K039",
+"name": "쌍용",
+"aliases": [
+"나사렛대"
+],
+"x": 4384.2,
+"y": 6228,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 542
+}
+],
+"svgTexts": [
+94
+],
+"csvName": "쌍용(나사렛대)",
+"codes": {
+"1호선": "P171"
+}
+},
+{
+"id": "K040",
+"name": "아산",
+"aliases": [],
+"x": 4432.8,
+"y": 6228,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 545
+}
+],
+"svgTexts": [
+95
+],
+"csvName": "아산",
+"codes": {
+"1호선": "P172"
+}
+},
+{
+"id": "K041",
+"name": "배방",
+"aliases": [],
+"x": 4530.1,
+"y": 6228,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 544
+}
+],
+"svgTexts": [
+96
+],
+"csvName": "배방",
+"codes": {
+"1호선": "P174"
+}
+},
+{
+"id": "K042",
+"name": "탕정",
+"aliases": [],
+"x": 4481.4,
+"y": 6236,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 566
+}
+],
+"svgTexts": [
+97
+],
+"csvName": "탕정",
+"codes": {
+"1호선": "P173"
+}
+},
+{
+"id": "K043",
+"name": "신창",
+"aliases": [],
+"x": 4676,
+"y": 6228,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 547
+}
+],
+"svgTexts": [
+98
+],
+"csvName": "신창",
+"codes": {
+"1호선": "P177"
+}
+},
+{
+"id": "K044",
+"name": "온양온천",
+"aliases": [],
+"x": 4627.3,
+"y": 6228,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 546
+}
+],
+"svgTexts": [
+99
+],
+"csvName": "온양온천",
+"codes": {
+"1호선": "P176"
+}
+},
+{
+"id": "K045",
+"name": "수원",
+"aliases": [],
+"x": 3348.1,
+"y": 5364.4,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"1호선",
+"수인분당선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 78
+}
+],
+"svgTexts": [
+100
+],
+"csvName": "수원",
+"codes": {
+"1호선": "P155",
+"수인분당선": "K245"
+}
+},
+{
+"id": "K046",
+"name": "고색",
+"aliases": [],
+"x": 3214.6,
+"y": 5508.7,
+"r": 10,
+"transfer": false,
+"lines": [
+"수인분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 171
+}
+],
+"svgTexts": [
+101
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K047",
+"name": "오목천",
+"aliases": [],
+"x": 3092.2,
+"y": 5552,
+"r": 10,
+"transfer": false,
+"lines": [
+"수인분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 170
+}
+],
+"svgTexts": [
+102
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K048",
+"name": "어천",
+"aliases": [],
+"x": 2640.5,
+"y": 5552,
+"r": 10,
+"transfer": false,
+"lines": [
+"수인분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 172
+}
+],
+"svgTexts": [
+103
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K049",
+"name": "야목",
+"aliases": [],
+"x": 2431.3,
+"y": 5408.0,
+"r": 10,
+"transfer": false,
+"lines": [
+"수인분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 173
+}
+],
+"svgTexts": [
+104
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K050",
+"name": "사리",
+"aliases": [],
+"x": 2224,
+"y": 5102,
+"r": 10,
+"transfer": false,
+"lines": [
+"수인분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 174
+}
+],
+"svgTexts": [
+105
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K051",
+"name": "매교",
+"aliases": [],
+"x": 3482,
+"y": 5364,
+"r": 10,
+"transfer": false,
+"lines": [
+"수인분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 204
+}
+],
+"svgTexts": [
+106
+],
+"csvName": "매교",
+"codes": {
+"수인분당선": "K244"
+}
+},
+{
+"id": "K052",
+"name": "수원시청",
+"aliases": [],
+"x": 3583.6,
+"y": 5419.6,
+"r": 10,
+"transfer": false,
+"lines": [
+"수인분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 208
+}
+],
+"svgTexts": [
+107
+],
+"csvName": "수원시청",
+"codes": {
+"수인분당선": "K243"
+}
+},
+{
+"id": "K053",
+"name": "매탄권선",
+"aliases": [],
+"x": 3670.8,
+"y": 5506.8,
+"r": 10,
+"transfer": false,
+"lines": [
+"수인분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 207
+}
+],
+"svgTexts": [
+108
+],
+"csvName": "매탄권선",
+"codes": {
+"수인분당선": "K242"
+}
+},
+{
+"id": "K054",
+"name": "망포",
+"aliases": [],
+"x": 3807.5,
+"y": 5544,
+"r": 10,
+"transfer": false,
+"lines": [
+"수인분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 203
+}
+],
+"svgTexts": [
+109
+],
+"csvName": "망포",
+"codes": {
+"수인분당선": "K241"
+}
+},
+{
+"id": "K055",
+"name": "영통",
+"aliases": [],
+"x": 3922.0,
+"y": 5510.0,
+"r": 10,
+"transfer": false,
+"lines": [
+"수인분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 206
+}
+],
+"svgTexts": [
+110
+],
+"csvName": "영통",
+"codes": {
+"수인분당선": "K240"
+}
+},
+{
+"id": "K056",
+"name": "청명",
+"aliases": [],
+"x": 3998.8,
+"y": 5433.2,
+"r": 10,
+"transfer": false,
+"lines": [
+"수인분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 205
+}
+],
+"svgTexts": [
+111
+],
+"csvName": "청명",
+"codes": {
+"수인분당선": "K239"
+}
+},
+{
+"id": "K057",
+"name": "상갈",
+"aliases": [],
+"x": 4206,
+"y": 5392,
+"r": 10,
+"transfer": false,
+"lines": [
+"수인분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 202
+}
+],
+"svgTexts": [
+112
+],
+"csvName": "상갈",
+"codes": {
+"수인분당선": "K238"
+}
+},
+{
+"id": "K058",
+"name": "강남대",
+"aliases": [],
+"x": 4356,
+"y": 5292,
+"r": 10,
+"transfer": false,
+"lines": [
+"용인에버라인"
+],
+"svg": [
+{
+"tag": "line",
+"i": 87
+}
+],
+"svgTexts": [
+113
+],
+"csvName": "강남대",
+"codes": {
+"용인에버라인": "Y111"
+}
+},
+{
+"id": "K059",
+"name": "지석",
+"aliases": [],
+"x": 4413.5,
+"y": 5328,
+"r": 10,
+"transfer": false,
+"lines": [
+"용인에버라인"
+],
+"svg": [
+{
+"tag": "line",
+"i": 78
+}
+],
+"svgTexts": [
+114
+],
+"csvName": "지석",
+"codes": {
+"용인에버라인": "Y112"
+}
+},
+{
+"id": "K060",
+"name": "어정",
+"aliases": [],
+"x": 4478,
+"y": 5292,
+"r": 10,
+"transfer": false,
+"lines": [
+"용인에버라인"
+],
+"svg": [
+{
+"tag": "line",
+"i": 77
+}
+],
+"svgTexts": [
+115
+],
+"csvName": "어정",
+"codes": {
+"용인에버라인": "Y113"
+}
+},
+{
+"id": "K061",
+"name": "기흥",
+"aliases": [],
+"x": 4284,
+"y": 5256,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"수인분당선",
+"용인에버라인"
+],
+"svg": [
+{
+"tag": "use",
+"i": 100
+}
+],
+"svgTexts": [
+116
+],
+"csvName": "기흥",
+"codes": {
+"용인에버라인": "Y110",
+"수인분당선": "K237"
+}
+},
+{
+"id": "K062",
+"name": "동백",
+"aliases": [],
+"x": 4534,
+"y": 5330,
+"r": 10,
+"transfer": false,
+"lines": [
+"용인에버라인"
+],
+"svg": [
+{
+"tag": "line",
+"i": 88
+}
+],
+"svgTexts": [
+117
+],
+"csvName": "동백",
+"codes": {
+"용인에버라인": "Y114"
+}
+},
+{
+"id": "K063",
+"name": "초당",
+"aliases": [],
+"x": 4608,
+"y": 5400,
+"r": 10,
+"transfer": false,
+"lines": [
+"용인에버라인"
+],
+"svg": [
+{
+"tag": "line",
+"i": 89
+}
+],
+"svgTexts": [
+118
+],
+"csvName": "초당",
+"codes": {
+"용인에버라인": "Y115"
+}
+},
+{
+"id": "K064",
+"name": "삼가",
+"aliases": [],
+"x": 4680,
+"y": 5580,
+"r": 10,
+"transfer": false,
+"lines": [
+"용인에버라인"
+],
+"svg": [
+{
+"tag": "line",
+"i": 90
+}
+],
+"svgTexts": [
+119
+],
+"csvName": "삼가",
+"codes": {
+"용인에버라인": "Y116"
+}
+},
+{
+"id": "K065",
+"name": "시청·용인대",
+"aliases": [],
+"x": 4752,
+"y": 5616,
+"r": 10,
+"transfer": false,
+"lines": [
+"용인에버라인"
+],
+"svg": [
+{
+"tag": "line",
+"i": 79
+}
+],
+"svgTexts": [
+120
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K066",
+"name": "명지대",
+"aliases": [],
+"x": 4860,
+"y": 5616,
+"r": 10,
+"transfer": false,
+"lines": [
+"용인에버라인"
+],
+"svg": [
+{
+"tag": "line",
+"i": 80
+}
+],
+"svgTexts": [
+121
+],
+"csvName": "명지대",
+"codes": {
+"용인에버라인": "Y118"
+}
+},
+{
+"id": "K067",
+"name": "김량장",
+"aliases": [],
+"x": 4932,
+"y": 5616,
+"r": 10,
+"transfer": false,
+"lines": [
+"용인에버라인"
+],
+"svg": [
+{
+"tag": "line",
+"i": 81
+}
+],
+"svgTexts": [
+122
+],
+"csvName": "김량장",
+"codes": {
+"용인에버라인": "Y119"
+}
+},
+{
+"id": "K068",
+"name": "보평",
+"aliases": [],
+"x": 5040,
+"y": 5436,
+"r": 10,
+"transfer": false,
+"lines": [
+"용인에버라인"
+],
+"svg": [
+{
+"tag": "line",
+"i": 82
+}
+],
+"svgTexts": [
+123
+],
+"csvName": "보평",
+"codes": {
+"용인에버라인": "Y123"
+}
+},
+{
+"id": "K069",
+"name": "전대·에버랜드",
+"aliases": [],
+"x": 5114.8,
+"y": 5186.8,
+"r": 10,
+"transfer": false,
+"lines": [
+"용인에버라인"
+],
+"svg": [
+{
+"tag": "line",
+"i": 86
+}
+],
+"svgTexts": [
+124
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K070",
+"name": "고진",
+"aliases": [],
+"x": 5040,
+"y": 5564.8,
+"r": 10,
+"transfer": false,
+"lines": [
+"용인에버라인"
+],
+"svg": [
+{
+"tag": "line",
+"i": 83
+}
+],
+"svgTexts": [
+125
+],
+"csvName": "고진",
+"codes": {
+"용인에버라인": "Y121"
+}
+},
+{
+"id": "K071",
+"name": "용인중앙시장",
+"aliases": [],
+"x": 5014,
+"y": 5606,
+"r": 10,
+"transfer": false,
+"lines": [
+"용인에버라인"
+],
+"svg": [
+{
+"tag": "line",
+"i": 84
+}
+],
+"svgTexts": [
+126
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K072",
+"name": "둔전",
+"aliases": [],
+"x": 5047.1,
+"y": 5356.9,
+"r": 10,
+"transfer": false,
+"lines": [
+"용인에버라인"
+],
+"svg": [
+{
+"tag": "line",
+"i": 85
+}
+],
+"svgTexts": [
+127
+],
+"csvName": "둔전",
+"codes": {
+"용인에버라인": "Y125"
+}
+},
+{
+"id": "K073",
+"name": "신갈",
+"aliases": [],
+"x": 4220,
+"y": 5139.8,
+"r": 10,
+"transfer": false,
+"lines": [
+"수인분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 201
+}
+],
+"svgTexts": [
+128
+],
+"csvName": "신갈",
+"codes": {
+"수인분당선": "K236"
+}
+},
+{
+"id": "K074",
+"name": "광교",
+"aliases": [],
+"x": 3711,
+"y": 5007,
+"r": 10,
+"transfer": false,
+"lines": [
+"신분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 75
+}
+],
+"svgTexts": [
+129
+],
+"csvName": "광교",
+"codes": {
+"신분당선": "D19"
+}
+},
+{
+"id": "K075",
+"name": "상현",
+"aliases": [],
+"x": 3888,
+"y": 5046,
+"r": 10,
+"transfer": false,
+"lines": [
+"신분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 74
+}
+],
+"svgTexts": [
+130
+],
+"csvName": "상현",
+"codes": {
+"신분당선": "D17"
+}
+},
+{
+"id": "K076",
+"name": "성복",
+"aliases": [],
+"x": 4000.4,
+"y": 4891.6,
+"r": 10,
+"transfer": false,
+"lines": [
+"신분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 73
+}
+],
+"svgTexts": [
+131
+],
+"csvName": "성복",
+"codes": {
+"신분당선": "D16"
+}
+},
+{
+"id": "K077",
+"name": "수지구청",
+"aliases": [],
+"x": 4104,
+"y": 4788,
+"r": 10,
+"transfer": false,
+"lines": [
+"신분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 72
+}
+],
+"svgTexts": [
+132
+],
+"csvName": "수지구청",
+"codes": {
+"신분당선": "D15"
+}
+},
+{
+"id": "K078",
+"name": "동천",
+"aliases": [],
+"x": 4140,
+"y": 4674,
+"r": 10,
+"transfer": false,
+"lines": [
+"신분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 69
+}
+],
+"svgTexts": [
+133
+],
+"csvName": "동천",
+"codes": {
+"신분당선": "D14"
+}
+},
+{
+"id": "K079",
+"name": "광교중앙",
+"aliases": [],
+"x": 3780,
+"y": 5112,
+"r": 10,
+"transfer": false,
+"lines": [
+"신분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 76
+}
+],
+"svgTexts": [
+134
+],
+"csvName": "광교중앙",
+"codes": {
+"신분당선": "D18"
+}
+},
+{
+"id": "K080",
+"name": "구성",
+"aliases": [],
+"x": 4212,
+"y": 5040,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"GTX-A",
+"수인분당선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 101
+}
+],
+"svgTexts": [
+135
+],
+"csvName": "구성",
+"codes": {
+"수인분당선": "K235"
+}
+},
+{
+"id": "K081",
+"name": "금정",
+"aliases": [],
+"x": 2916.9,
+"y": 4282.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"1호선",
+"4호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 77
+}
+],
+"svgTexts": [
+136
+],
+"csvName": "금정",
+"codes": {
+"1호선": "P149",
+"4호선": "443"
+}
+},
+{
+"id": "K082",
+"name": "금천구청",
+"aliases": [],
+"x": 2447.9,
+"y": 3491.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 76
+}
+],
+"svgTexts": [
+137
+],
+"csvName": "금천구청",
+"codes": {
+"1호선": "P144"
+}
+},
+{
+"id": "K083",
+"name": "구로",
+"aliases": [],
+"x": 2447.9,
+"y": 3059.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 71
+}
+],
+"svgTexts": [
+138
+],
+"csvName": "구로",
+"codes": {
+"1호선": "141"
+}
+},
+{
+"id": "K084",
+"name": "신도림",
+"aliases": [],
+"x": 2555.9,
+"y": 2951.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"1호선",
+"2호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 80
+}
+],
+"svgTexts": [
+139
+],
+"csvName": "신도림",
+"codes": {
+"2호선": "234",
+"1호선": "140"
+}
+},
+{
+"id": "K085",
+"name": "온수",
+"aliases": [],
+"x": 1979.9,
+"y": 3095.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"1호선",
+"7호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 73
+}
+],
+"svgTexts": [
+140
+],
+"csvName": "온수",
+"codes": {
+"7호선": "750",
+"1호선": "145"
+}
+},
+{
+"id": "K086",
+"name": "가산디지털단지",
+"aliases": [],
+"x": 2447.9,
+"y": 3239.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"1호선",
+"7호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 72
+}
+],
+"svgTexts": [
+141
+],
+"csvName": "가산디지털단지",
+"codes": {
+"7호선": "746",
+"1호선": "P142"
+}
+},
+{
+"id": "K087",
+"name": "서울역",
+"aliases": [],
+"x": 3167.9,
+"y": 2519.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"1호선",
+"4호선",
+"GTX-A",
+"경의중앙선",
+"공항철도"
+],
+"svg": [
+{
+"tag": "use",
+"i": 3
+}
+],
+"svgTexts": [
+142
+],
+"csvName": "서울",
+"codes": {
+"공항철도": "A01",
+"1호선": "133",
+"4호선": "426"
+}
+},
+{
+"id": "K088",
+"name": "연신내",
+"aliases": [],
+"x": 2771.9,
+"y": 1907.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"3호선",
+"6호선",
+"GTX-A"
+],
+"svg": [
+{
+"tag": "use",
+"i": 99
+}
+],
+"svgTexts": [
+143
+],
+"csvName": "연신내",
+"codes": {
+"6호선": "614",
+"3호선": "321"
+}
+},
+{
+"id": "K089",
+"name": "충정로",
+"aliases": [],
+"x": 3059.8,
+"y": 2483.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"2호선",
+"5호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 1
+}
+],
+"svgTexts": [
+144
+],
+"csvName": "충정로",
+"codes": {
+"5호선": "531",
+"2호선": "243"
+}
+},
+{
+"id": "K090",
+"name": "의왕",
+"aliases": [],
+"x": 2952,
+"y": 4816,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 565
+}
+],
+"svgTexts": [
+145
+],
+"csvName": "의왕",
+"codes": {
+"1호선": "P152"
+}
+},
+{
+"id": "K091",
+"name": "군포",
+"aliases": [],
+"x": 2952,
+"y": 4504,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 563
+}
+],
+"svgTexts": [
+146
+],
+"csvName": "군포",
+"codes": {
+"1호선": "P150"
+}
+},
+{
+"id": "K092",
+"name": "명학",
+"aliases": [],
+"x": 2824.0,
+"y": 4192.0,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 527
+}
+],
+"svgTexts": [
+147
+],
+"csvName": "명학",
+"codes": {
+"1호선": "P148"
+}
+},
+{
+"id": "K093",
+"name": "안양",
+"aliases": [],
+"x": 2692,
+"y": 4060,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 508
+}
+],
+"svgTexts": [
+148
+],
+"csvName": "안양",
+"codes": {
+"1호선": "P147"
+}
+},
+{
+"id": "K094",
+"name": "관악",
+"aliases": [],
+"x": 2564,
+"y": 3932,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 509
+}
+],
+"svgTexts": [
+149
+],
+"csvName": "관악",
+"codes": {
+"1호선": "P146"
+}
+},
+{
+"id": "K095",
+"name": "석수",
+"aliases": [],
+"x": 2448,
+"y": 3720,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 562
+}
+],
+"svgTexts": [
+150
+],
+"csvName": "석수",
+"codes": {
+"1호선": "P145"
+}
+},
+{
+"id": "K096",
+"name": "구일",
+"aliases": [],
+"x": 2370,
+"y": 3060,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 559
+}
+],
+"svgTexts": [
+151
+],
+"csvName": "구일",
+"codes": {
+"1호선": "142"
+}
+},
+{
+"id": "K097",
+"name": "철산",
+"aliases": [],
+"x": 2316,
+"y": 3240,
+"r": 10,
+"transfer": false,
+"lines": [
+"7호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 272
+}
+],
+"svgTexts": [
+152
+],
+"csvName": "철산",
+"codes": {
+"7호선": "747"
+}
+},
+{
+"id": "K098",
+"name": "광명사거리",
+"aliases": [],
+"x": 2228,
+"y": 3240,
+"r": 10,
+"transfer": false,
+"lines": [
+"7호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 273
+}
+],
+"svgTexts": [
+153
+],
+"csvName": "광명사거리",
+"codes": {
+"7호선": "748"
+}
+},
+{
+"id": "K099",
+"name": "개봉",
+"aliases": [],
+"x": 2254,
+"y": 3060,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 560
+}
+],
+"svgTexts": [
+154
+],
+"csvName": "개봉",
+"codes": {
+"1호선": "143"
+}
+},
+{
+"id": "K100",
+"name": "오류동",
+"aliases": [],
+"x": 2150,
+"y": 3060,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 548
+}
+],
+"svgTexts": [
+155
+],
+"csvName": "오류동",
+"codes": {
+"1호선": "144"
+}
+},
+{
+"id": "K101",
+"name": "천왕",
+"aliases": [],
+"x": 2064,
+"y": 3180,
+"r": 10,
+"transfer": false,
+"lines": [
+"7호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 280
+}
+],
+"svgTexts": [
+156
+],
+"csvName": "천왕",
+"codes": {
+"7호선": "749"
+}
+},
+{
+"id": "K102",
+"name": "까치울",
+"aliases": [],
+"x": 1872,
+"y": 2988,
+"r": 10,
+"transfer": false,
+"lines": [
+"7호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 281
+}
+],
+"svgTexts": [
+157
+],
+"csvName": "까치울",
+"codes": {
+"7호선": "751"
+}
+},
+{
+"id": "K103",
+"name": "부천종합운동장",
+"aliases": [],
+"x": 1764,
+"y": 2952,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"7호선",
+"서해선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 74
+}
+],
+"svgTexts": [
+158
+],
+"csvName": "부천종합운동장",
+"codes": {
+"7호선": "752"
+}
+},
+{
+"id": "K104",
+"name": "춘의",
+"aliases": [],
+"x": 1695,
+"y": 2952,
+"r": 10,
+"transfer": false,
+"lines": [
+"7호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 275
+}
+],
+"svgTexts": [
+159
+],
+"csvName": "춘의",
+"codes": {
+"7호선": "753"
+}
+},
+{
+"id": "K105",
+"name": "신중동",
+"aliases": [],
+"x": 1616,
+"y": 2952,
+"r": 10,
+"transfer": false,
+"lines": [
+"7호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 274
+}
+],
+"svgTexts": [
+160
+],
+"csvName": "신중동",
+"codes": {
+"7호선": "754"
+}
+},
+{
+"id": "K106",
+"name": "부천시청",
+"aliases": [],
+"x": 1512,
+"y": 2952,
+"r": 10,
+"transfer": false,
+"lines": [
+"7호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 276
+}
+],
+"svgTexts": [
+161
+],
+"csvName": "부천시청",
+"codes": {
+"7호선": "755"
+}
+},
+{
+"id": "K107",
+"name": "상동",
+"aliases": [],
+"x": 1429,
+"y": 2952,
+"r": 10,
+"transfer": false,
+"lines": [
+"7호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 277
+}
+],
+"svgTexts": [
+162
+],
+"csvName": "상동",
+"codes": {
+"7호선": "756"
+}
+},
+{
+"id": "K108",
+"name": "삼산체육관",
+"aliases": [],
+"x": 1345,
+"y": 2952,
+"r": 10,
+"transfer": false,
+"lines": [
+"7호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 278
+}
+],
+"svgTexts": [
+163
+],
+"csvName": "삼산체육관",
+"codes": {
+"7호선": "757"
+}
+},
+{
+"id": "K109",
+"name": "굴포천",
+"aliases": [],
+"x": 1263,
+"y": 2952,
+"r": 10,
+"transfer": false,
+"lines": [
+"7호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 279
+}
+],
+"svgTexts": [
+164
+],
+"csvName": "굴포천",
+"codes": {
+"7호선": "758"
+}
+},
+{
+"id": "K110",
+"name": "산곡",
+"aliases": [],
+"x": 1044,
+"y": 2944,
+"r": 10,
+"transfer": false,
+"lines": [
+"7호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 285
+}
+],
+"svgTexts": [
+165
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K111",
+"name": "역곡",
+"aliases": [],
+"x": 1892,
+"y": 3168,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 549
+}
+],
+"svgTexts": [
+166
+],
+"csvName": "역곡",
+"codes": {
+"1호선": "146"
+}
+},
+{
+"id": "K112",
+"name": "소사",
+"aliases": [],
+"x": 1764,
+"y": 3168,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"1호선",
+"서해선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 75
+}
+],
+"svgTexts": [
+167
+],
+"csvName": "소사",
+"codes": {
+"1호선": "147"
+}
+},
+{
+"id": "K113",
+"name": "부천",
+"aliases": [],
+"x": 1660,
+"y": 3168,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 550
+}
+],
+"svgTexts": [
+168
+],
+"csvName": "부천",
+"codes": {
+"1호선": "148"
+}
+},
+{
+"id": "K114",
+"name": "중동",
+"aliases": [],
+"x": 1508,
+"y": 3168,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 551
+}
+],
+"svgTexts": [
+169
+],
+"csvName": "중동",
+"codes": {
+"1호선": "149"
+}
+},
+{
+"id": "K115",
+"name": "송내",
+"aliases": [],
+"x": 1424,
+"y": 3168,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 552
+}
+],
+"svgTexts": [
+170
+],
+"csvName": "송내",
+"codes": {
+"1호선": "150"
+}
+},
+{
+"id": "K116",
+"name": "부개",
+"aliases": [],
+"x": 1332,
+"y": 3168,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 553
+}
+],
+"svgTexts": [
+171
+],
+"csvName": "부개",
+"codes": {
+"1호선": "151"
+}
+},
+{
+"id": "K117",
+"name": "남동구청",
+"aliases": [],
+"x": 1306,
+"y": 3528,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 115
+}
+],
+"svgTexts": [
+172
+],
+"csvName": "남동구청",
+"codes": {
+"인천2호선": "I225"
+}
+},
+{
+"id": "K118",
+"name": "인천대공원",
+"aliases": [],
+"x": 1393,
+"y": 3528,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 116
+}
+],
+"svgTexts": [
+173
+],
+"csvName": "인천대공원",
+"codes": {
+"인천2호선": "I226"
+}
+},
+{
+"id": "K119",
+"name": "동수",
+"aliases": [],
+"x": 1148,
+"y": 3210.1,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 148
+}
+],
+"svgTexts": [
+174
+],
+"csvName": "동수",
+"codes": {
+"인천1호선": "I121"
+}
+},
+{
+"id": "K120",
+"name": "간석오거리",
+"aliases": [],
+"x": 1080,
+"y": 3348.9,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 132
+}
+],
+"svgTexts": [
+175
+],
+"csvName": "간석오거리",
+"codes": {
+"인천1호선": "I123"
+}
+},
+{
+"id": "K121",
+"name": "부평삼거리",
+"aliases": [],
+"x": 1096,
+"y": 3260,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 149
+}
+],
+"svgTexts": [
+176
+],
+"csvName": "부평삼거리",
+"codes": {
+"인천1호선": "I122"
+}
+},
+{
+"id": "K122",
+"name": "백운",
+"aliases": [],
+"x": 1072,
+"y": 3212,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 522
+}
+],
+"svgTexts": [
+177
+],
+"csvName": "백운",
+"codes": {
+"1호선": "153"
+}
+},
+{
+"id": "K123",
+"name": "동암",
+"aliases": [],
+"x": 1008,
+"y": 3320,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 521
+}
+],
+"svgTexts": [
+178
+],
+"csvName": "동암",
+"codes": {
+"1호선": "154"
+}
+},
+{
+"id": "K124",
+"name": "인천시청",
+"aliases": [],
+"x": 1008,
+"y": 3455.3,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"인천1호선",
+"인천2호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 90
+}
+],
+"svgTexts": [
+179
+],
+"csvName": "인천시청",
+"codes": {
+"인천2호선": "I221",
+"인천1호선": "I124"
+}
+},
+{
+"id": "K125",
+"name": "부평시장",
+"aliases": [],
+"x": 1188,
+"y": 3052,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 131
+}
+],
+"svgTexts": [
+180
+],
+"csvName": "부평시장",
+"codes": {
+"인천1호선": "I119"
+}
+},
+{
+"id": "K126",
+"name": "갈산",
+"aliases": [],
+"x": 1188,
+"y": 2876,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 130
+}
+],
+"svgTexts": [
+181
+],
+"csvName": "갈산",
+"codes": {
+"인천1호선": "I117"
+}
+},
+{
+"id": "K127",
+"name": "작전",
+"aliases": [],
+"x": 1188,
+"y": 2740,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 129
+}
+],
+"svgTexts": [
+182
+],
+"csvName": "작전",
+"codes": {
+"인천1호선": "I116"
+}
+},
+{
+"id": "K128",
+"name": "임학",
+"aliases": [],
+"x": 1304,
+"y": 2584,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 127
+}
+],
+"svgTexts": [
+183
+],
+"csvName": "임학",
+"codes": {
+"인천1호선": "I113"
+}
+},
+{
+"id": "K129",
+"name": "계산",
+"aliases": [],
+"x": 1240,
+"y": 2592,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 147
+}
+],
+"svgTexts": [
+184
+],
+"csvName": "계산",
+"codes": {
+"인천1호선": "I114"
+}
+},
+{
+"id": "K130",
+"name": "박촌",
+"aliases": [],
+"x": 1368,
+"y": 2500,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 126
+}
+],
+"svgTexts": [
+185
+],
+"csvName": "박촌",
+"codes": {
+"인천1호선": "I112"
+}
+},
+{
+"id": "K131",
+"name": "귤현",
+"aliases": [],
+"x": 1368,
+"y": 2412,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 122
+}
+],
+"svgTexts": [
+186
+],
+"csvName": "귤현",
+"codes": {
+"인천1호선": "I111"
+}
+},
+{
+"id": "K132",
+"name": "경인교대입구",
+"aliases": [],
+"x": 1188,
+"y": 2664,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 128
+}
+],
+"svgTexts": [
+187
+],
+"csvName": "경인교대입구",
+"codes": {
+"인천1호선": "I115"
+}
+},
+{
+"id": "K133",
+"name": "예술회관",
+"aliases": [],
+"x": 1008,
+"y": 3524,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 133
+}
+],
+"svgTexts": [
+188
+],
+"csvName": "예술회관",
+"codes": {
+"인천1호선": "I125"
+}
+},
+{
+"id": "K134",
+"name": "석천사거리",
+"aliases": [],
+"x": 1088,
+"y": 3456,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 112
+}
+],
+"svgTexts": [
+189
+],
+"csvName": "석천사거리",
+"codes": {
+"인천2호선": "I222"
+}
+},
+{
+"id": "K135",
+"name": "모래내시장",
+"aliases": [],
+"x": 1163,
+"y": 3455,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 113
+}
+],
+"svgTexts": [
+190
+],
+"csvName": "모래내시장",
+"codes": {
+"인천2호선": "I223"
+}
+},
+{
+"id": "K136",
+"name": "만수",
+"aliases": [],
+"x": 1255,
+"y": 3455,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 114
+}
+],
+"svgTexts": [
+191
+],
+"csvName": "만수",
+"codes": {
+"인천2호선": "I224"
+}
+},
+{
+"id": "K137",
+"name": "운연",
+"aliases": [],
+"x": 1440,
+"y": 3596,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 117
+}
+],
+"svgTexts": [
+192
+],
+"csvName": "운연",
+"codes": {
+"인천2호선": "I227"
+}
+},
+{
+"id": "K138",
+"name": "인천터미널",
+"aliases": [],
+"x": 1008,
+"y": 3596,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 134
+}
+],
+"svgTexts": [
+193
+],
+"csvName": "인천터미널",
+"codes": {
+"인천1호선": "I126"
+}
+},
+{
+"id": "K139",
+"name": "문학경기장",
+"aliases": [],
+"x": 1008,
+"y": 3676,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 135
+}
+],
+"svgTexts": [
+194
+],
+"csvName": "문학경기장",
+"codes": {
+"인천1호선": "I127"
+}
+},
+{
+"id": "K140",
+"name": "선학",
+"aliases": [],
+"x": 1008,
+"y": 3748,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 136
+}
+],
+"svgTexts": [
+195
+],
+"csvName": "선학",
+"codes": {
+"인천1호선": "I128"
+}
+},
+{
+"id": "K141",
+"name": "신연수",
+"aliases": [],
+"x": 968,
+"y": 3856,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 138
+}
+],
+"svgTexts": [
+196
+],
+"csvName": "신연수",
+"codes": {
+"인천1호선": "I129"
+}
+},
+{
+"id": "K142",
+"name": "동춘",
+"aliases": [],
+"x": 852,
+"y": 3976,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 139
+}
+],
+"svgTexts": [
+197
+],
+"csvName": "동춘",
+"codes": {
+"인천1호선": "I131"
+}
+},
+{
+"id": "K143",
+"name": "동막",
+"aliases": [],
+"x": 782.9,
+"y": 4041.1,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 140
+}
+],
+"svgTexts": [
+198
+],
+"csvName": "동막",
+"codes": {
+"인천1호선": "I132"
+}
+},
+{
+"id": "K144",
+"name": "캠퍼스타운",
+"aliases": [],
+"x": 703.7,
+"y": 4120.3,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 141
+}
+],
+"svgTexts": [
+199
+],
+"csvName": "캠퍼스타운",
+"codes": {
+"인천1호선": "I133"
+}
+},
+{
+"id": "K145",
+"name": "테크노파크",
+"aliases": [],
+"x": 634.8,
+"y": 4189.2,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 142
+}
+],
+"svgTexts": [
+200
+],
+"csvName": "테크노파크",
+"codes": {
+"인천1호선": "I134"
+}
+},
+{
+"id": "K146",
+"name": "지식정보단지",
+"aliases": [],
+"x": 553.5,
+"y": 4189.5,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 143
+}
+],
+"svgTexts": [
+201
+],
+"csvName": "지식정보단지",
+"codes": {
+"인천1호선": "I135"
+}
+},
+{
+"id": "K147",
+"name": "인천대입구",
+"aliases": [],
+"x": 501.5,
+"y": 4137.5,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 144
+}
+],
+"svgTexts": [
+202
+],
+"csvName": "인천대입구",
+"codes": {
+"인천1호선": "I136"
+}
+},
+{
+"id": "K148",
+"name": "센트럴파크",
+"aliases": [],
+"x": 455.8,
+"y": 4091.8,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 145
+}
+],
+"svgTexts": [
+203
+],
+"csvName": "센트럴파크",
+"codes": {
+"인천1호선": "I137"
+}
+},
+{
+"id": "K149",
+"name": "국제업무지구",
+"aliases": [],
+"x": 398.8,
+"y": 4034.8,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 146
+}
+],
+"svgTexts": [
+204
+],
+"csvName": "국제업무지구",
+"codes": {
+"인천1호선": "I138"
+}
+},
+{
+"id": "K150",
+"name": "송도달빛축제공원",
+"aliases": [],
+"x": 396,
+"y": 3964,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 137
+}
+],
+"svgTexts": [
+205
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K151",
+"name": "간석",
+"aliases": [],
+"x": 956,
+"y": 3384,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 516
+}
+],
+"svgTexts": [
+206
+],
+"csvName": "간석",
+"codes": {
+"1호선": "155"
+}
+},
+{
+"id": "K152",
+"name": "도원",
+"aliases": [],
+"x": 568,
+"y": 3340,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 519
+}
+],
+"svgTexts": [
+207
+],
+"csvName": "도원",
+"codes": {
+"1호선": "159"
+}
+},
+{
+"id": "K153",
+"name": "동인천",
+"aliases": [],
+"x": 488,
+"y": 3260,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 520
+}
+],
+"svgTexts": [
+208
+],
+"csvName": "동인천",
+"codes": {
+"1호선": "160"
+}
+},
+{
+"id": "K154",
+"name": "인천",
+"aliases": [],
+"x": 361.5,
+"y": 3238.6,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"1호선",
+"수인분당선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 94
+}
+],
+"svgTexts": [
+209
+],
+"csvName": "인천",
+"codes": {
+"수인분당선": "K264",
+"1호선": "161"
+}
+},
+{
+"id": "K155",
+"name": "주안",
+"aliases": [],
+"x": 864,
+"y": 3384,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"1호선",
+"인천2호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 91
+}
+],
+"svgTexts": [
+210
+],
+"csvName": "주안",
+"codes": {
+"인천2호선": "I218",
+"1호선": "156"
+}
+},
+{
+"id": "K156",
+"name": "도화",
+"aliases": [],
+"x": 776,
+"y": 3384,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 517
+}
+],
+"svgTexts": [
+211
+],
+"csvName": "도화",
+"codes": {
+"1호선": "157"
+}
+},
+{
+"id": "K157",
+"name": "제물포",
+"aliases": [],
+"x": 676,
+"y": 3384,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 518
+}
+],
+"svgTexts": [
+212
+],
+"csvName": "제물포",
+"codes": {
+"1호선": "158"
+}
+},
+{
+"id": "K158",
+"name": "독산",
+"aliases": [],
+"x": 2448,
+"y": 3372,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 561
+}
+],
+"svgTexts": [
+213
+],
+"csvName": "독산",
+"codes": {
+"1호선": "P143"
+}
+},
+{
+"id": "K159",
+"name": "광명",
+"aliases": [],
+"x": 2306.8,
+"y": 3813.2,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 523
+}
+],
+"svgTexts": [
+214
+],
+"csvName": "광명",
+"codes": {
+"1호선": "P144-1"
+}
+},
+{
+"id": "K160",
+"name": "원인재",
+"aliases": [],
+"x": 900,
+"y": 3924,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"수인분당선",
+"인천1호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 95
+}
+],
+"svgTexts": [
+215
+],
+"csvName": "원인재",
+"codes": {
+"인천1호선": "I130",
+"수인분당선": "K257"
+}
+},
+{
+"id": "K161",
+"name": "부평",
+"aliases": [],
+"x": 1187.9,
+"y": 3167.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"1호선",
+"인천1호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 89
+}
+],
+"svgTexts": [
+216
+],
+"csvName": "부평",
+"codes": {
+"인천1호선": "I120",
+"1호선": "152"
+}
+},
+{
+"id": "K162",
+"name": "부평구청",
+"aliases": [],
+"x": 1188,
+"y": 2952,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"7호선",
+"인천1호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 92
+}
+],
+"svgTexts": [
+217
+],
+"csvName": "부평구청",
+"codes": {
+"인천1호선": "I118",
+"7호선": "759"
+}
+},
+{
+"id": "K163",
+"name": "계양",
+"aliases": [],
+"x": 1296,
+"y": 2340,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"공항철도",
+"인천1호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 87
+}
+],
+"svgTexts": [
+218
+],
+"csvName": "계양",
+"codes": {
+"공항철도": "A06",
+"인천1호선": "I110"
+}
+},
+{
+"id": "K164",
+"name": "아라",
+"aliases": [],
+"x": 1116,
+"y": 2122,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 123
+}
+],
+"svgTexts": [
+219
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K165",
+"name": "신검단중앙",
+"aliases": [],
+"x": 1003,
+"y": 2016,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 124
+}
+],
+"svgTexts": [
+220
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K166",
+"name": "검단호수공원",
+"aliases": [],
+"x": 940,
+"y": 2016,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 125
+}
+],
+"svgTexts": [
+221
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K167",
+"name": "검암",
+"aliases": [],
+"x": 828,
+"y": 2340,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"공항철도",
+"인천2호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 88
+}
+],
+"svgTexts": [
+222
+],
+"csvName": "검암",
+"codes": {
+"인천2호선": "I207",
+"공항철도": "A07"
+}
+},
+{
+"id": "K168",
+"name": "영종",
+"aliases": [],
+"x": 322,
+"y": 2585.6,
+"r": 10,
+"transfer": false,
+"lines": [
+"공항철도"
+],
+"svg": [
+{
+"tag": "line",
+"i": 94
+}
+],
+"svgTexts": [
+223
+],
+"csvName": "영종",
+"codes": {
+"공항철도": "A072"
+}
+},
+{
+"id": "K169",
+"name": "청라국제도시",
+"aliases": [],
+"x": 432,
+"y": 2482,
+"r": 10,
+"transfer": false,
+"lines": [
+"공항철도"
+],
+"svg": [
+{
+"tag": "line",
+"i": 95
+}
+],
+"svgTexts": [
+224
+],
+"csvName": "청라국제도시",
+"codes": {
+"공항철도": "A071"
+}
+},
+{
+"id": "K170",
+"name": "검단오류",
+"aliases": [],
+"x": 508,
+"y": 2088,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 97
+}
+],
+"svgTexts": [
+225
+],
+"csvName": "검단오류",
+"codes": {
+"인천2호선": "I201"
+}
+},
+{
+"id": "K171",
+"name": "검단사거리",
+"aliases": [],
+"x": 694,
+"y": 2016,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 98
+}
+],
+"svgTexts": [
+226
+],
+"csvName": "검단사거리",
+"codes": {
+"인천2호선": "I203"
+}
+},
+{
+"id": "K172",
+"name": "마전",
+"aliases": [],
+"x": 783.9,
+"y": 2043.9,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 99
+}
+],
+"svgTexts": [
+227
+],
+"csvName": "마전",
+"codes": {
+"인천2호선": "I204"
+}
+},
+{
+"id": "K173",
+"name": "완정",
+"aliases": [],
+"x": 827,
+"y": 2104,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 100
+}
+],
+"svgTexts": [
+228
+],
+"csvName": "완정",
+"codes": {
+"인천2호선": "I205"
+}
+},
+{
+"id": "K174",
+"name": "독정",
+"aliases": [],
+"x": 827,
+"y": 2193,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 101
+}
+],
+"svgTexts": [
+229
+],
+"csvName": "독정",
+"codes": {
+"인천2호선": "I206"
+}
+},
+{
+"id": "K175",
+"name": "검바위",
+"aliases": [],
+"x": 828,
+"y": 2418,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 102
+}
+],
+"svgTexts": [
+230
+],
+"csvName": "검바위",
+"codes": {
+"인천2호선": "I208"
+}
+},
+{
+"id": "K176",
+"name": "아시아드경기장",
+"aliases": [],
+"x": 828,
+"y": 2507,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 103
+}
+],
+"svgTexts": [
+231
+],
+"csvName": "아시아드경기장",
+"codes": {
+"인천2호선": "I209"
+}
+},
+{
+"id": "K177",
+"name": "서구청",
+"aliases": [],
+"x": 828,
+"y": 2575,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 104
+}
+],
+"svgTexts": [
+232
+],
+"csvName": "서구청",
+"codes": {
+"인천2호선": "I210"
+}
+},
+{
+"id": "K178",
+"name": "가정",
+"aliases": [],
+"x": 828,
+"y": 2786,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 105
+}
+],
+"svgTexts": [
+233
+],
+"csvName": "가정",
+"codes": {
+"인천2호선": "I211"
+}
+},
+{
+"id": "K179",
+"name": "가정중앙시장",
+"aliases": [],
+"x": 828,
+"y": 2857,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 106
+}
+],
+"svgTexts": [
+234
+],
+"csvName": "가정중앙시장",
+"codes": {
+"인천2호선": "I212"
+}
+},
+{
+"id": "K180",
+"name": "석남",
+"aliases": [],
+"x": 828,
+"y": 2952,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"7호선",
+"인천2호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 93
+}
+],
+"svgTexts": [
+235
+],
+"csvName": "석남",
+"codes": {
+"인천2호선": "I213"
+}
+},
+{
+"id": "K181",
+"name": "서부여성회관",
+"aliases": [],
+"x": 828,
+"y": 3031,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 107
+}
+],
+"svgTexts": [
+236
+],
+"csvName": "서부여성회관",
+"codes": {
+"인천2호선": "I214"
+}
+},
+{
+"id": "K182",
+"name": "인천가좌",
+"aliases": [],
+"x": 828,
+"y": 3127,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 108
+}
+],
+"svgTexts": [
+237
+],
+"csvName": "인천가좌",
+"codes": {
+"인천2호선": "I215"
+}
+},
+{
+"id": "K183",
+"name": "주안국가산단",
+"aliases": [],
+"x": 885.1,
+"y": 3254.9,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 118
+}
+],
+"svgTexts": [
+238
+],
+"csvName": "주안국가산단",
+"codes": {
+"인천2호선": "I217"
+}
+},
+{
+"id": "K184",
+"name": "시민공원",
+"aliases": [],
+"x": 874.6,
+"y": 3430.6,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 110
+}
+],
+"svgTexts": [
+239
+],
+"csvName": "시민공원",
+"codes": {
+"인천2호선": "I219"
+}
+},
+{
+"id": "K185",
+"name": "석바위시장",
+"aliases": [],
+"x": 934,
+"y": 3456,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 111
+}
+],
+"svgTexts": [
+240
+],
+"csvName": "석바위시장",
+"codes": {
+"인천2호선": "I220"
+}
+},
+{
+"id": "K186",
+"name": "가재울",
+"aliases": [],
+"x": 882.4,
+"y": 3186.4,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 109
+}
+],
+"svgTexts": [
+241
+],
+"csvName": "가재울",
+"codes": {
+"인천2호선": "I216"
+}
+},
+{
+"id": "K187",
+"name": "왕길",
+"aliases": [],
+"x": 615.5,
+"y": 2084.5,
+"r": 10,
+"transfer": false,
+"lines": [
+"인천2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 119
+}
+],
+"svgTexts": [
+242
+],
+"csvName": "왕길",
+"codes": {
+"인천2호선": "I202"
+}
+},
+{
+"id": "K188",
+"name": "운서",
+"aliases": [],
+"x": 322,
+"y": 2628.9,
+"r": 10,
+"transfer": false,
+"lines": [
+"공항철도"
+],
+"svg": [
+{
+"tag": "line",
+"i": 93
+}
+],
+"svgTexts": [
+243
+],
+"csvName": "운서",
+"codes": {
+"공항철도": "A08"
+}
+},
+{
+"id": "K189",
+"name": "공항화물청사",
+"aliases": [],
+"x": 322,
+"y": 2685.3,
+"r": 10,
+"transfer": false,
+"lines": [
+"공항철도"
+],
+"svg": [
+{
+"tag": "line",
+"i": 92
+}
+],
+"svgTexts": [
+244
+],
+"csvName": "공항화물청사",
+"codes": {
+"공항철도": "A09"
+}
+},
+{
+"id": "K190",
+"name": "인천공항1터미널",
+"aliases": [],
+"x": 322,
+"y": 2762.7,
+"r": 10,
+"transfer": false,
+"lines": [
+"공항철도"
+],
+"svg": [
+{
+"tag": "line",
+"i": 96
+}
+],
+"svgTexts": [
+245
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K191",
+"name": "인천공항2터미널",
+"aliases": [],
+"x": 322,
+"y": 2840,
+"r": 10,
+"transfer": false,
+"lines": [
+"공항철도"
+],
+"svg": [
+{
+"tag": "line",
+"i": 91
+}
+],
+"svgTexts": [
+246
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K192",
+"name": "방화",
+"aliases": [],
+"x": 1910.2,
+"y": 2236,
+"r": 10,
+"transfer": false,
+"lines": [
+"5호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 315
+}
+],
+"svgTexts": [
+247
+],
+"csvName": "방화",
+"codes": {
+"5호선": "510"
+}
+},
+{
+"id": "K193",
+"name": "개화산",
+"aliases": [],
+"x": 1858.0,
+"y": 2318.0,
+"r": 10,
+"transfer": false,
+"lines": [
+"5호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 316
+}
+],
+"svgTexts": [
+248
+],
+"csvName": "개화산",
+"codes": {
+"5호선": "511"
+}
+},
+{
+"id": "K194",
+"name": "공항시장",
+"aliases": [],
+"x": 1872,
+"y": 2376,
+"r": 10,
+"transfer": false,
+"lines": [
+"9호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 210
+}
+],
+"svgTexts": [
+249
+],
+"csvName": "공항시장",
+"codes": {
+"9호선": "903"
+}
+},
+{
+"id": "K195",
+"name": "신방화",
+"aliases": [],
+"x": 1936.1,
+"y": 2376,
+"r": 10,
+"transfer": false,
+"lines": [
+"9호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 209
+}
+],
+"svgTexts": [
+250
+],
+"csvName": "신방화",
+"codes": {
+"9호선": "904"
+}
+},
+{
+"id": "K196",
+"name": "양천향교",
+"aliases": [],
+"x": 2128.1,
+"y": 2376,
+"r": 10,
+"transfer": false,
+"lines": [
+"9호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 211
+}
+],
+"svgTexts": [
+251
+],
+"csvName": "양천향교",
+"codes": {
+"9호선": "906"
+}
+},
+{
+"id": "K197",
+"name": "가양",
+"aliases": [],
+"x": 2236.1,
+"y": 2452,
+"r": 10,
+"transfer": false,
+"lines": [
+"9호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 226
+}
+],
+"svgTexts": [
+252
+],
+"csvName": "가양",
+"codes": {
+"9호선": "907"
+}
+},
+{
+"id": "K198",
+"name": "증미",
+"aliases": [],
+"x": 2284.1,
+"y": 2500,
+"r": 10,
+"transfer": false,
+"lines": [
+"9호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 227
+}
+],
+"svgTexts": [
+253
+],
+"csvName": "증미",
+"codes": {
+"9호선": "908"
+}
+},
+{
+"id": "K199",
+"name": "국회의사당",
+"aliases": [],
+"x": 2708.1,
+"y": 2780,
+"r": 10,
+"transfer": false,
+"lines": [
+"9호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 229
+}
+],
+"svgTexts": [
+254
+],
+"csvName": "국회의사당",
+"codes": {
+"9호선": "914"
+}
+},
+{
+"id": "K200",
+"name": "샛강",
+"aliases": [],
+"x": 2843.9,
+"y": 2880.1,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"9호선",
+"신림선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 68
+}
+],
+"svgTexts": [
+255
+],
+"csvName": "샛강",
+"codes": {
+"9호선": "916"
+}
+},
+{
+"id": "K201",
+"name": "흑석",
+"aliases": [],
+"x": 3108.1,
+"y": 2964,
+"r": 10,
+"transfer": false,
+"lines": [
+"9호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 230
+}
+],
+"svgTexts": [
+256
+],
+"csvName": "흑석",
+"codes": {
+"9호선": "919"
+}
+},
+{
+"id": "K202",
+"name": "마곡나루",
+"aliases": [],
+"x": 2016,
+"y": 2376,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"9호선",
+"공항철도"
+],
+"svg": [
+{
+"tag": "use",
+"i": 86
+}
+],
+"svgTexts": [
+257
+],
+"csvName": "마곡나루",
+"codes": {
+"9호선": "905"
+}
+},
+{
+"id": "K203",
+"name": "송정",
+"aliases": [],
+"x": 1912,
+"y": 2484,
+"r": 10,
+"transfer": false,
+"lines": [
+"5호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 317
+}
+],
+"svgTexts": [
+258
+],
+"csvName": "송정",
+"codes": {
+"5호선": "513"
+}
+},
+{
+"id": "K204",
+"name": "개화",
+"aliases": [],
+"x": 1728,
+"y": 2272,
+"r": 10,
+"transfer": false,
+"lines": [
+"9호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 233
+}
+],
+"svgTexts": [
+259
+],
+"csvName": "개화",
+"codes": {
+"9호선": "901"
+}
+},
+{
+"id": "K205",
+"name": "마곡",
+"aliases": [],
+"x": 2004,
+"y": 2484,
+"r": 10,
+"transfer": false,
+"lines": [
+"5호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 318
+}
+],
+"svgTexts": [
+260
+],
+"csvName": "마곡",
+"codes": {
+"5호선": "514"
+}
+},
+{
+"id": "K206",
+"name": "등촌",
+"aliases": [],
+"x": 2324.1,
+"y": 2540,
+"r": 10,
+"transfer": false,
+"lines": [
+"9호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 228
+}
+],
+"svgTexts": [
+261
+],
+"csvName": "등촌",
+"codes": {
+"9호선": "909"
+}
+},
+{
+"id": "K207",
+"name": "염창",
+"aliases": [],
+"x": 2368.1,
+"y": 2584,
+"r": 10,
+"transfer": false,
+"lines": [
+"9호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 231
+}
+],
+"svgTexts": [
+262
+],
+"csvName": "염창",
+"codes": {
+"9호선": "910"
+}
+},
+{
+"id": "K208",
+"name": "신목동",
+"aliases": [],
+"x": 2456.1,
+"y": 2592,
+"r": 10,
+"transfer": false,
+"lines": [
+"9호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 212
+}
+],
+"svgTexts": [
+263
+],
+"csvName": "신목동",
+"codes": {
+"9호선": "911"
+}
+},
+{
+"id": "K209",
+"name": "선유도",
+"aliases": [],
+"x": 2556.1,
+"y": 2664,
+"r": 10,
+"transfer": false,
+"lines": [
+"9호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 232
+}
+],
+"svgTexts": [
+264
+],
+"csvName": "선유도",
+"codes": {
+"9호선": "912"
+}
+},
+{
+"id": "K210",
+"name": "노들",
+"aliases": [],
+"x": 3000.1,
+"y": 2953.8,
+"r": 10,
+"transfer": false,
+"lines": [
+"9호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 213
+}
+],
+"svgTexts": [
+265
+],
+"csvName": "노들",
+"codes": {
+"9호선": "918"
+}
+},
+{
+"id": "K211",
+"name": "구반포",
+"aliases": [],
+"x": 3296.1,
+"y": 3024,
+"r": 10,
+"transfer": false,
+"lines": [
+"9호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 214
+}
+],
+"svgTexts": [
+266
+],
+"csvName": "구반포",
+"codes": {
+"9호선": "921"
+}
+},
+{
+"id": "K212",
+"name": "신반포",
+"aliases": [],
+"x": 3360.1,
+"y": 2988,
+"r": 10,
+"transfer": false,
+"lines": [
+"9호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 215
+}
+],
+"svgTexts": [
+267
+],
+"csvName": "신반포",
+"codes": {
+"9호선": "922"
+}
+},
+{
+"id": "K213",
+"name": "사평",
+"aliases": [],
+"x": 3529.2,
+"y": 2988,
+"r": 10,
+"transfer": false,
+"lines": [
+"9호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 216
+}
+],
+"svgTexts": [
+268
+],
+"csvName": "사평",
+"codes": {
+"9호선": "924"
+}
+},
+{
+"id": "K214",
+"name": "신논현",
+"aliases": [],
+"x": 3599.8,
+"y": 2988.3,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"9호선",
+"신분당선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 56
+}
+],
+"svgTexts": [
+269
+],
+"csvName": "신논현",
+"codes": {
+"9호선": "925"
+}
+},
+{
+"id": "K215",
+"name": "언주",
+"aliases": [],
+"x": 3684.1,
+"y": 2988,
+"r": 10,
+"transfer": false,
+"lines": [
+"9호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 217
+}
+],
+"svgTexts": [
+270
+],
+"csvName": "언주",
+"codes": {
+"9호선": "926"
+}
+},
+{
+"id": "K216",
+"name": "발산",
+"aliases": [],
+"x": 2072,
+"y": 2504,
+"r": 10,
+"transfer": false,
+"lines": [
+"5호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 340
+}
+],
+"svgTexts": [
+271
+],
+"csvName": "발산",
+"codes": {
+"5호선": "515"
+}
+},
+{
+"id": "K217",
+"name": "우장산",
+"aliases": [],
+"x": 2120,
+"y": 2552,
+"r": 10,
+"transfer": false,
+"lines": [
+"5호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 341
+}
+],
+"svgTexts": [
+272
+],
+"csvName": "우장산",
+"codes": {
+"5호선": "516"
+}
+},
+{
+"id": "K218",
+"name": "화곡",
+"aliases": [],
+"x": 2184,
+"y": 2616,
+"r": 10,
+"transfer": false,
+"lines": [
+"5호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 342
+}
+],
+"svgTexts": [
+273
+],
+"csvName": "화곡",
+"codes": {
+"5호선": "517"
+}
+},
+{
+"id": "K219",
+"name": "까치산",
+"aliases": [],
+"x": 2191.9,
+"y": 2735.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"2호선",
+"5호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 85
+}
+],
+"svgTexts": [
+274
+],
+"csvName": "까치산",
+"codes": {
+"5호선": "518",
+"2호선": "234-4"
+}
+},
+{
+"id": "K220",
+"name": "신정",
+"aliases": [],
+"x": 2252,
+"y": 2808,
+"r": 10,
+"transfer": false,
+"lines": [
+"5호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 319
+}
+],
+"svgTexts": [
+275
+],
+"csvName": "신정",
+"codes": {
+"5호선": "519"
+}
+},
+{
+"id": "K221",
+"name": "목동",
+"aliases": [],
+"x": 2328,
+"y": 2808,
+"r": 10,
+"transfer": false,
+"lines": [
+"5호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 320
+}
+],
+"svgTexts": [
+276
+],
+"csvName": "목동",
+"codes": {
+"5호선": "520"
+}
+},
+{
+"id": "K222",
+"name": "오목교",
+"aliases": [],
+"x": 2400,
+"y": 2808,
+"r": 10,
+"transfer": false,
+"lines": [
+"5호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 321
+}
+],
+"svgTexts": [
+277
+],
+"csvName": "오목교",
+"codes": {
+"5호선": "521"
+}
+},
+{
+"id": "K223",
+"name": "양평",
+"aliases": [],
+"x": 2484,
+"y": 2808,
+"r": 10,
+"transfer": false,
+"lines": [
+"5호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 322
+}
+],
+"svgTexts": [
+278
+],
+"csvName": "양평",
+"codes": {
+"5호선": "522"
+}
+},
+{
+"id": "K224",
+"name": "당산",
+"aliases": [],
+"x": 2591.9,
+"y": 2699.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"2호선",
+"9호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 97
+}
+],
+"svgTexts": [
+279
+],
+"csvName": "당산",
+"codes": {
+"9호선": "913",
+"2호선": "237"
+}
+},
+{
+"id": "K225",
+"name": "합정",
+"aliases": [],
+"x": 2699.9,
+"y": 2592.3,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"2호선",
+"6호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 2
+}
+],
+"svgTexts": [
+280
+],
+"csvName": "합정",
+"codes": {
+"2호선": "238",
+"6호선": "622"
+}
+},
+{
+"id": "K226",
+"name": "영등포구청",
+"aliases": [],
+"x": 2555.9,
+"y": 2807.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"2호선",
+"5호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 84
+}
+],
+"svgTexts": [
+281
+],
+"csvName": "영등포구청",
+"codes": {
+"5호선": "523",
+"2호선": "236"
+}
+},
+{
+"id": "K227",
+"name": "신정네거리",
+"aliases": [],
+"x": 2188,
+"y": 2848,
+"r": 10,
+"transfer": false,
+"lines": [
+"2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 426
+}
+],
+"svgTexts": [
+282
+],
+"csvName": "신정네거리",
+"codes": {
+"2호선": "234-3"
+}
+},
+{
+"id": "K228",
+"name": "양천구청",
+"aliases": [],
+"x": 2308,
+"y": 2916,
+"r": 10,
+"transfer": false,
+"lines": [
+"2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 425
+}
+],
+"svgTexts": [
+283
+],
+"csvName": "양천구청",
+"codes": {
+"2호선": "234-2"
+}
+},
+{
+"id": "K229",
+"name": "도림천",
+"aliases": [],
+"x": 2460,
+"y": 2916,
+"r": 10,
+"transfer": false,
+"lines": [
+"2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 415
+}
+],
+"svgTexts": [
+284
+],
+"csvName": "도림천",
+"codes": {
+"2호선": "234-1"
+}
+},
+{
+"id": "K230",
+"name": "문래",
+"aliases": [],
+"x": 2556,
+"y": 2872,
+"r": 10,
+"transfer": false,
+"lines": [
+"2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 416
+}
+],
+"svgTexts": [
+285
+],
+"csvName": "문래",
+"codes": {
+"2호선": "235"
+}
+},
+{
+"id": "K231",
+"name": "남구로",
+"aliases": [],
+"x": 2508,
+"y": 3180,
+"r": 10,
+"transfer": false,
+"lines": [
+"7호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 268
+}
+],
+"svgTexts": [
+286
+],
+"csvName": "남구로",
+"codes": {
+"7호선": "745"
+}
+},
+{
+"id": "K232",
+"name": "구로디지털단지",
+"aliases": [],
+"x": 2616,
+"y": 3192,
+"r": 10,
+"transfer": false,
+"lines": [
+"2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 418
+}
+],
+"svgTexts": [
+287
+],
+"csvName": "구로디지털단지",
+"codes": {
+"2호선": "232"
+}
+},
+{
+"id": "K233",
+"name": "신대방",
+"aliases": [],
+"x": 2692,
+"y": 3176,
+"r": 10,
+"transfer": false,
+"lines": [
+"2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 417
+}
+],
+"svgTexts": [
+288
+],
+"csvName": "신대방",
+"codes": {
+"2호선": "231"
+}
+},
+{
+"id": "K234",
+"name": "신림",
+"aliases": [],
+"x": 2844,
+"y": 3204,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"2호선",
+"신림선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 65
+}
+],
+"svgTexts": [
+289
+],
+"csvName": "신림",
+"codes": {
+"2호선": "230"
+}
+},
+{
+"id": "K235",
+"name": "봉천",
+"aliases": [],
+"x": 2920,
+"y": 3204,
+"r": 10,
+"transfer": false,
+"lines": [
+"2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 419
+}
+],
+"svgTexts": [
+290
+],
+"csvName": "봉천",
+"codes": {
+"2호선": "229"
+}
+},
+{
+"id": "K236",
+"name": "낙성대",
+"aliases": [],
+"x": 3076,
+"y": 3276,
+"r": 10,
+"transfer": false,
+"lines": [
+"2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 420
+}
+],
+"svgTexts": [
+291
+],
+"csvName": "낙성대",
+"codes": {
+"2호선": "227"
+}
+},
+{
+"id": "K237",
+"name": "관악산",
+"aliases": [],
+"x": 2948,
+"y": 3348,
+"r": 10,
+"transfer": false,
+"lines": [
+"신림선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 38
+}
+],
+"svgTexts": [
+292
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K238",
+"name": "서원",
+"aliases": [],
+"x": 2844.3,
+"y": 3284.8,
+"r": 10,
+"transfer": false,
+"lines": [
+"신림선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 43
+}
+],
+"svgTexts": [
+293
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K239",
+"name": "서울대벤처타운",
+"aliases": [],
+"x": 2889.3,
+"y": 3329.8,
+"r": 10,
+"transfer": false,
+"lines": [
+"신림선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 44
+}
+],
+"svgTexts": [
+294
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K240",
+"name": "당곡",
+"aliases": [],
+"x": 2841.2,
+"y": 3156.7,
+"r": 10,
+"transfer": false,
+"lines": [
+"신림선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 41
+}
+],
+"svgTexts": [
+295
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K241",
+"name": "보라매공원",
+"aliases": [],
+"x": 2734.1,
+"y": 3102.6,
+"r": 10,
+"transfer": false,
+"lines": [
+"신림선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 40
+}
+],
+"svgTexts": [
+296
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K242",
+"name": "서울지방병무청",
+"aliases": [],
+"x": 2742.3,
+"y": 2981.7,
+"r": 10,
+"transfer": false,
+"lines": [
+"신림선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 39
+}
+],
+"svgTexts": [
+297
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K243",
+"name": "사당",
+"aliases": [],
+"x": 3239.9,
+"y": 3275.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"2호선",
+"4호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 64
+}
+],
+"svgTexts": [
+298
+],
+"csvName": "사당",
+"codes": {
+"4호선": "433",
+"2호선": "226"
+}
+},
+{
+"id": "K244",
+"name": "교대",
+"aliases": [],
+"x": 3491.9,
+"y": 3095.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"2호선",
+"3호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 63
+}
+],
+"svgTexts": [
+299
+],
+"csvName": "교대",
+"codes": {
+"2호선": "223",
+"3호선": "340"
+}
+},
+{
+"id": "K245",
+"name": "동작",
+"aliases": [],
+"x": 3239.9,
+"y": 3023.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"4호선",
+"9호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 52
+}
+],
+"svgTexts": [
+300
+],
+"csvName": "동작",
+"codes": {
+"9호선": "920",
+"4호선": "431"
+}
+},
+{
+"id": "K246",
+"name": "남성",
+"aliases": [],
+"x": 3144,
+"y": 3204,
+"r": 10,
+"transfer": false,
+"lines": [
+"7호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 265
+}
+],
+"svgTexts": [
+301
+],
+"csvName": "남성",
+"codes": {
+"7호선": "737"
+}
+},
+{
+"id": "K247",
+"name": "내방",
+"aliases": [],
+"x": 3322,
+"y": 3158,
+"r": 10,
+"transfer": false,
+"lines": [
+"7호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 282
+}
+],
+"svgTexts": [
+302
+],
+"csvName": "내방",
+"codes": {
+"7호선": "735"
+}
+},
+{
+"id": "K248",
+"name": "서초",
+"aliases": [],
+"x": 3436,
+"y": 3152,
+"r": 10,
+"transfer": false,
+"lines": [
+"2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 423
+}
+],
+"svgTexts": [
+303
+],
+"csvName": "서초",
+"codes": {
+"2호선": "224"
+}
+},
+{
+"id": "K249",
+"name": "남부터미널",
+"aliases": [],
+"x": 3544,
+"y": 3148,
+"r": 10,
+"transfer": false,
+"lines": [
+"3호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 411
+}
+],
+"svgTexts": [
+304
+],
+"csvName": "남부터미널",
+"codes": {
+"3호선": "341"
+}
+},
+{
+"id": "K250",
+"name": "방배",
+"aliases": [],
+"x": 3348,
+"y": 3276,
+"r": 10,
+"transfer": false,
+"lines": [
+"2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 422
+}
+],
+"svgTexts": [
+305
+],
+"csvName": "방배",
+"codes": {
+"2호선": "225"
+}
+},
+{
+"id": "K251",
+"name": "상도",
+"aliases": [],
+"x": 2964,
+"y": 3036,
+"r": 10,
+"transfer": false,
+"lines": [
+"7호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 267
+}
+],
+"svgTexts": [
+306
+],
+"csvName": "상도",
+"codes": {
+"7호선": "739"
+}
+},
+{
+"id": "K252",
+"name": "숭실대입구",
+"aliases": [],
+"x": 3016,
+"y": 3088,
+"r": 10,
+"transfer": false,
+"lines": [
+"7호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 266
+}
+],
+"svgTexts": [
+307
+],
+"csvName": "숭실대입구",
+"codes": {
+"7호선": "738"
+}
+},
+{
+"id": "K253",
+"name": "이수",
+"aliases": [
+"총신대입구"
+],
+"x": 3239.9,
+"y": 3203.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"4호선",
+"7호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 69
+}
+],
+"svgTexts": [
+308
+],
+"csvName": "총신대입구(이수)",
+"codes": {
+"7호선": "736",
+"4호선": "432"
+}
+},
+{
+"id": "K254",
+"name": "고속터미널",
+"aliases": [],
+"x": 3420.9,
+"y": 2991.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"3호선",
+"7호선",
+"9호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 53
+}
+],
+"svgTexts": [
+309
+],
+"csvName": "고속터미널",
+"codes": {
+"9호선": "923",
+"7호선": "734",
+"3호선": "339"
+}
+},
+{
+"id": "K255",
+"name": "서울대입구",
+"aliases": [],
+"x": 3011.1,
+"y": 3228,
+"r": 10,
+"transfer": false,
+"lines": [
+"2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 424
+}
+],
+"svgTexts": [
+310
+],
+"csvName": "서울대입구",
+"codes": {
+"2호선": "228"
+}
+},
+{
+"id": "K256",
+"name": "장승배기",
+"aliases": [],
+"x": 2901,
+"y": 3024,
+"r": 10,
+"transfer": false,
+"lines": [
+"7호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 269
+}
+],
+"svgTexts": [
+311
+],
+"csvName": "장승배기",
+"codes": {
+"7호선": "740"
+}
+},
+{
+"id": "K257",
+"name": "신대방삼거리",
+"aliases": [],
+"x": 2806,
+"y": 3060,
+"r": 10,
+"transfer": false,
+"lines": [
+"7호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 270
+}
+],
+"svgTexts": [
+312
+],
+"csvName": "신대방삼거리",
+"codes": {
+"7호선": "741"
+}
+},
+{
+"id": "K258",
+"name": "보라매",
+"aliases": [],
+"x": 2736,
+"y": 3060,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"7호선",
+"신림선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 66
+}
+],
+"svgTexts": [
+313
+],
+"csvName": "보라매",
+"codes": {
+"7호선": "742"
+}
+},
+{
+"id": "K259",
+"name": "신풍",
+"aliases": [],
+"x": 2660,
+"y": 3060.2,
+"r": 10,
+"transfer": false,
+"lines": [
+"7호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 271
+}
+],
+"svgTexts": [
+314
+],
+"csvName": "신풍",
+"codes": {
+"7호선": "743"
+}
+},
+{
+"id": "K260",
+"name": "영등포",
+"aliases": [],
+"x": 2654,
+"y": 2880,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 558
+}
+],
+"svgTexts": [
+315
+],
+"csvName": "영등포",
+"codes": {
+"1호선": "139"
+}
+},
+{
+"id": "K261",
+"name": "대방",
+"aliases": [],
+"x": 2808,
+"y": 2916,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"1호선",
+"신림선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 67
+}
+],
+"svgTexts": [
+316
+],
+"csvName": "대방",
+"codes": {
+"1호선": "137"
+}
+},
+{
+"id": "K262",
+"name": "대림",
+"aliases": [],
+"x": 2555.9,
+"y": 3131.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"2호선",
+"7호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 70
+}
+],
+"svgTexts": [
+317
+],
+"csvName": "대림",
+"codes": {
+"7호선": "744",
+"2호선": "233"
+}
+},
+{
+"id": "K263",
+"name": "신길",
+"aliases": [],
+"x": 2735.9,
+"y": 2879.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"1호선",
+"5호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 81
+}
+],
+"svgTexts": [
+318
+],
+"csvName": "신길",
+"codes": {
+"1호선": "138",
+"5호선": "525"
+}
+},
+{
+"id": "K264",
+"name": "숙대입구",
+"aliases": [],
+"x": 3204,
+"y": 2616,
+"r": 10,
+"transfer": false,
+"lines": [
+"4호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 365
+}
+],
+"svgTexts": [
+319
+],
+"csvName": "숙대입구",
+"codes": {
+"4호선": "427"
+}
+},
+{
+"id": "K265",
+"name": "충무로",
+"aliases": [],
+"x": 3347.9,
+"y": 2483.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"3호선",
+"4호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 11
+}
+],
+"svgTexts": [
+320
+],
+"csvName": "충무로",
+"codes": {
+"3호선": "331",
+"4호선": "423"
+}
+},
+{
+"id": "K266",
+"name": "청구",
+"aliases": [],
+"x": 3490.9,
+"y": 2483.3,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"5호선",
+"6호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 9
+}
+],
+"svgTexts": [
+321
+],
+"csvName": "청구",
+"codes": {
+"6호선": "634",
+"5호선": "537"
+}
+},
+{
+"id": "K267",
+"name": "신당",
+"aliases": [],
+"x": 3491.9,
+"y": 2411.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"2호선",
+"6호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 18
+}
+],
+"svgTexts": [
+322
+],
+"csvName": "신당",
+"codes": {
+"2호선": "206",
+"6호선": "635"
+}
+},
+{
+"id": "K268",
+"name": "회현",
+"aliases": [],
+"x": 3224,
+"y": 2484,
+"r": 10,
+"transfer": false,
+"lines": [
+"4호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 361
+}
+],
+"svgTexts": [
+323
+],
+"csvName": "회현",
+"codes": {
+"4호선": "425"
+}
+},
+{
+"id": "K269",
+"name": "명동",
+"aliases": [],
+"x": 3276,
+"y": 2484,
+"r": 10,
+"transfer": false,
+"lines": [
+"4호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 362
+}
+],
+"svgTexts": [
+324
+],
+"csvName": "명동",
+"codes": {
+"4호선": "424"
+}
+},
+{
+"id": "K270",
+"name": "버티고개",
+"aliases": [],
+"x": 3416,
+"y": 2596,
+"r": 10,
+"transfer": false,
+"lines": [
+"6호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 313
+}
+],
+"svgTexts": [
+325
+],
+"csvName": "버티고개",
+"codes": {
+"6호선": "632"
+}
+},
+{
+"id": "K271",
+"name": "한강진",
+"aliases": [],
+"x": 3384,
+"y": 2664,
+"r": 10,
+"transfer": false,
+"lines": [
+"6호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 314
+}
+],
+"svgTexts": [
+326
+],
+"csvName": "한강진",
+"codes": {
+"6호선": "631"
+}
+},
+{
+"id": "K272",
+"name": "이태원",
+"aliases": [],
+"x": 3328,
+"y": 2700,
+"r": 10,
+"transfer": false,
+"lines": [
+"6호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 292
+}
+],
+"svgTexts": [
+327
+],
+"csvName": "이태원",
+"codes": {
+"6호선": "630"
+}
+},
+{
+"id": "K273",
+"name": "녹사평",
+"aliases": [],
+"x": 3276,
+"y": 2700,
+"r": 10,
+"transfer": false,
+"lines": [
+"6호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 291
+}
+],
+"svgTexts": [
+328
+],
+"csvName": "녹사평",
+"codes": {
+"6호선": "629"
+}
+},
+{
+"id": "K274",
+"name": "신용산",
+"aliases": [],
+"x": 3168,
+"y": 2764,
+"r": 10,
+"transfer": false,
+"lines": [
+"4호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 366
+}
+],
+"svgTexts": [
+329
+],
+"csvName": "신용산",
+"codes": {
+"4호선": "429"
+}
+},
+{
+"id": "K275",
+"name": "한남",
+"aliases": [],
+"x": 3420,
+"y": 2736,
+"r": 10,
+"transfer": false,
+"lines": [
+"경의중앙선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 470
+}
+],
+"svgTexts": [
+330
+],
+"csvName": "한남",
+"codes": {
+"경의중앙선": "K113"
+}
+},
+{
+"id": "K276",
+"name": "서빙고",
+"aliases": [],
+"x": 3312,
+"y": 2844,
+"r": 10,
+"transfer": false,
+"lines": [
+"경의중앙선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 469
+}
+],
+"svgTexts": [
+331
+],
+"csvName": "서빙고",
+"codes": {
+"경의중앙선": "K112"
+}
+},
+{
+"id": "K277",
+"name": "금호",
+"aliases": [],
+"x": 3500,
+"y": 2600,
+"r": 10,
+"transfer": false,
+"lines": [
+"3호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 387
+}
+],
+"svgTexts": [
+332
+],
+"csvName": "금호",
+"codes": {
+"3호선": "334"
+}
+},
+{
+"id": "K278",
+"name": "신금호",
+"aliases": [],
+"x": 3544,
+"y": 2484,
+"r": 10,
+"transfer": false,
+"lines": [
+"5호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 329
+}
+],
+"svgTexts": [
+333
+],
+"csvName": "신금호",
+"codes": {
+"5호선": "538"
+}
+},
+{
+"id": "K279",
+"name": "행당",
+"aliases": [],
+"x": 3588,
+"y": 2484,
+"r": 10,
+"transfer": false,
+"lines": [
+"5호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 330
+}
+],
+"svgTexts": [
+334
+],
+"csvName": "행당",
+"codes": {
+"5호선": "539"
+}
+},
+{
+"id": "K280",
+"name": "이촌",
+"aliases": [],
+"x": 3240,
+"y": 2844,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"4호선",
+"경의중앙선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 51
+}
+],
+"svgTexts": [
+335
+],
+"csvName": "이촌",
+"codes": {
+"경의중앙선": "K111",
+"4호선": "430"
+}
+},
+{
+"id": "K281",
+"name": "약수",
+"aliases": [],
+"x": 3455.9,
+"y": 2555.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"3호선",
+"6호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 47
+}
+],
+"svgTexts": [
+336
+],
+"csvName": "약수",
+"codes": {
+"3호선": "333",
+"6호선": "633"
+}
+},
+{
+"id": "K282",
+"name": "용산",
+"aliases": [],
+"x": 3095.9,
+"y": 2771.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"1호선",
+"경의중앙선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 50
+}
+],
+"svgTexts": [
+337
+],
+"csvName": "용산",
+"codes": {
+"경의중앙선": "K110",
+"1호선": "135"
+}
+},
+{
+"id": "K283",
+"name": "삼각지",
+"aliases": [],
+"x": 3203.9,
+"y": 2699.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"4호선",
+"6호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 49
+}
+],
+"svgTexts": [
+338
+],
+"csvName": "삼각지",
+"codes": {
+"6호선": "628",
+"4호선": "428"
+}
+},
+{
+"id": "K284",
+"name": "노량진",
+"aliases": [],
+"x": 2947.9,
+"y": 2919.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"1호선",
+"9호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 83
+}
+],
+"svgTexts": [
+339
+],
+"csvName": "노량진",
+"codes": {
+"9호선": "917",
+"1호선": "136"
+}
+},
+{
+"id": "K285",
+"name": "여의도",
+"aliases": [],
+"x": 2771.9,
+"y": 2843.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"5호선",
+"9호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 82
+}
+],
+"svgTexts": [
+340
+],
+"csvName": "여의도",
+"codes": {
+"5호선": "526",
+"9호선": "915"
+}
+},
+{
+"id": "K286",
+"name": "옥수",
+"aliases": [],
+"x": 3527.9,
+"y": 2627.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"3호선",
+"경의중앙선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 48
+}
+],
+"svgTexts": [
+341
+],
+"csvName": "옥수",
+"codes": {
+"경의중앙선": "K114",
+"3호선": "335"
+}
+},
+{
+"id": "K287",
+"name": "왕십리",
+"aliases": [],
+"x": 3639.9,
+"y": 2483.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"2호선",
+"5호선",
+"경의중앙선",
+"수인분당선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 8
+}
+],
+"svgTexts": [
+342
+],
+"csvName": "왕십리",
+"codes": {
+"2호선": "208",
+"수인분당선": "K210",
+"5호선": "540",
+"경의중앙선": "K116"
+}
+},
+{
+"id": "K288",
+"name": "공덕",
+"aliases": [],
+"x": 2954.5,
+"y": 2661.5,
+"r": 22.7,
+"transfer": true,
+"lines": [
+"5호선",
+"6호선",
+"경의중앙선",
+"공항철도"
+],
+"svg": [
+{
+"tag": "path",
+"i": 41
+},
+{
+"tag": "path",
+"i": 42
+}
+],
+"svgTexts": [
+343
+],
+"csvName": "공덕",
+"codes": {
+"공항철도": "A02",
+"경의중앙선": "K312",
+"6호선": "626",
+"5호선": "529"
+}
+},
+{
+"id": "K289",
+"name": "압구정",
+"aliases": [],
+"x": 3636,
+"y": 2772,
+"r": 10,
+"transfer": false,
+"lines": [
+"3호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 386
+}
+],
+"svgTexts": [
+344
+],
+"csvName": "압구정",
+"codes": {
+"3호선": "336"
+}
+},
+{
+"id": "K290",
+"name": "잠원",
+"aliases": [],
+"x": 3496,
+"y": 2912,
+"r": 10,
+"transfer": false,
+"lines": [
+"3호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 412
+}
+],
+"svgTexts": [
+345
+],
+"csvName": "잠원",
+"codes": {
+"3호선": "338"
+}
+},
+{
+"id": "K291",
+"name": "신사",
+"aliases": [],
+"x": 3599.8,
+"y": 2844,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"3호선",
+"신분당선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 58
+}
+],
+"svgTexts": [
+346
+],
+"csvName": "신사",
+"codes": {
+"3호선": "337"
+}
+},
+{
+"id": "K292",
+"name": "아현",
+"aliases": [],
+"x": 3009,
+"y": 2484,
+"r": 10,
+"transfer": false,
+"lines": [
+"2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 413
+}
+],
+"svgTexts": [
+347
+],
+"csvName": "아현",
+"codes": {
+"2호선": "242"
+}
+},
+{
+"id": "K293",
+"name": "이대",
+"aliases": [],
+"x": 2952,
+"y": 2484,
+"r": 10,
+"transfer": false,
+"lines": [
+"2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 427
+}
+],
+"svgTexts": [
+348
+],
+"csvName": "이대",
+"codes": {
+"2호선": "241"
+}
+},
+{
+"id": "K294",
+"name": "신촌(지하)",
+"aliases": [
+"신촌"
+],
+"x": 2884,
+"y": 2484,
+"r": 10,
+"transfer": false,
+"lines": [
+"2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 414
+}
+],
+"svgTexts": [
+349
+],
+"csvName": "신촌",
+"codes": {
+"2호선": "240"
+}
+},
+{
+"id": "K295",
+"name": "신촌(경의선)",
+"aliases": [
+"신촌"
+],
+"x": 2939,
+"y": 2376,
+"r": 10,
+"transfer": false,
+"lines": [
+"경의중앙선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 472
+}
+],
+"svgTexts": [
+350
+],
+"csvName": "신촌(경의중앙선)",
+"codes": {
+"경의중앙선": "P312"
+}
+},
+{
+"id": "K296",
+"name": "홍대입구",
+"aliases": [],
+"x": 2785.0,
+"y": 2507.0,
+"r": 18.7,
+"transfer": true,
+"lines": [
+"2호선",
+"경의중앙선",
+"공항철도"
+],
+"svg": [
+{
+"tag": "path",
+"i": 43
+},
+{
+"tag": "path",
+"i": 44
+}
+],
+"svgTexts": [
+351
+],
+"csvName": "홍대입구",
+"codes": {
+"경의중앙선": "K314",
+"공항철도": "A03",
+"2호선": "239"
+}
+},
+{
+"id": "K297",
+"name": "안국",
+"aliases": [],
+"x": 3260,
+"y": 2288,
+"r": 10,
+"transfer": false,
+"lines": [
+"3호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 389
+}
+],
+"svgTexts": [
+352
+],
+"csvName": "안국",
+"codes": {
+"3호선": "328"
+}
+},
+{
+"id": "K298",
+"name": "독립문",
+"aliases": [],
+"x": 3096,
+"y": 2232,
+"r": 10,
+"transfer": false,
+"lines": [
+"3호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 390
+}
+],
+"svgTexts": [
+353
+],
+"csvName": "독립문",
+"codes": {
+"3호선": "326"
+}
+},
+{
+"id": "K299",
+"name": "경복궁",
+"aliases": [],
+"x": 3168,
+"y": 2232,
+"r": 10,
+"transfer": false,
+"lines": [
+"3호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 405
+}
+],
+"svgTexts": [
+354
+],
+"csvName": "경복궁",
+"codes": {
+"3호선": "327"
+}
+},
+{
+"id": "K300",
+"name": "무악재",
+"aliases": [],
+"x": 3044,
+"y": 2180,
+"r": 10,
+"transfer": false,
+"lines": [
+"3호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 391
+}
+],
+"svgTexts": [
+355
+],
+"csvName": "무악재",
+"codes": {
+"3호선": "325"
+}
+},
+{
+"id": "K301",
+"name": "홍제",
+"aliases": [],
+"x": 2996,
+"y": 2132,
+"r": 10,
+"transfer": false,
+"lines": [
+"3호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 392
+}
+],
+"svgTexts": [
+356
+],
+"csvName": "홍제",
+"codes": {
+"3호선": "324"
+}
+},
+{
+"id": "K302",
+"name": "녹번",
+"aliases": [],
+"x": 2904,
+"y": 2040,
+"r": 10,
+"transfer": false,
+"lines": [
+"3호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 393
+}
+],
+"svgTexts": [
+357
+],
+"csvName": "녹번",
+"codes": {
+"3호선": "323"
+}
+},
+{
+"id": "K303",
+"name": "역촌",
+"aliases": [],
+"x": 2795.2,
+"y": 2023.2,
+"r": 10,
+"transfer": false,
+"lines": [
+"6호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 297
+}
+],
+"svgTexts": [
+358
+],
+"csvName": "역촌",
+"codes": {
+"6호선": "611"
+}
+},
+{
+"id": "K304",
+"name": "독바위",
+"aliases": [],
+"x": 2855.2,
+"y": 1888.8,
+"r": 10,
+"transfer": false,
+"lines": [
+"6호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 298
+}
+],
+"svgTexts": [
+359
+],
+"csvName": "독바위",
+"codes": {
+"6호선": "613"
+}
+},
+{
+"id": "K305",
+"name": "구산",
+"aliases": [],
+"x": 2736,
+"y": 1968,
+"r": 10,
+"transfer": false,
+"lines": [
+"6호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 299
+}
+],
+"svgTexts": [
+360
+],
+"csvName": "구산",
+"codes": {
+"6호선": "615"
+}
+},
+{
+"id": "K306",
+"name": "응암",
+"aliases": [],
+"x": 2736,
+"y": 2088,
+"r": 10,
+"transfer": false,
+"lines": [
+"6호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 296
+}
+],
+"svgTexts": [
+361
+],
+"csvName": "응암",
+"codes": {
+"6호선": "610"
+}
+},
+{
+"id": "K307",
+"name": "새절",
+"aliases": [],
+"x": 2736,
+"y": 2160,
+"r": 10,
+"transfer": false,
+"lines": [
+"6호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 300
+}
+],
+"svgTexts": [
+362
+],
+"csvName": "새절",
+"codes": {
+"6호선": "616"
+}
+},
+{
+"id": "K308",
+"name": "증산",
+"aliases": [],
+"x": 2672,
+"y": 2224,
+"r": 10,
+"transfer": false,
+"lines": [
+"6호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 301
+}
+],
+"svgTexts": [
+363
+],
+"csvName": "증산",
+"codes": {
+"6호선": "617"
+}
+},
+{
+"id": "K309",
+"name": "디지털미디어시티",
+"aliases": [],
+"x": 2592.9,
+"y": 2315.4,
+"r": 26.6,
+"transfer": true,
+"lines": [
+"6호선",
+"경의중앙선",
+"공항철도"
+],
+"svg": [
+{
+"tag": "path",
+"i": 61
+},
+{
+"tag": "path",
+"i": 62
+}
+],
+"svgTexts": [
+364
+],
+"csvName": "디지털미디어시티",
+"codes": {
+"공항철도": "A04",
+"6호선": "618",
+"경의중앙선": "K316"
+}
+},
+{
+"id": "K310",
+"name": "수색",
+"aliases": [],
+"x": 2529.3,
+"y": 2241.3,
+"r": 10,
+"transfer": false,
+"lines": [
+"경의중앙선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 471
+}
+],
+"svgTexts": [
+365
+],
+"csvName": "수색",
+"codes": {
+"경의중앙선": "K317"
+}
+},
+{
+"id": "K311",
+"name": "가좌",
+"aliases": [],
+"x": 2664,
+"y": 2376,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"경의중앙선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 96
+}
+],
+"svgTexts": [
+366
+],
+"csvName": "가좌",
+"codes": {
+"경의중앙선": "K315"
+}
+},
+{
+"id": "K312",
+"name": "서강대",
+"aliases": [],
+"x": 2856.1,
+"y": 2568.1,
+"r": 10,
+"transfer": false,
+"lines": [
+"경의중앙선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 473
+}
+],
+"svgTexts": [
+367
+],
+"csvName": "서강대",
+"codes": {
+"경의중앙선": "K313"
+}
+},
+{
+"id": "K313",
+"name": "한국항공대",
+"aliases": [],
+"x": 2330.5,
+"y": 2042.5,
+"r": 10,
+"transfer": false,
+"lines": [
+"경의중앙선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 474
+}
+],
+"svgTexts": [
+368
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K314",
+"name": "행신",
+"aliases": [],
+"x": 2072,
+"y": 1944,
+"r": 10,
+"transfer": false,
+"lines": [
+"경의중앙선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 489
+}
+],
+"svgTexts": [
+369
+],
+"csvName": "행신",
+"codes": {
+"경의중앙선": "K320"
+}
+},
+{
+"id": "K315",
+"name": "강매",
+"aliases": [],
+"x": 2219,
+"y": 1944,
+"r": 10,
+"transfer": false,
+"lines": [
+"경의중앙선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 490
+}
+],
+"svgTexts": [
+370
+],
+"csvName": "강매",
+"codes": {
+"경의중앙선": "K319"
+}
+},
+{
+"id": "K316",
+"name": "능곡",
+"aliases": [],
+"x": 1980.0,
+"y": 1883.3,
+"r": 18.7,
+"transfer": true,
+"lines": [
+"경의중앙선",
+"서해선"
+],
+"svg": [
+{
+"tag": "path",
+"i": 81
+},
+{
+"tag": "path",
+"i": 82
+},
+{
+"tag": "line",
+"i": 475
+}
+],
+"svgTexts": [
+371
+],
+"csvName": "능곡",
+"codes": {
+"경의중앙선": "K321"
+}
+},
+{
+"id": "K317",
+"name": "곡산",
+"aliases": [],
+"x": 1852.1,
+"y": 1611.4,
+"r": 18.7,
+"transfer": true,
+"lines": [
+"경의중앙선",
+"서해선"
+],
+"svg": [
+{
+"tag": "path",
+"i": 77
+},
+{
+"tag": "path",
+"i": 78
+}
+],
+"svgTexts": [
+372
+],
+"csvName": "곡산",
+"codes": {
+"경의중앙선": "K323"
+}
+},
+{
+"id": "K318",
+"name": "백마",
+"aliases": [],
+"x": 1756.0,
+"y": 1493,
+"r": 20.6,
+"transfer": true,
+"lines": [
+"경의중앙선",
+"서해선"
+],
+"svg": [
+{
+"tag": "path",
+"i": 79
+},
+{
+"tag": "path",
+"i": 80
+}
+],
+"svgTexts": [
+373
+],
+"csvName": "백마",
+"codes": {
+"경의중앙선": "K324"
+}
+},
+{
+"id": "K319",
+"name": "풍산",
+"aliases": [],
+"x": 1721.4,
+"y": 1370.7,
+"r": 18.7,
+"transfer": true,
+"lines": [
+"경의중앙선",
+"서해선"
+],
+"svg": [
+{
+"tag": "path",
+"i": 75
+},
+{
+"tag": "path",
+"i": 76
+}
+],
+"svgTexts": [
+374
+],
+"csvName": "풍산",
+"codes": {
+"경의중앙선": "K325"
+}
+},
+{
+"id": "K320",
+"name": "일산",
+"aliases": [],
+"x": 1601.1,
+"y": 1250.4,
+"r": 18.7,
+"transfer": true,
+"lines": [
+"경의중앙선",
+"서해선"
+],
+"svg": [
+{
+"tag": "path",
+"i": 73
+},
+{
+"tag": "path",
+"i": 74
+}
+],
+"svgTexts": [
+375
+],
+"csvName": "일산",
+"codes": {
+"경의중앙선": "K326"
+}
+},
+{
+"id": "K321",
+"name": "마포구청",
+"aliases": [],
+"x": 2592,
+"y": 2428,
+"r": 10,
+"transfer": false,
+"lines": [
+"6호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 294
+}
+],
+"svgTexts": [
+376
+],
+"csvName": "마포구청",
+"codes": {
+"6호선": "620"
+}
+},
+{
+"id": "K322",
+"name": "월드컵경기장",
+"aliases": [],
+"x": 2592,
+"y": 2368,
+"r": 10,
+"transfer": false,
+"lines": [
+"6호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 295
+}
+],
+"svgTexts": [
+377
+],
+"csvName": "월드컵경기장",
+"codes": {
+"6호선": "619"
+}
+},
+{
+"id": "K323",
+"name": "망원",
+"aliases": [],
+"x": 2628,
+"y": 2520,
+"r": 10,
+"transfer": false,
+"lines": [
+"6호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 304
+}
+],
+"svgTexts": [
+378
+],
+"csvName": "망원",
+"codes": {
+"6호선": "621"
+}
+},
+{
+"id": "K324",
+"name": "구파발",
+"aliases": [],
+"x": 2772,
+"y": 1704,
+"r": 10,
+"transfer": false,
+"lines": [
+"3호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 402
+}
+],
+"svgTexts": [
+379
+],
+"csvName": "구파발",
+"codes": {
+"3호선": "320"
+}
+},
+{
+"id": "K325",
+"name": "지축",
+"aliases": [],
+"x": 2696,
+"y": 1616,
+"r": 10,
+"transfer": false,
+"lines": [
+"3호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 394
+}
+],
+"svgTexts": [
+380
+],
+"csvName": "지축",
+"codes": {
+"3호선": "319"
+}
+},
+{
+"id": "K326",
+"name": "삼송",
+"aliases": [],
+"x": 2564,
+"y": 1548,
+"r": 10,
+"transfer": false,
+"lines": [
+"3호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 403
+}
+],
+"svgTexts": [
+381
+],
+"csvName": "삼송",
+"codes": {
+"3호선": "318"
+}
+},
+{
+"id": "K327",
+"name": "원흥",
+"aliases": [],
+"x": 2381.5,
+"y": 1548,
+"r": 10,
+"transfer": false,
+"lines": [
+"3호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 404
+}
+],
+"svgTexts": [
+382
+],
+"csvName": "원흥",
+"codes": {
+"3호선": "309"
+}
+},
+{
+"id": "K328",
+"name": "대화",
+"aliases": [],
+"x": 1408,
+"y": 1332,
+"r": 10,
+"transfer": false,
+"lines": [
+"3호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 400
+}
+],
+"svgTexts": [
+383
+],
+"csvName": "대화",
+"codes": {
+"3호선": "310"
+}
+},
+{
+"id": "K329",
+"name": "주엽",
+"aliases": [],
+"x": 1514.1,
+"y": 1369.9,
+"r": 10,
+"transfer": false,
+"lines": [
+"3호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 399
+}
+],
+"svgTexts": [
+384
+],
+"csvName": "주엽",
+"codes": {
+"3호선": "311"
+}
+},
+{
+"id": "K330",
+"name": "탄현",
+"aliases": [],
+"x": 1523.7,
+"y": 1163.7,
+"r": 10,
+"transfer": false,
+"lines": [
+"경의중앙선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 476
+}
+],
+"svgTexts": [
+385
+],
+"csvName": "탄현",
+"codes": {
+"경의중앙선": "K327"
+}
+},
+{
+"id": "K331",
+"name": "운정",
+"aliases": [],
+"x": 1512,
+"y": 1031.2,
+"r": 10,
+"transfer": false,
+"lines": [
+"경의중앙선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 477
+}
+],
+"svgTexts": [
+386
+],
+"csvName": "운정",
+"codes": {
+"경의중앙선": "K329"
+}
+},
+{
+"id": "K332",
+"name": "야당",
+"aliases": [],
+"x": 1512,
+"y": 1064.9,
+"r": 10,
+"transfer": false,
+"lines": [
+"경의중앙선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 479
+}
+],
+"svgTexts": [
+387
+],
+"csvName": "야당",
+"codes": {
+"경의중앙선": "K328"
+}
+},
+{
+"id": "K333",
+"name": "금릉",
+"aliases": [],
+"x": 1512,
+"y": 998.0,
+"r": 10,
+"transfer": false,
+"lines": [
+"경의중앙선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 478
+}
+],
+"svgTexts": [
+388
+],
+"csvName": "금릉",
+"codes": {
+"경의중앙선": "K330"
+}
+},
+{
+"id": "K334",
+"name": "금촌",
+"aliases": [],
+"x": 1512,
+"y": 964.8,
+"r": 10,
+"transfer": false,
+"lines": [
+"경의중앙선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 480
+}
+],
+"svgTexts": [
+389
+],
+"csvName": "금촌",
+"codes": {
+"경의중앙선": "K331"
+}
+},
+{
+"id": "K335",
+"name": "월롱",
+"aliases": [],
+"x": 1512,
+"y": 898.4,
+"r": 10,
+"transfer": false,
+"lines": [
+"경의중앙선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 481
+}
+],
+"svgTexts": [
+390
+],
+"csvName": "월롱",
+"codes": {
+"경의중앙선": "K333"
+}
+},
+{
+"id": "K336",
+"name": "파주",
+"aliases": [],
+"x": 1512,
+"y": 865.2,
+"r": 10,
+"transfer": false,
+"lines": [
+"경의중앙선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 482
+}
+],
+"svgTexts": [
+391
+],
+"csvName": "파주",
+"codes": {
+"경의중앙선": "K334"
+}
+},
+{
+"id": "K337",
+"name": "문산",
+"aliases": [],
+"x": 1512,
+"y": 832,
+"r": 10,
+"transfer": false,
+"lines": [
+"경의중앙선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 491
+}
+],
+"svgTexts": [
+392
+],
+"csvName": "문산",
+"codes": {
+"경의중앙선": "K335"
+}
+},
+{
+"id": "K338",
+"name": "운천",
+"aliases": [],
+"x": 1512,
+"y": 795.0,
+"r": 10,
+"transfer": false,
+"lines": [
+"경의중앙선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 492
+}
+],
+"svgTexts": [
+393
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K339",
+"name": "도라산",
+"aliases": [],
+"x": 1508,
+"y": 724,
+"r": 10,
+"transfer": false,
+"lines": [
+"경의중앙선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 494
+}
+],
+"svgTexts": [
+394
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K340",
+"name": "임진강",
+"aliases": [],
+"x": 1508,
+"y": 756,
+"r": 10,
+"transfer": false,
+"lines": [
+"경의중앙선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 493
+}
+],
+"svgTexts": [
+395
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K341",
+"name": "정발산",
+"aliases": [],
+"x": 1610.1,
+"y": 1465.9,
+"r": 10,
+"transfer": false,
+"lines": [
+"3호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 398
+}
+],
+"svgTexts": [
+396
+],
+"csvName": "정발산",
+"codes": {
+"3호선": "312"
+}
+},
+{
+"id": "K342",
+"name": "마두",
+"aliases": [],
+"x": 1628,
+"y": 1556,
+"r": 10,
+"transfer": false,
+"lines": [
+"3호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 397
+}
+],
+"svgTexts": [
+397
+],
+"csvName": "마두",
+"codes": {
+"3호선": "313"
+}
+},
+{
+"id": "K343",
+"name": "백석",
+"aliases": [],
+"x": 1708,
+"y": 1636,
+"r": 10,
+"transfer": false,
+"lines": [
+"3호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 396
+}
+],
+"svgTexts": [
+398
+],
+"csvName": "백석",
+"codes": {
+"3호선": "314"
+}
+},
+{
+"id": "K344",
+"name": "대곡",
+"aliases": [],
+"x": 1899.9,
+"y": 1755.9,
+"r": 21.9,
+"transfer": true,
+"lines": [
+"3호선",
+"GTX-A",
+"경의중앙선",
+"서해선"
+],
+"svg": [
+{
+"tag": "path",
+"i": 83
+},
+{
+"tag": "path",
+"i": 84
+}
+],
+"svgTexts": [
+399
+],
+"csvName": "대곡",
+"codes": {
+"3호선": "315",
+"경의중앙선": "K322"
+}
+},
+{
+"id": "K345",
+"name": "원당",
+"aliases": [],
+"x": 2140,
+"y": 1532,
+"r": 10,
+"transfer": false,
+"lines": [
+"3호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 395
+}
+],
+"svgTexts": [
+400
+],
+"csvName": "원당",
+"codes": {
+"3호선": "317"
+}
+},
+{
+"id": "K346",
+"name": "애오개",
+"aliases": [],
+"x": 3040,
+"y": 2576,
+"r": 10,
+"transfer": false,
+"lines": [
+"5호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 328
+}
+],
+"svgTexts": [
+401
+],
+"csvName": "애오개",
+"codes": {
+"5호선": "530"
+}
+},
+{
+"id": "K347",
+"name": "양재",
+"aliases": [],
+"x": 3600,
+"y": 3167.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"3호선",
+"신분당선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 59
+}
+],
+"svgTexts": [
+402
+],
+"csvName": "양재",
+"codes": {
+"신분당선": "D8",
+"3호선": "342"
+}
+},
+{
+"id": "K348",
+"name": "강남",
+"aliases": [],
+"x": 3599.8,
+"y": 3060.3,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"2호선",
+"신분당선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 55
+}
+],
+"svgTexts": [
+403
+],
+"csvName": "강남",
+"codes": {
+"신분당선": "D7",
+"2호선": "222"
+}
+},
+{
+"id": "K349",
+"name": "역삼",
+"aliases": [],
+"x": 3692,
+"y": 3060,
+"r": 10,
+"transfer": false,
+"lines": [
+"2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 421
+}
+],
+"svgTexts": [
+404
+],
+"csvName": "역삼",
+"codes": {
+"2호선": "221"
+}
+},
+{
+"id": "K350",
+"name": "매봉",
+"aliases": [],
+"x": 3696,
+"y": 3168,
+"r": 10,
+"transfer": false,
+"lines": [
+"3호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 385
+}
+],
+"svgTexts": [
+405
+],
+"csvName": "매봉",
+"codes": {
+"3호선": "343"
+}
+},
+{
+"id": "K351",
+"name": "학동",
+"aliases": [],
+"x": 3667.8,
+"y": 2916,
+"r": 10,
+"transfer": false,
+"lines": [
+"7호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 263
+}
+],
+"svgTexts": [
+406
+],
+"csvName": "학동",
+"codes": {
+"7호선": "731"
+}
+},
+{
+"id": "K352",
+"name": "삼성중앙",
+"aliases": [],
+"x": 3867,
+"y": 2988,
+"r": 10,
+"transfer": false,
+"lines": [
+"9호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 218
+}
+],
+"svgTexts": [
+407
+],
+"csvName": "삼성중앙",
+"codes": {
+"9호선": "928"
+}
+},
+{
+"id": "K353",
+"name": "봉은사",
+"aliases": [],
+"x": 3931,
+"y": 2988,
+"r": 10,
+"transfer": false,
+"lines": [
+"9호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 219
+}
+],
+"svgTexts": [
+408
+],
+"csvName": "봉은사",
+"codes": {
+"9호선": "929"
+}
+},
+{
+"id": "K354",
+"name": "논현",
+"aliases": [],
+"x": 3599.8,
+"y": 2915.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"7호선",
+"신분당선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 57
+}
+],
+"svgTexts": [
+409
+],
+"csvName": "논현",
+"codes": {
+"7호선": "732"
+}
+},
+{
+"id": "K355",
+"name": "강남구청",
+"aliases": [],
+"x": 3743.9,
+"y": 2915.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"7호선",
+"수인분당선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 61
+}
+],
+"svgTexts": [
+410
+],
+"csvName": "강남구청",
+"codes": {
+"수인분당선": "K213",
+"7호선": "730"
+}
+},
+{
+"id": "K356",
+"name": "압구정로데오",
+"aliases": [],
+"x": 3744,
+"y": 2845.0,
+"r": 10,
+"transfer": false,
+"lines": [
+"수인분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 193
+}
+],
+"svgTexts": [
+411
+],
+"csvName": "압구정로데오",
+"codes": {
+"수인분당선": "K212"
+}
+},
+{
+"id": "K357",
+"name": "청담",
+"aliases": [],
+"x": 3852,
+"y": 2880,
+"r": 10,
+"transfer": false,
+"lines": [
+"7호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 262
+}
+],
+"svgTexts": [
+412
+],
+"csvName": "청담",
+"codes": {
+"7호선": "729"
+}
+},
+{
+"id": "K358",
+"name": "종합운동장",
+"aliases": [],
+"x": 4031.9,
+"y": 3059.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"2호선",
+"9호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 30
+}
+],
+"svgTexts": [
+413
+],
+"csvName": "종합운동장",
+"codes": {
+"2호선": "218",
+"9호선": "930"
+}
+},
+{
+"id": "K359",
+"name": "잠실새내",
+"aliases": [],
+"x": 4124,
+"y": 3004,
+"r": 10,
+"transfer": false,
+"lines": [
+"2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 438
+}
+],
+"svgTexts": [
+414
+],
+"csvName": "잠실새내",
+"codes": {
+"2호선": "217"
+}
+},
+{
+"id": "K360",
+"name": "개포동",
+"aliases": [],
+"x": 3864,
+"y": 3204,
+"r": 10,
+"transfer": false,
+"lines": [
+"수인분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 196
+}
+],
+"svgTexts": [
+415
+],
+"csvName": "개포동",
+"codes": {
+"수인분당선": "k219"
+}
+},
+{
+"id": "K361",
+"name": "구룡",
+"aliases": [],
+"x": 3816,
+"y": 3204,
+"r": 10,
+"transfer": false,
+"lines": [
+"수인분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 197
+}
+],
+"svgTexts": [
+416
+],
+"csvName": "구룡",
+"codes": {
+"수인분당선": "k218"
+}
+},
+{
+"id": "K362",
+"name": "대모산입구",
+"aliases": [],
+"x": 3936,
+"y": 3204,
+"r": 10,
+"transfer": false,
+"lines": [
+"수인분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 195
+}
+],
+"svgTexts": [
+417
+],
+"csvName": "대모산입구",
+"codes": {
+"수인분당선": "k220"
+}
+},
+{
+"id": "K363",
+"name": "대치",
+"aliases": [],
+"x": 3864,
+"y": 3168,
+"r": 10,
+"transfer": false,
+"lines": [
+"3호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 406
+}
+],
+"svgTexts": [
+418
+],
+"csvName": "대치",
+"codes": {
+"3호선": "345"
+}
+},
+{
+"id": "K364",
+"name": "한티",
+"aliases": [],
+"x": 3780,
+"y": 3112,
+"r": 10,
+"transfer": false,
+"lines": [
+"수인분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 192
+}
+],
+"svgTexts": [
+419
+],
+"csvName": "한티",
+"codes": {
+"수인분당선": "k216"
+}
+},
+{
+"id": "K365",
+"name": "선릉",
+"aliases": [],
+"x": 3779.9,
+"y": 3059.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"2호선",
+"수인분당선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 54
+}
+],
+"svgTexts": [
+420
+],
+"csvName": "선릉",
+"codes": {
+"수인분당선": "K215",
+"2호선": "220"
+}
+},
+{
+"id": "K366",
+"name": "선정릉",
+"aliases": [],
+"x": 3743.9,
+"y": 2987.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"9호선",
+"수인분당선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 60
+}
+],
+"svgTexts": [
+421
+],
+"csvName": "선정릉",
+"codes": {
+"9호선": "927",
+"수인분당선": "K214"
+}
+},
+{
+"id": "K367",
+"name": "학여울",
+"aliases": [],
+"x": 3936,
+"y": 3168,
+"r": 10,
+"transfer": false,
+"lines": [
+"3호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 407
+}
+],
+"svgTexts": [
+422
+],
+"csvName": "학여울",
+"codes": {
+"3호선": "346"
+}
+},
+{
+"id": "K368",
+"name": "일원",
+"aliases": [],
+"x": 4088,
+"y": 3260,
+"r": 10,
+"transfer": false,
+"lines": [
+"3호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 408
+}
+],
+"svgTexts": [
+423
+],
+"csvName": "일원",
+"codes": {
+"3호선": "348"
+}
+},
+{
+"id": "K369",
+"name": "수서",
+"aliases": [],
+"x": 4247.9,
+"y": 3239.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"3호선",
+"GTX-A",
+"수인분당선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 36
+}
+],
+"svgTexts": [
+424
+],
+"csvName": "수서",
+"codes": {
+"수인분당선": "K221",
+"3호선": "349"
+}
+},
+{
+"id": "K370",
+"name": "가락시장",
+"aliases": [],
+"x": 4337.9,
+"y": 3149.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"3호선",
+"8호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 26
+}
+],
+"svgTexts": [
+425
+],
+"csvName": "가락시장",
+"codes": {
+"8호선": "817",
+"3호선": "350"
+}
+},
+{
+"id": "K371",
+"name": "잠실나루",
+"aliases": [],
+"x": 4212,
+"y": 2860,
+"r": 10,
+"transfer": false,
+"lines": [
+"2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 437
+}
+],
+"svgTexts": [
+426
+],
+"csvName": "잠실나루",
+"codes": {
+"2호선": "215"
+}
+},
+{
+"id": "K372",
+"name": "송파",
+"aliases": [],
+"x": 4280,
+"y": 3092,
+"r": 10,
+"transfer": false,
+"lines": [
+"8호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 234
+}
+],
+"svgTexts": [
+427
+],
+"csvName": "송파",
+"codes": {
+"8호선": "816"
+}
+},
+{
+"id": "K373",
+"name": "삼전",
+"aliases": [],
+"x": 4094,
+"y": 3104,
+"r": 10,
+"transfer": false,
+"lines": [
+"9호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 220
+}
+],
+"svgTexts": [
+428
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K374",
+"name": "한성백제",
+"aliases": [],
+"x": 4376,
+"y": 2924,
+"r": 10,
+"transfer": false,
+"lines": [
+"9호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 221
+}
+],
+"svgTexts": [
+429
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K375",
+"name": "둔촌오륜",
+"aliases": [],
+"x": 4537,
+"y": 2872,
+"r": 10,
+"transfer": false,
+"lines": [
+"9호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 222
+}
+],
+"svgTexts": [
+430
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K376",
+"name": "중앙보훈병원",
+"aliases": [],
+"x": 4616,
+"y": 2740,
+"r": 10,
+"transfer": false,
+"lines": [
+"9호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 223
+}
+],
+"svgTexts": [
+431
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K377",
+"name": "석촌고분",
+"aliases": [],
+"x": 4165.7,
+"y": 3081.7,
+"r": 10,
+"transfer": false,
+"lines": [
+"9호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 224
+}
+],
+"svgTexts": [
+432
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K378",
+"name": "송파나루",
+"aliases": [],
+"x": 4264.3,
+"y": 2983.0,
+"r": 10,
+"transfer": false,
+"lines": [
+"9호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 225
+}
+],
+"svgTexts": [
+433
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K379",
+"name": "석촌",
+"aliases": [],
+"x": 4211.9,
+"y": 3023.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"8호선",
+"9호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 29
+}
+],
+"svgTexts": [
+434
+],
+"csvName": "석촌",
+"codes": {
+"8호선": "815"
+}
+},
+{
+"id": "K380",
+"name": "반포",
+"aliases": [],
+"x": 3516,
+"y": 2928,
+"r": 10,
+"transfer": false,
+"lines": [
+"7호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 264
+}
+],
+"svgTexts": [
+435
+],
+"csvName": "반포",
+"codes": {
+"7호선": "733"
+}
+},
+{
+"id": "K381",
+"name": "대청",
+"aliases": [],
+"x": 4039.0,
+"y": 3211.0,
+"r": 10,
+"transfer": false,
+"lines": [
+"3호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 409
+}
+],
+"svgTexts": [
+436
+],
+"csvName": "대청",
+"codes": {
+"3호선": "347"
+}
+},
+{
+"id": "K382",
+"name": "삼성",
+"aliases": [],
+"x": 3932,
+"y": 3060,
+"r": 10,
+"transfer": false,
+"lines": [
+"2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 429
+}
+],
+"svgTexts": [
+437
+],
+"csvName": "삼성",
+"codes": {
+"2호선": "219"
+}
+},
+{
+"id": "K383",
+"name": "상수",
+"aliases": [],
+"x": 2772,
+"y": 2592,
+"r": 10,
+"transfer": false,
+"lines": [
+"6호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 302
+}
+],
+"svgTexts": [
+438
+],
+"csvName": "상수",
+"codes": {
+"6호선": "623"
+}
+},
+{
+"id": "K384",
+"name": "광흥창",
+"aliases": [],
+"x": 2824,
+"y": 2592,
+"r": 10,
+"transfer": false,
+"lines": [
+"6호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 293
+}
+],
+"svgTexts": [
+439
+],
+"csvName": "광흥창",
+"codes": {
+"6호선": "624"
+}
+},
+{
+"id": "K385",
+"name": "대흥",
+"aliases": [],
+"x": 2913,
+"y": 2600,
+"r": 10,
+"transfer": false,
+"lines": [
+"6호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 303
+}
+],
+"svgTexts": [
+440
+],
+"csvName": "대흥",
+"codes": {
+"6호선": "625"
+}
+},
+{
+"id": "K386",
+"name": "여의나루",
+"aliases": [],
+"x": 2836,
+"y": 2780,
+"r": 10,
+"transfer": false,
+"lines": [
+"5호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 324
+}
+],
+"svgTexts": [
+441
+],
+"csvName": "여의나루",
+"codes": {
+"5호선": "527"
+}
+},
+{
+"id": "K387",
+"name": "마포",
+"aliases": [],
+"x": 2907,
+"y": 2709,
+"r": 10,
+"transfer": false,
+"lines": [
+"5호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 325
+}
+],
+"svgTexts": [
+442
+],
+"csvName": "마포",
+"codes": {
+"5호선": "528"
+}
+},
+{
+"id": "K388",
+"name": "효창공원앞",
+"aliases": [],
+"x": 3050,
+"y": 2708,
+"r": 22.0,
+"transfer": true,
+"lines": [
+"6호선",
+"경의중앙선"
+],
+"svg": [
+{
+"tag": "path",
+"i": 63
+},
+{
+"tag": "path",
+"i": 64
+}
+],
+"svgTexts": [
+443
+],
+"csvName": "효창공원앞",
+"codes": {
+"경의중앙선": "K826",
+"6호선": "627"
+}
+},
+{
+"id": "K389",
+"name": "종각",
+"aliases": [],
+"x": 3212,
+"y": 2340,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 554
+}
+],
+"svgTexts": [
+444
+],
+"csvName": "종각",
+"codes": {
+"1호선": "131"
+}
+},
+{
+"id": "K390",
+"name": "동대입구",
+"aliases": [],
+"x": 3408,
+"y": 2508,
+"r": 10,
+"transfer": false,
+"lines": [
+"3호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 388
+}
+],
+"svgTexts": [
+445
+],
+"csvName": "동대입구",
+"codes": {
+"3호선": "332"
+}
+},
+{
+"id": "K391",
+"name": "을지로입구",
+"aliases": [],
+"x": 3224,
+"y": 2412,
+"r": 10,
+"transfer": false,
+"lines": [
+"2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 432
+}
+],
+"svgTexts": [
+446
+],
+"csvName": "을지로입구",
+"codes": {
+"2호선": "202"
+}
+},
+{
+"id": "K392",
+"name": "종로3가",
+"aliases": [],
+"x": 3275.9,
+"y": 2339.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"1호선",
+"3호선",
+"5호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 14
+}
+],
+"svgTexts": [
+447
+],
+"csvName": "종로3가",
+"codes": {
+"5호선": "534",
+"3호선": "329",
+"1호선": "130"
+}
+},
+{
+"id": "K393",
+"name": "종로5가",
+"aliases": [],
+"x": 3356,
+"y": 2340,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 555
+}
+],
+"svgTexts": [
+448
+],
+"csvName": "종로5가",
+"codes": {
+"1호선": "129"
+}
+},
+{
+"id": "K394",
+"name": "동대문",
+"aliases": [],
+"x": 3419.9,
+"y": 2339.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"1호선",
+"4호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 15
+}
+],
+"svgTexts": [
+449
+],
+"csvName": "동대문",
+"codes": {
+"1호선": "128",
+"4호선": "421"
+}
+},
+{
+"id": "K395",
+"name": "동묘앞",
+"aliases": [],
+"x": 3491.9,
+"y": 2339.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"1호선",
+"6호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 7
+}
+],
+"svgTexts": [
+450
+],
+"csvName": "동묘앞",
+"codes": {
+"6호선": "636",
+"1호선": "127"
+}
+},
+{
+"id": "K396",
+"name": "혜화",
+"aliases": [],
+"x": 3420,
+"y": 2261,
+"r": 10,
+"transfer": false,
+"lines": [
+"4호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 360
+}
+],
+"svgTexts": [
+451
+],
+"csvName": "혜화",
+"codes": {
+"4호선": "420"
+}
+},
+{
+"id": "K397",
+"name": "한성대입구",
+"aliases": [],
+"x": 3436,
+"y": 2180,
+"r": 10,
+"transfer": false,
+"lines": [
+"4호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 359
+}
+],
+"svgTexts": [
+452
+],
+"csvName": "한성대입구",
+"codes": {
+"4호선": "419"
+}
+},
+{
+"id": "K398",
+"name": "성신여대입구",
+"aliases": [],
+"x": 3492,
+"y": 2124,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"4호선",
+"우이신설선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 16
+}
+],
+"svgTexts": [
+453
+],
+"csvName": "성신여대입구",
+"codes": {
+"우이신설선": "951",
+"4호선": "418"
+}
+},
+{
+"id": "K399",
+"name": "길음",
+"aliases": [],
+"x": 3578,
+"y": 2038,
+"r": 10,
+"transfer": false,
+"lines": [
+"4호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 358
+}
+],
+"svgTexts": [
+454
+],
+"csvName": "길음",
+"codes": {
+"4호선": "417"
+}
+},
+{
+"id": "K400",
+"name": "미아사거리",
+"aliases": [],
+"x": 3636,
+"y": 1930,
+"r": 10,
+"transfer": false,
+"lines": [
+"4호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 357
+}
+],
+"svgTexts": [
+455
+],
+"csvName": "미아사거리",
+"codes": {
+"4호선": "416"
+}
+},
+{
+"id": "K401",
+"name": "용두",
+"aliases": [],
+"x": 3676.8,
+"y": 2340,
+"r": 10,
+"transfer": false,
+"lines": [
+"2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 433
+}
+],
+"svgTexts": [
+456
+],
+"csvName": "용두",
+"codes": {
+"2호선": "211-3"
+}
+},
+{
+"id": "K402",
+"name": "상왕십리",
+"aliases": [],
+"x": 3578,
+"y": 2426,
+"r": 10,
+"transfer": false,
+"lines": [
+"2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 435
+}
+],
+"svgTexts": [
+457
+],
+"csvName": "상왕십리",
+"codes": {
+"2호선": "207"
+}
+},
+{
+"id": "K403",
+"name": "창신",
+"aliases": [],
+"x": 3492,
+"y": 2280,
+"r": 10,
+"transfer": false,
+"lines": [
+"6호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 305
+}
+],
+"svgTexts": [
+458
+],
+"csvName": "창신",
+"codes": {
+"6호선": "637"
+}
+},
+{
+"id": "K404",
+"name": "보문",
+"aliases": [],
+"x": 3564,
+"y": 2196,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"6호선",
+"우이신설선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 17
+}
+],
+"svgTexts": [
+459
+],
+"csvName": "보문",
+"codes": {
+"우이신설선": "952",
+"6호선": "638"
+}
+},
+{
+"id": "K405",
+"name": "돌곶이",
+"aliases": [],
+"x": 3788,
+"y": 1972,
+"r": 10,
+"transfer": false,
+"lines": [
+"6호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 310
+}
+],
+"svgTexts": [
+460
+],
+"csvName": "돌곶이",
+"codes": {
+"6호선": "643"
+}
+},
+{
+"id": "K406",
+"name": "상월곡",
+"aliases": [],
+"x": 3752,
+"y": 2008,
+"r": 10,
+"transfer": false,
+"lines": [
+"6호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 308
+}
+],
+"svgTexts": [
+461
+],
+"csvName": "상월곡",
+"codes": {
+"6호선": "642"
+}
+},
+{
+"id": "K407",
+"name": "월곡",
+"aliases": [],
+"x": 3708,
+"y": 2052,
+"r": 10,
+"transfer": false,
+"lines": [
+"6호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 311
+}
+],
+"svgTexts": [
+462
+],
+"csvName": "월곡",
+"codes": {
+"6호선": "641"
+}
+},
+{
+"id": "K408",
+"name": "고려대",
+"aliases": [],
+"x": 3664,
+"y": 2168,
+"r": 10,
+"transfer": false,
+"lines": [
+"6호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 309
+}
+],
+"svgTexts": [
+463
+],
+"csvName": "고려대",
+"codes": {
+"6호선": "640"
+}
+},
+{
+"id": "K409",
+"name": "제기동",
+"aliases": [],
+"x": 3673,
+"y": 2304,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 556
+}
+],
+"svgTexts": [
+464
+],
+"csvName": "제기동",
+"codes": {
+"1호선": "125"
+}
+},
+{
+"id": "K410",
+"name": "용답",
+"aliases": [],
+"x": 3816,
+"y": 2464,
+"r": 10,
+"transfer": false,
+"lines": [
+"2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 430
+}
+],
+"svgTexts": [
+465
+],
+"csvName": "용답",
+"codes": {
+"2호선": "211-1"
+}
+},
+{
+"id": "K411",
+"name": "마장",
+"aliases": [],
+"x": 3728,
+"y": 2428,
+"r": 10,
+"transfer": false,
+"lines": [
+"5호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 339
+}
+],
+"svgTexts": [
+466
+],
+"csvName": "마장",
+"codes": {
+"5호선": "541"
+}
+},
+{
+"id": "K412",
+"name": "신답",
+"aliases": [],
+"x": 3756,
+"y": 2388,
+"r": 10,
+"transfer": false,
+"lines": [
+"2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 431
+}
+],
+"svgTexts": [
+467
+],
+"csvName": "신답",
+"codes": {
+"2호선": "211-2"
+}
+},
+{
+"id": "K413",
+"name": "답십리",
+"aliases": [],
+"x": 3800,
+"y": 2412,
+"r": 10,
+"transfer": false,
+"lines": [
+"5호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 331
+}
+],
+"svgTexts": [
+468
+],
+"csvName": "답십리",
+"codes": {
+"5호선": "542"
+}
+},
+{
+"id": "K414",
+"name": "장한평",
+"aliases": [],
+"x": 3892,
+"y": 2452,
+"r": 10,
+"transfer": false,
+"lines": [
+"5호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 332
+}
+],
+"svgTexts": [
+469
+],
+"csvName": "장한평",
+"codes": {
+"5호선": "543"
+}
+},
+{
+"id": "K415",
+"name": "아차산",
+"aliases": [],
+"x": 4132,
+"y": 2512,
+"r": 10,
+"transfer": false,
+"lines": [
+"5호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 333
+}
+],
+"svgTexts": [
+470
+],
+"csvName": "아차산",
+"codes": {
+"5호선": "545"
+}
+},
+{
+"id": "K416",
+"name": "광나루",
+"aliases": [],
+"x": 4216,
+"y": 2596,
+"r": 10,
+"transfer": false,
+"lines": [
+"5호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 334
+}
+],
+"svgTexts": [
+471
+],
+"csvName": "광나루",
+"codes": {
+"5호선": "546"
+}
+},
+{
+"id": "K417",
+"name": "강변",
+"aliases": [],
+"x": 4124,
+"y": 2720,
+"r": 10,
+"transfer": false,
+"lines": [
+"2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 439
+}
+],
+"svgTexts": [
+472
+],
+"csvName": "강변",
+"codes": {
+"2호선": "214"
+}
+},
+{
+"id": "K418",
+"name": "구의",
+"aliases": [],
+"x": 4068,
+"y": 2664,
+"r": 10,
+"transfer": false,
+"lines": [
+"2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 428
+}
+],
+"svgTexts": [
+473
+],
+"csvName": "구의",
+"codes": {
+"2호선": "213"
+}
+},
+{
+"id": "K419",
+"name": "어린이대공원",
+"aliases": [],
+"x": 3960,
+"y": 2592,
+"r": 10,
+"transfer": false,
+"lines": [
+"7호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 260
+}
+],
+"svgTexts": [
+474
+],
+"csvName": "어린이대공원",
+"codes": {
+"7호선": "726"
+}
+},
+{
+"id": "K420",
+"name": "자양",
+"aliases": [],
+"x": 3960,
+"y": 2772,
+"r": 10,
+"transfer": false,
+"lines": [
+"7호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 261
+}
+],
+"svgTexts": [
+475
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K421",
+"name": "건대입구",
+"aliases": [],
+"x": 3963.9,
+"y": 2663.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"2호선",
+"7호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 20
+}
+],
+"svgTexts": [
+476
+],
+"csvName": "건대입구",
+"codes": {
+"7호선": "727",
+"2호선": "212"
+}
+},
+{
+"id": "K422",
+"name": "성수",
+"aliases": [],
+"x": 3851.9,
+"y": 2663.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"2호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 21
+}
+],
+"svgTexts": [
+477
+],
+"csvName": "성수",
+"codes": {
+"2호선": "211"
+}
+},
+{
+"id": "K423",
+"name": "서울숲",
+"aliases": [],
+"x": 3713.6,
+"y": 2669.6,
+"r": 10,
+"transfer": false,
+"lines": [
+"수인분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 194
+}
+],
+"svgTexts": [
+478
+],
+"csvName": "서울숲",
+"codes": {
+"수인분당선": "K211"
+}
+},
+{
+"id": "K424",
+"name": "뚝섬",
+"aliases": [],
+"x": 3752,
+"y": 2600,
+"r": 10,
+"transfer": false,
+"lines": [
+"2호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 436
+}
+],
+"svgTexts": [
+479
+],
+"csvName": "뚝섬",
+"codes": {
+"2호선": "210"
+}
+},
+{
+"id": "K425",
+"name": "안암",
+"aliases": [],
+"x": 3612,
+"y": 2196,
+"r": 10,
+"transfer": false,
+"lines": [
+"6호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 312
+}
+],
+"svgTexts": [
+480
+],
+"csvName": "안암",
+"codes": {
+"6호선": "639"
+}
+},
+{
+"id": "K426",
+"name": "외대앞",
+"aliases": [],
+"x": 3852,
+"y": 2108,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 524
+}
+],
+"svgTexts": [
+481
+],
+"csvName": "외대앞",
+"codes": {
+"1호선": "122"
+}
+},
+{
+"id": "K427",
+"name": "신이문",
+"aliases": [],
+"x": 3852,
+"y": 2052,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 525
+}
+],
+"svgTexts": [
+482
+],
+"csvName": "신이문",
+"codes": {
+"1호선": "121"
+}
+},
+{
+"id": "K428",
+"name": "중랑",
+"aliases": [],
+"x": 3956.4,
+"y": 2134.1,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"경의중앙선",
+"경춘선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 5
+}
+],
+"svgTexts": [
+483
+],
+"csvName": "중랑",
+"codes": {
+"경춘선": "P118",
+"경의중앙선": "K119"
+}
+},
+{
+"id": "K429",
+"name": "중화",
+"aliases": [],
+"x": 3980,
+"y": 2072,
+"r": 10,
+"transfer": false,
+"lines": [
+"7호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 283
+}
+],
+"svgTexts": [
+484
+],
+"csvName": "중화",
+"codes": {
+"7호선": "719"
+}
+},
+{
+"id": "K430",
+"name": "먹골",
+"aliases": [],
+"x": 3960,
+"y": 1968,
+"r": 10,
+"transfer": false,
+"lines": [
+"7호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 255
+}
+],
+"svgTexts": [
+485
+],
+"csvName": "먹골",
+"codes": {
+"7호선": "718"
+}
+},
+{
+"id": "K431",
+"name": "화랑대",
+"aliases": [],
+"x": 4056,
+"y": 1908,
+"r": 10,
+"transfer": false,
+"lines": [
+"6호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 307
+}
+],
+"svgTexts": [
+486
+],
+"csvName": "화랑대",
+"codes": {
+"6호선": "646"
+}
+},
+{
+"id": "K432",
+"name": "봉화산",
+"aliases": [],
+"x": 4136,
+"y": 1908,
+"r": 10,
+"transfer": false,
+"lines": [
+"6호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 306
+}
+],
+"svgTexts": [
+487
+],
+"csvName": "봉화산",
+"codes": {
+"6호선": "647"
+}
+},
+{
+"id": "K433",
+"name": "공릉",
+"aliases": [],
+"x": 3960,
+"y": 1824,
+"r": 10,
+"transfer": false,
+"lines": [
+"7호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 254
+}
+],
+"svgTexts": [
+488
+],
+"csvName": "공릉",
+"codes": {
+"7호선": "716"
+}
+},
+{
+"id": "K434",
+"name": "광운대",
+"aliases": [],
+"x": 3851.9,
+"y": 1836,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"1호선",
+"경춘선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 42
+}
+],
+"svgTexts": [
+489
+],
+"csvName": "광운대",
+"codes": {
+"1호선": "119",
+"경춘선": "P119"
+}
+},
+{
+"id": "K435",
+"name": "월계",
+"aliases": [],
+"x": 3852,
+"y": 1756,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 515
+}
+],
+"svgTexts": [
+490
+],
+"csvName": "월계",
+"codes": {
+"1호선": "118"
+}
+},
+{
+"id": "K436",
+"name": "하계",
+"aliases": [],
+"x": 3960,
+"y": 1716,
+"r": 10,
+"transfer": false,
+"lines": [
+"7호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 253
+}
+],
+"svgTexts": [
+491
+],
+"csvName": "하계",
+"codes": {
+"7호선": "715"
+}
+},
+{
+"id": "K437",
+"name": "중계",
+"aliases": [],
+"x": 3900,
+"y": 1632,
+"r": 10,
+"transfer": false,
+"lines": [
+"7호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 284
+}
+],
+"svgTexts": [
+492
+],
+"csvName": "중계",
+"codes": {
+"7호선": "714"
+}
+},
+{
+"id": "K438",
+"name": "녹천",
+"aliases": [],
+"x": 3792,
+"y": 1632,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 512
+}
+],
+"svgTexts": [
+493
+],
+"csvName": "녹천",
+"codes": {
+"1호선": "117"
+}
+},
+{
+"id": "K439",
+"name": "미아",
+"aliases": [],
+"x": 3578.2,
+"y": 1813.9,
+"r": 10,
+"transfer": false,
+"lines": [
+"4호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 356
+}
+],
+"svgTexts": [
+494
+],
+"csvName": "미아",
+"codes": {
+"4호선": "415"
+}
+},
+{
+"id": "K440",
+"name": "수유",
+"aliases": [],
+"x": 3564,
+"y": 1696,
+"r": 10,
+"transfer": false,
+"lines": [
+"4호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 355
+}
+],
+"svgTexts": [
+495
+],
+"csvName": "수유",
+"codes": {
+"4호선": "414"
+}
+},
+{
+"id": "K441",
+"name": "쌍문",
+"aliases": [],
+"x": 3640,
+"y": 1580,
+"r": 10,
+"transfer": false,
+"lines": [
+"4호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 363
+}
+],
+"svgTexts": [
+496
+],
+"csvName": "쌍문",
+"codes": {
+"4호선": "413"
+}
+},
+{
+"id": "K442",
+"name": "소요산",
+"aliases": [],
+"x": 4101.5,
+"y": 183.0,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 495
+}
+],
+"svgTexts": [
+497
+],
+"csvName": "소요산",
+"codes": {
+"1호선": "100"
+}
+},
+{
+"id": "K443",
+"name": "동두천",
+"aliases": [],
+"x": 4066,
+"y": 183.0,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 496
+}
+],
+"svgTexts": [
+498
+],
+"csvName": "동두천",
+"codes": {
+"1호선": "101"
+}
+},
+{
+"id": "K444",
+"name": "보산",
+"aliases": [],
+"x": 4030.5,
+"y": 183.0,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 497
+}
+],
+"svgTexts": [
+499
+],
+"csvName": "보산",
+"codes": {
+"1호선": "102"
+}
+},
+{
+"id": "K445",
+"name": "연천",
+"aliases": [],
+"x": 4208,
+"y": 183.0,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 498
+}
+],
+"svgTexts": [
+500
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K446",
+"name": "전곡",
+"aliases": [],
+"x": 4172.5,
+"y": 183.0,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 499
+}
+],
+"svgTexts": [
+501
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K447",
+"name": "청산",
+"aliases": [],
+"x": 4137,
+"y": 183.0,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 500
+}
+],
+"svgTexts": [
+502
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K448",
+"name": "동두천중앙",
+"aliases": [],
+"x": 3995.0,
+"y": 183.0,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 501
+}
+],
+"svgTexts": [
+503
+],
+"csvName": "동두천중앙",
+"codes": {
+"1호선": "103"
+}
+},
+{
+"id": "K449",
+"name": "지행",
+"aliases": [],
+"x": 3959.5,
+"y": 183.0,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 502
+}
+],
+"svgTexts": [
+504
+],
+"csvName": "지행",
+"codes": {
+"1호선": "104"
+}
+},
+{
+"id": "K450",
+"name": "덕정",
+"aliases": [],
+"x": 3924.0,
+"y": 183.0,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 503
+}
+],
+"svgTexts": [
+505
+],
+"csvName": "덕정",
+"codes": {
+"1호선": "105"
+}
+},
+{
+"id": "K451",
+"name": "덕계",
+"aliases": [],
+"x": 3888.5,
+"y": 183.0,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 504
+}
+],
+"svgTexts": [
+506
+],
+"csvName": "덕계",
+"codes": {
+"1호선": "106"
+}
+},
+{
+"id": "K452",
+"name": "양주",
+"aliases": [],
+"x": 3853.0,
+"y": 183.0,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 505
+}
+],
+"svgTexts": [
+507
+],
+"csvName": "양주",
+"codes": {
+"1호선": "107"
+}
+},
+{
+"id": "K453",
+"name": "녹양",
+"aliases": [],
+"x": 3744,
+"y": 514.3,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 507
+}
+],
+"svgTexts": [
+508
+],
+"csvName": "녹양",
+"codes": {
+"1호선": "108"
+}
+},
+{
+"id": "K454",
+"name": "가능",
+"aliases": [],
+"x": 3744,
+"y": 592,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 506
+}
+],
+"svgTexts": [
+509
+],
+"csvName": "가능",
+"codes": {
+"1호선": "109"
+}
+},
+{
+"id": "K455",
+"name": "의정부",
+"aliases": [],
+"x": 3744,
+"y": 762.3,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 511
+}
+],
+"svgTexts": [
+510
+],
+"csvName": "의정부",
+"codes": {
+"1호선": "110"
+}
+},
+{
+"id": "K456",
+"name": "회룡",
+"aliases": [],
+"x": 3744,
+"y": 863.2,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"1호선",
+"의정부경전철"
+],
+"svg": [
+{
+"tag": "use",
+"i": 46
+}
+],
+"svgTexts": [
+511
+],
+"csvName": "회룡",
+"codes": {
+"의정부경전철": "U111",
+"1호선": "111"
+}
+},
+{
+"id": "K457",
+"name": "용문",
+"aliases": [],
+"x": 5537.3,
+"y": 2268,
+"r": 10,
+"transfer": false,
+"lines": [
+"경의중앙선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 464
+}
+],
+"svgTexts": [
+512
+],
+"csvName": "용문",
+"codes": {
+"경의중앙선": "K137"
+}
+},
+{
+"id": "K458",
+"name": "양수",
+"aliases": [],
+"x": 5266.7,
+"y": 2268,
+"r": 10,
+"transfer": false,
+"lines": [
+"경의중앙선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 457
+}
+],
+"svgTexts": [
+513
+],
+"csvName": "양수",
+"codes": {
+"경의중앙선": "K130"
+}
+},
+{
+"id": "K459",
+"name": "신원",
+"aliases": [],
+"x": 5305.3,
+"y": 2268,
+"r": 10,
+"transfer": false,
+"lines": [
+"경의중앙선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 461
+}
+],
+"svgTexts": [
+514
+],
+"csvName": "신원",
+"codes": {
+"경의중앙선": "K131"
+}
+},
+{
+"id": "K460",
+"name": "국수",
+"aliases": [],
+"x": 5344,
+"y": 2268,
+"r": 10,
+"transfer": false,
+"lines": [
+"경의중앙선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 462
+}
+],
+"svgTexts": [
+515
+],
+"csvName": "국수",
+"codes": {
+"경의중앙선": "K132"
+}
+},
+{
+"id": "K461",
+"name": "아신",
+"aliases": [],
+"x": 5382.7,
+"y": 2268,
+"r": 10,
+"transfer": false,
+"lines": [
+"경의중앙선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 465
+}
+],
+"svgTexts": [
+516
+],
+"csvName": "아신",
+"codes": {
+"경의중앙선": "K133"
+}
+},
+{
+"id": "K462",
+"name": "오빈",
+"aliases": [],
+"x": 5421.3,
+"y": 2268,
+"r": 10,
+"transfer": false,
+"lines": [
+"경의중앙선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 466
+}
+],
+"svgTexts": [
+517
+],
+"csvName": "오빈",
+"codes": {
+"경의중앙선": "K134"
+}
+},
+{
+"id": "K463",
+"name": "양평",
+"aliases": [],
+"x": 5460,
+"y": 2268,
+"r": 10,
+"transfer": false,
+"lines": [
+"경의중앙선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 467
+}
+],
+"svgTexts": [
+518
+],
+"csvName": "양평",
+"codes": {}
+},
+{
+"id": "K464",
+"name": "원덕",
+"aliases": [],
+"x": 5498.7,
+"y": 2268,
+"r": 10,
+"transfer": false,
+"lines": [
+"경의중앙선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 463
+}
+],
+"svgTexts": [
+519
+],
+"csvName": "원덕",
+"codes": {
+"경의중앙선": "K136"
+}
+},
+{
+"id": "K465",
+"name": "지평",
+"aliases": [],
+"x": 5576,
+"y": 2268,
+"r": 10,
+"transfer": false,
+"lines": [
+"경의중앙선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 468
+}
+],
+"svgTexts": [
+520
+],
+"csvName": "지평",
+"codes": {
+"경의중앙선": "K138"
+}
+},
+{
+"id": "K466",
+"name": "춘천",
+"aliases": [],
+"x": 5576,
+"y": 1584,
+"r": 10,
+"transfer": false,
+"lines": [
+"경춘선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 454
+}
+],
+"svgTexts": [
+521
+],
+"csvName": "춘천",
+"codes": {
+"경춘선": "P140"
+}
+},
+{
+"id": "K467",
+"name": "가평",
+"aliases": [],
+"x": 5372.8,
+"y": 1584,
+"r": 10,
+"transfer": false,
+"lines": [
+"경춘선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 447
+}
+],
+"svgTexts": [
+522
+],
+"csvName": "가평",
+"codes": {
+"경춘선": "P134"
+}
+},
+{
+"id": "K468",
+"name": "굴봉산",
+"aliases": [],
+"x": 5406.6,
+"y": 1584,
+"r": 10,
+"transfer": false,
+"lines": [
+"경춘선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 446
+}
+],
+"svgTexts": [
+523
+],
+"csvName": "굴봉산",
+"codes": {
+"경춘선": "P135"
+}
+},
+{
+"id": "K469",
+"name": "백양리",
+"aliases": [],
+"x": 5440.5,
+"y": 1584,
+"r": 10,
+"transfer": false,
+"lines": [
+"경춘선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 445
+}
+],
+"svgTexts": [
+524
+],
+"csvName": "백양리",
+"codes": {
+"경춘선": "P136"
+}
+},
+{
+"id": "K470",
+"name": "강촌",
+"aliases": [],
+"x": 5474.4,
+"y": 1584,
+"r": 10,
+"transfer": false,
+"lines": [
+"경춘선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 444
+}
+],
+"svgTexts": [
+525
+],
+"csvName": "강촌",
+"codes": {
+"경춘선": "P137"
+}
+},
+{
+"id": "K471",
+"name": "김유정",
+"aliases": [],
+"x": 5508.2,
+"y": 1584,
+"r": 10,
+"transfer": false,
+"lines": [
+"경춘선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 443
+}
+],
+"svgTexts": [
+526
+],
+"csvName": "김유정",
+"codes": {
+"경춘선": "P138"
+}
+},
+{
+"id": "K472",
+"name": "남춘천",
+"aliases": [],
+"x": 5542.1,
+"y": 1584,
+"r": 10,
+"transfer": false,
+"lines": [
+"경춘선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 442
+}
+],
+"svgTexts": [
+527
+],
+"csvName": "남춘천",
+"codes": {
+"경춘선": "P139"
+}
+},
+{
+"id": "K473",
+"name": "상천",
+"aliases": [],
+"x": 5338.9,
+"y": 1584,
+"r": 10,
+"transfer": false,
+"lines": [
+"경춘선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 448
+}
+],
+"svgTexts": [
+528
+],
+"csvName": "상천",
+"codes": {
+"경춘선": "P133"
+}
+},
+{
+"id": "K474",
+"name": "평내호평",
+"aliases": [],
+"x": 5169.5,
+"y": 1584,
+"r": 10,
+"transfer": false,
+"lines": [
+"경춘선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 453
+}
+],
+"svgTexts": [
+529
+],
+"csvName": "평내호평",
+"codes": {
+"경춘선": "P128"
+}
+},
+{
+"id": "K475",
+"name": "마석",
+"aliases": [],
+"x": 5237.2,
+"y": 1584,
+"r": 10,
+"transfer": false,
+"lines": [
+"경춘선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 451
+}
+],
+"svgTexts": [
+530
+],
+"csvName": "마석",
+"codes": {
+"경춘선": "P130"
+}
+},
+{
+"id": "K476",
+"name": "천마산",
+"aliases": [],
+"x": 5203.4,
+"y": 1584,
+"r": 10,
+"transfer": false,
+"lines": [
+"경춘선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 452
+}
+],
+"svgTexts": [
+531
+],
+"csvName": "천마산",
+"codes": {
+"경춘선": "P129"
+}
+},
+{
+"id": "K477",
+"name": "대성리",
+"aliases": [],
+"x": 5271.1,
+"y": 1584,
+"r": 10,
+"transfer": false,
+"lines": [
+"경춘선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 450
+}
+],
+"svgTexts": [
+532
+],
+"csvName": "대성리",
+"codes": {
+"경춘선": "P131"
+}
+},
+{
+"id": "K478",
+"name": "청평",
+"aliases": [],
+"x": 5305,
+"y": 1584,
+"r": 10,
+"transfer": false,
+"lines": [
+"경춘선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 449
+}
+],
+"svgTexts": [
+533
+],
+"csvName": "청평",
+"codes": {
+"경춘선": "P132"
+}
+},
+{
+"id": "K479",
+"name": "운길산",
+"aliases": [],
+"x": 5228,
+"y": 2268,
+"r": 10,
+"transfer": false,
+"lines": [
+"경의중앙선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 458
+}
+],
+"svgTexts": [
+534
+],
+"csvName": "운길산",
+"codes": {
+"경의중앙선": "K129"
+}
+},
+{
+"id": "K480",
+"name": "팔당",
+"aliases": [],
+"x": 5189.3,
+"y": 2268,
+"r": 10,
+"transfer": false,
+"lines": [
+"경의중앙선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 459
+}
+],
+"svgTexts": [
+535
+],
+"csvName": "팔당",
+"codes": {
+"경의중앙선": "K128"
+}
+},
+{
+"id": "K481",
+"name": "도심",
+"aliases": [],
+"x": 5150.7,
+"y": 2268,
+"r": 10,
+"transfer": false,
+"lines": [
+"경의중앙선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 460
+}
+],
+"svgTexts": [
+536
+],
+"csvName": "도심",
+"codes": {
+"경의중앙선": "K127"
+}
+},
+{
+"id": "K482",
+"name": "덕소",
+"aliases": [],
+"x": 5020,
+"y": 2212,
+"r": 10,
+"transfer": false,
+"lines": [
+"경의중앙선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 487
+}
+],
+"svgTexts": [
+537
+],
+"csvName": "덕소",
+"codes": {
+"경의중앙선": "K126"
+}
+},
+{
+"id": "K483",
+"name": "양정",
+"aliases": [],
+"x": 4872,
+"y": 2064,
+"r": 10,
+"transfer": false,
+"lines": [
+"경의중앙선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 488
+}
+],
+"svgTexts": [
+538
+],
+"csvName": "양정",
+"codes": {
+"경의중앙선": "K125"
+}
+},
+{
+"id": "K484",
+"name": "도농",
+"aliases": [],
+"x": 4664,
+"y": 2016,
+"r": 10,
+"transfer": false,
+"lines": [
+"경의중앙선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 485
+}
+],
+"svgTexts": [
+539
+],
+"csvName": "도농",
+"codes": {
+"경의중앙선": "K124"
+}
+},
+{
+"id": "K485",
+"name": "구리",
+"aliases": [],
+"x": 4500,
+"y": 2016,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"8호선",
+"경의중앙선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 486
+},
+{
+"tag": "use",
+"i": 39
+}
+],
+"svgTexts": [
+540
+],
+"csvName": "구리",
+"codes": {
+"경의중앙선": "K123"
+}
+},
+{
+"id": "K486",
+"name": "양원",
+"aliases": [],
+"x": 4224,
+"y": 2016,
+"r": 10,
+"transfer": false,
+"lines": [
+"경의중앙선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 484
+}
+],
+"svgTexts": [
+541
+],
+"csvName": "양원",
+"codes": {
+"경의중앙선": "K122"
+}
+},
+{
+"id": "K487",
+"name": "망우",
+"aliases": [],
+"x": 4100.2,
+"y": 2084.8,
+"r": 18.7,
+"transfer": true,
+"lines": [
+"경의중앙선",
+"경춘선"
+],
+"svg": [
+{
+"tag": "path",
+"i": 71
+},
+{
+"tag": "path",
+"i": 72
+}
+],
+"svgTexts": [
+542
+],
+"csvName": "망우",
+"codes": {
+"경의중앙선": "K121",
+"경춘선": "P121"
+}
+},
+{
+"id": "K488",
+"name": "상봉",
+"aliases": [],
+"x": 4032.4,
+"y": 2124.3,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"7호선",
+"경의중앙선",
+"경춘선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 4
+}
+],
+"svgTexts": [
+543
+],
+"csvName": "상봉",
+"codes": {
+"7호선": "720",
+"경의중앙선": "K120",
+"경춘선": "P120"
+}
+},
+{
+"id": "K489",
+"name": "면목",
+"aliases": [],
+"x": 4032,
+"y": 2200,
+"r": 10,
+"transfer": false,
+"lines": [
+"7호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 256
+}
+],
+"svgTexts": [
+544
+],
+"csvName": "면목",
+"codes": {
+"7호선": "721"
+}
+},
+{
+"id": "K490",
+"name": "사가정",
+"aliases": [],
+"x": 4032,
+"y": 2268,
+"r": 10,
+"transfer": false,
+"lines": [
+"7호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 257
+}
+],
+"svgTexts": [
+545
+],
+"csvName": "사가정",
+"codes": {
+"7호선": "722"
+}
+},
+{
+"id": "K491",
+"name": "신내",
+"aliases": [],
+"x": 4212,
+"y": 1908,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"6호선",
+"경춘선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 38
+}
+],
+"svgTexts": [
+546
+],
+"csvName": "신내",
+"codes": {
+"경춘선": "P122"
+}
+},
+{
+"id": "K492",
+"name": "용마산",
+"aliases": [],
+"x": 4032,
+"y": 2332,
+"r": 10,
+"transfer": false,
+"lines": [
+"7호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 258
+}
+],
+"svgTexts": [
+547
+],
+"csvName": "용마산",
+"codes": {
+"7호선": "723"
+}
+},
+{
+"id": "K493",
+"name": "중곡",
+"aliases": [],
+"x": 4032,
+"y": 2412,
+"r": 10,
+"transfer": false,
+"lines": [
+"7호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 259
+}
+],
+"svgTexts": [
+548
+],
+"csvName": "중곡",
+"codes": {
+"7호선": "724"
+}
+},
+{
+"id": "K494",
+"name": "청량리",
+"aliases": [],
+"x": 3754.1,
+"y": 2278.1,
+"r": 22.2,
+"transfer": true,
+"lines": [
+"1호선",
+"경의중앙선",
+"경춘선",
+"수인분당선"
+],
+"svg": [
+{
+"tag": "path",
+"i": 39
+},
+{
+"tag": "path",
+"i": 40
+}
+],
+"svgTexts": [
+549
+],
+"csvName": "청량리",
+"codes": {
+"경의중앙선": "K117",
+"경춘선": "P116",
+"1호선": "124"
+}
+},
+{
+"id": "K495",
+"name": "회기",
+"aliases": [],
+"x": 3827.8,
+"y": 2204.5,
+"r": 22.2,
+"transfer": true,
+"lines": [
+"1호선",
+"경의중앙선",
+"경춘선"
+],
+"svg": [
+{
+"tag": "path",
+"i": 65
+},
+{
+"tag": "path",
+"i": 66
+}
+],
+"svgTexts": [
+550
+],
+"csvName": "회기",
+"codes": {
+"경춘선": "P117",
+"1호선": "123",
+"경의중앙선": "K118"
+}
+},
+{
+"id": "K496",
+"name": "문정",
+"aliases": [],
+"x": 4356,
+"y": 3199.8,
+"r": 10,
+"transfer": false,
+"lines": [
+"8호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 235
+}
+],
+"svgTexts": [
+551
+],
+"csvName": "문정",
+"codes": {
+"8호선": "818"
+}
+},
+{
+"id": "K497",
+"name": "장지",
+"aliases": [],
+"x": 4356,
+"y": 3276,
+"r": 10,
+"transfer": false,
+"lines": [
+"8호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 241
+}
+],
+"svgTexts": [
+552
+],
+"csvName": "장지",
+"codes": {
+"8호선": "819"
+}
+},
+{
+"id": "K498",
+"name": "산성",
+"aliases": [],
+"x": 4552,
+"y": 3492,
+"r": 10,
+"transfer": false,
+"lines": [
+"8호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 246
+}
+],
+"svgTexts": [
+553
+],
+"csvName": "산성",
+"codes": {
+"8호선": "821"
+}
+},
+{
+"id": "K499",
+"name": "남위례",
+"aliases": [],
+"x": 4448,
+"y": 3440,
+"r": 10,
+"transfer": false,
+"lines": [
+"8호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 247
+}
+],
+"svgTexts": [
+554
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K500",
+"name": "남한산성입구",
+"aliases": [],
+"x": 4644,
+"y": 3548,
+"r": 10,
+"transfer": false,
+"lines": [
+"8호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 242
+}
+],
+"svgTexts": [
+555
+],
+"csvName": "남한산성입구",
+"codes": {
+"8호선": "822"
+}
+},
+{
+"id": "K501",
+"name": "단대오거리",
+"aliases": [],
+"x": 4608,
+"y": 3600,
+"r": 10,
+"transfer": false,
+"lines": [
+"8호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 243
+}
+],
+"svgTexts": [
+556
+],
+"csvName": "단대오거리",
+"codes": {
+"8호선": "823"
+}
+},
+{
+"id": "K502",
+"name": "신흥",
+"aliases": [],
+"x": 4548,
+"y": 3660,
+"r": 10,
+"transfer": false,
+"lines": [
+"8호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 244
+}
+],
+"svgTexts": [
+557
+],
+"csvName": "신흥",
+"codes": {
+"8호선": "824"
+}
+},
+{
+"id": "K503",
+"name": "수진",
+"aliases": [],
+"x": 4460,
+"y": 3708,
+"r": 10,
+"transfer": false,
+"lines": [
+"8호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 245
+}
+],
+"svgTexts": [
+558
+],
+"csvName": "수진",
+"codes": {
+"8호선": "825"
+}
+},
+{
+"id": "K504",
+"name": "가천대",
+"aliases": [],
+"x": 4356,
+"y": 3580,
+"r": 10,
+"transfer": false,
+"lines": [
+"수인분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 191
+}
+],
+"svgTexts": [
+559
+],
+"csvName": "가천대",
+"codes": {
+"수인분당선": "K223"
+}
+},
+{
+"id": "K505",
+"name": "태평",
+"aliases": [],
+"x": 4356,
+"y": 3656,
+"r": 10,
+"transfer": false,
+"lines": [
+"수인분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 190
+}
+],
+"svgTexts": [
+560
+],
+"csvName": "태평",
+"codes": {
+"수인분당선": "K224"
+}
+},
+{
+"id": "K506",
+"name": "야탑",
+"aliases": [],
+"x": 4356,
+"y": 3928,
+"r": 10,
+"transfer": false,
+"lines": [
+"수인분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 189
+}
+],
+"svgTexts": [
+561
+],
+"csvName": "야탑",
+"codes": {
+"수인분당선": "K226"
+}
+},
+{
+"id": "K507",
+"name": "이매",
+"aliases": [],
+"x": 4357.6,
+"y": 4104,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"수인분당선",
+"경강선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 33
+}
+],
+"svgTexts": [
+562
+],
+"csvName": "이매",
+"codes": {
+"경강선": "K411",
+"수인분당선": "K227"
+}
+},
+{
+"id": "K508",
+"name": "판교",
+"aliases": [],
+"x": 4212.0,
+"y": 4104,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"신분당선",
+"경강선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 32
+}
+],
+"svgTexts": [
+563
+],
+"csvName": "판교",
+"codes": {
+"신분당선": "D11",
+"경강선": "K410"
+}
+},
+{
+"id": "K509",
+"name": "청계산입구",
+"aliases": [],
+"x": 3807.4,
+"y": 3555.4,
+"r": 10,
+"transfer": false,
+"lines": [
+"신분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 70
+}
+],
+"svgTexts": [
+564
+],
+"csvName": "청계산입구",
+"codes": {
+"신분당선": "D10"
+}
+},
+{
+"id": "K510",
+"name": "양재시민의숲",
+"aliases": [],
+"x": 3634.5,
+"y": 3382.5,
+"r": 10,
+"transfer": false,
+"lines": [
+"신분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 71
+}
+],
+"svgTexts": [
+565
+],
+"csvName": "양재시민의숲",
+"codes": {
+"신분당선": "D9"
+}
+},
+{
+"id": "K511",
+"name": "수내",
+"aliases": [],
+"x": 4260,
+"y": 4272,
+"r": 10,
+"transfer": false,
+"lines": [
+"수인분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 188
+}
+],
+"svgTexts": [
+566
+],
+"csvName": "수내",
+"codes": {
+"수인분당선": "K229"
+}
+},
+{
+"id": "K512",
+"name": "서현",
+"aliases": [],
+"x": 4336,
+"y": 4196,
+"r": 10,
+"transfer": false,
+"lines": [
+"수인분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 187
+}
+],
+"svgTexts": [
+567
+],
+"csvName": "서현",
+"codes": {
+"수인분당선": "K228"
+}
+},
+{
+"id": "K513",
+"name": "정자",
+"aliases": [],
+"x": 4204,
+"y": 4392,
+"r": 22.0,
+"transfer": true,
+"lines": [
+"수인분당선",
+"신분당선"
+],
+"svg": [
+{
+"tag": "path",
+"i": 67
+},
+{
+"tag": "path",
+"i": 68
+}
+],
+"svgTexts": [
+568
+],
+"csvName": "정자",
+"codes": {
+"신분당선": "D12",
+"수인분당선": "K230"
+}
+},
+{
+"id": "K514",
+"name": "미금",
+"aliases": [],
+"x": 4204,
+"y": 4536,
+"r": 22.0,
+"transfer": true,
+"lines": [
+"수인분당선",
+"신분당선"
+],
+"svg": [
+{
+"tag": "path",
+"i": 69
+},
+{
+"tag": "path",
+"i": 70
+}
+],
+"svgTexts": [
+569
+],
+"csvName": "미금",
+"codes": {
+"수인분당선": "K231"
+}
+},
+{
+"id": "K515",
+"name": "오리",
+"aliases": [],
+"x": 4219,
+"y": 4644,
+"r": 10,
+"transfer": false,
+"lines": [
+"수인분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 198
+}
+],
+"svgTexts": [
+570
+],
+"csvName": "오리",
+"codes": {
+"수인분당선": "K232"
+}
+},
+{
+"id": "K516",
+"name": "보정",
+"aliases": [],
+"x": 4219,
+"y": 4892,
+"r": 10,
+"transfer": false,
+"lines": [
+"수인분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 199
+}
+],
+"svgTexts": [
+571
+],
+"csvName": "보정",
+"codes": {
+"수인분당선": "K234"
+}
+},
+{
+"id": "K517",
+"name": "죽전",
+"aliases": [],
+"x": 4219,
+"y": 4794.7,
+"r": 10,
+"transfer": false,
+"lines": [
+"수인분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 200
+}
+],
+"svgTexts": [
+572
+],
+"csvName": "죽전",
+"codes": {
+"수인분당선": "K233"
+}
+},
+{
+"id": "K518",
+"name": "둔촌동",
+"aliases": [],
+"x": 4464,
+"y": 2796,
+"r": 10,
+"transfer": false,
+"lines": [
+"5호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 347
+}
+],
+"svgTexts": [
+573
+],
+"csvName": "둔촌동",
+"codes": {
+"5호선": "P549"
+}
+},
+{
+"id": "K519",
+"name": "올림픽공원",
+"aliases": [],
+"x": 4463.9,
+"y": 2879.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"5호선",
+"9호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 24
+}
+],
+"svgTexts": [
+574
+],
+"csvName": "올림픽공원",
+"codes": {
+"5호선": "P550"
+}
+},
+{
+"id": "K520",
+"name": "방이",
+"aliases": [],
+"x": 4464,
+"y": 2960,
+"r": 10,
+"transfer": false,
+"lines": [
+"5호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 343
+}
+],
+"svgTexts": [
+575
+],
+"csvName": "방이",
+"codes": {
+"5호선": "P551"
+}
+},
+{
+"id": "K521",
+"name": "오금",
+"aliases": [],
+"x": 4463.9,
+"y": 3023.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"3호선",
+"5호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 25
+},
+{
+"tag": "use",
+"i": 27
+}
+],
+"svgTexts": [
+576
+],
+"csvName": "오금",
+"codes": {
+"5호선": "P552",
+"3호선": "352"
+}
+},
+{
+"id": "K522",
+"name": "강동",
+"aliases": [],
+"x": 4427.9,
+"y": 2699.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"5호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 23
+}
+],
+"svgTexts": [
+577
+],
+"csvName": "강동",
+"codes": {
+"5호선": "548"
+}
+},
+{
+"id": "K523",
+"name": "천호",
+"aliases": [],
+"x": 4355.9,
+"y": 2699.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"5호선",
+"8호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 22
+}
+],
+"svgTexts": [
+578
+],
+"csvName": "천호",
+"codes": {
+"8호선": "811",
+"5호선": "547"
+}
+},
+{
+"id": "K524",
+"name": "군자",
+"aliases": [],
+"x": 4031.9,
+"y": 2483.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"5호선",
+"7호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 19
+}
+],
+"svgTexts": [
+579
+],
+"csvName": "군자",
+"codes": {
+"7호선": "725",
+"5호선": "544"
+}
+},
+{
+"id": "K525",
+"name": "개롱",
+"aliases": [],
+"x": 4500,
+"y": 3060,
+"r": 10,
+"transfer": false,
+"lines": [
+"5호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 344
+}
+],
+"svgTexts": [
+580
+],
+"csvName": "개롱",
+"codes": {
+"5호선": "P553"
+}
+},
+{
+"id": "K526",
+"name": "거여",
+"aliases": [],
+"x": 4532,
+"y": 3092,
+"r": 10,
+"transfer": false,
+"lines": [
+"5호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 345
+}
+],
+"svgTexts": [
+581
+],
+"csvName": "거여",
+"codes": {
+"5호선": "P554"
+}
+},
+{
+"id": "K527",
+"name": "마천",
+"aliases": [],
+"x": 4569.2,
+"y": 3129.2,
+"r": 10,
+"transfer": false,
+"lines": [
+"5호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 346
+}
+],
+"svgTexts": [
+582
+],
+"csvName": "마천",
+"codes": {
+"5호선": "P555"
+}
+},
+{
+"id": "K528",
+"name": "잠실",
+"aliases": [],
+"x": 4211.9,
+"y": 2915.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"2호선",
+"8호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 28
+}
+],
+"svgTexts": [
+583
+],
+"csvName": "잠실",
+"codes": {
+"8호선": "814",
+"2호선": "216"
+}
+},
+{
+"id": "K529",
+"name": "도곡",
+"aliases": [],
+"x": 3779.9,
+"y": 3167.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"3호선",
+"수인분당선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 62
+}
+],
+"svgTexts": [
+584
+],
+"csvName": "도곡",
+"codes": {
+"수인분당선": "K217",
+"3호선": "344"
+}
+},
+{
+"id": "K530",
+"name": "모란",
+"aliases": [],
+"x": 4354.9,
+"y": 3707.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"8호선",
+"수인분당선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 31
+}
+],
+"svgTexts": [
+585
+],
+"csvName": "모란",
+"codes": {
+"수인분당선": "K225",
+"8호선": "826"
+}
+},
+{
+"id": "K531",
+"name": "복정",
+"aliases": [],
+"x": 4355.9,
+"y": 3347.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"8호선",
+"수인분당선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 35
+}
+],
+"svgTexts": [
+586
+],
+"csvName": "복정",
+"codes": {
+"8호선": "820",
+"수인분당선": "K222"
+}
+},
+{
+"id": "K532",
+"name": "남태령",
+"aliases": [],
+"x": 3253.9,
+"y": 3434.1,
+"r": 10,
+"transfer": false,
+"lines": [
+"4호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 378
+}
+],
+"svgTexts": [
+587
+],
+"csvName": "남태령",
+"codes": {
+"4호선": "434"
+}
+},
+{
+"id": "K533",
+"name": "선바위",
+"aliases": [],
+"x": 3392,
+"y": 3536,
+"r": 10,
+"transfer": false,
+"lines": [
+"4호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 379
+}
+],
+"svgTexts": [
+588
+],
+"csvName": "선바위",
+"codes": {
+"4호선": "435"
+}
+},
+{
+"id": "K534",
+"name": "경마공원",
+"aliases": [],
+"x": 3456,
+"y": 3616,
+"r": 10,
+"transfer": false,
+"lines": [
+"4호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 367
+}
+],
+"svgTexts": [
+589
+],
+"csvName": "경마공원",
+"codes": {
+"4호선": "436"
+}
+},
+{
+"id": "K535",
+"name": "대공원",
+"aliases": [],
+"x": 3432,
+"y": 3696,
+"r": 10,
+"transfer": false,
+"lines": [
+"4호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 368
+}
+],
+"svgTexts": [
+590
+],
+"csvName": "대공원",
+"codes": {
+"4호선": "437"
+}
+},
+{
+"id": "K536",
+"name": "정부과천청사",
+"aliases": [],
+"x": 3280,
+"y": 3776,
+"r": 10,
+"transfer": false,
+"lines": [
+"4호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 370
+}
+],
+"svgTexts": [
+591
+],
+"csvName": "정부과천청사",
+"codes": {
+"4호선": "439"
+}
+},
+{
+"id": "K537",
+"name": "인덕원",
+"aliases": [],
+"x": 3180,
+"y": 4020,
+"r": 10,
+"transfer": false,
+"lines": [
+"4호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 371
+}
+],
+"svgTexts": [
+592
+],
+"csvName": "인덕원",
+"codes": {
+"4호선": "440"
+}
+},
+{
+"id": "K538",
+"name": "평촌",
+"aliases": [],
+"x": 3088,
+"y": 4112,
+"r": 10,
+"transfer": false,
+"lines": [
+"4호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 372
+}
+],
+"svgTexts": [
+593
+],
+"csvName": "평촌",
+"codes": {
+"4호선": "441"
+}
+},
+{
+"id": "K539",
+"name": "범계",
+"aliases": [],
+"x": 2948,
+"y": 4144,
+"r": 10,
+"transfer": false,
+"lines": [
+"4호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 373
+}
+],
+"svgTexts": [
+594
+],
+"csvName": "범계",
+"codes": {
+"4호선": "442"
+}
+},
+{
+"id": "K540",
+"name": "과천",
+"aliases": [],
+"x": 3340,
+"y": 3716,
+"r": 10,
+"transfer": false,
+"lines": [
+"4호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 369
+}
+],
+"svgTexts": [
+595
+],
+"csvName": "과천",
+"codes": {
+"4호선": "438"
+}
+},
+{
+"id": "K541",
+"name": "수리산",
+"aliases": [],
+"x": 2776,
+"y": 4532,
+"r": 10,
+"transfer": false,
+"lines": [
+"4호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 375
+}
+],
+"svgTexts": [
+596
+],
+"csvName": "수리산",
+"codes": {
+"4호선": "445"
+}
+},
+{
+"id": "K542",
+"name": "대야미",
+"aliases": [],
+"x": 2700,
+"y": 4752,
+"r": 10,
+"transfer": false,
+"lines": [
+"4호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 376
+}
+],
+"svgTexts": [
+597
+],
+"csvName": "대야미",
+"codes": {
+"4호선": "446"
+}
+},
+{
+"id": "K543",
+"name": "반월",
+"aliases": [],
+"x": 2576,
+"y": 4876,
+"r": 10,
+"transfer": false,
+"lines": [
+"4호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 377
+}
+],
+"svgTexts": [
+598
+],
+"csvName": "반월",
+"codes": {
+"4호선": "447"
+}
+},
+{
+"id": "K544",
+"name": "산본",
+"aliases": [],
+"x": 2844,
+"y": 4464,
+"r": 10,
+"transfer": false,
+"lines": [
+"4호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 374
+}
+],
+"svgTexts": [
+599
+],
+"csvName": "산본",
+"codes": {
+"4호선": "444"
+}
+},
+{
+"id": "K545",
+"name": "상록수",
+"aliases": [],
+"x": 2308.2,
+"y": 4985.6,
+"r": 10,
+"transfer": false,
+"lines": [
+"4호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 380
+}
+],
+"svgTexts": [
+600
+],
+"csvName": "상록수",
+"codes": {
+"4호선": "448"
+}
+},
+{
+"id": "K546",
+"name": "한대앞",
+"aliases": [],
+"x": 2237.3,
+"y": 4929.5,
+"r": 18.7,
+"transfer": true,
+"lines": [
+"4호선",
+"수인분당선"
+],
+"svg": [
+{
+"tag": "path",
+"i": 45
+},
+{
+"tag": "path",
+"i": 46
+}
+],
+"svgTexts": [
+601
+],
+"csvName": "한대앞",
+"codes": {
+"4호선": "449"
+}
+},
+{
+"id": "K547",
+"name": "중앙",
+"aliases": [],
+"x": 2088,
+"y": 4851.5,
+"r": 20.6,
+"transfer": true,
+"lines": [
+"4호선",
+"수인분당선"
+],
+"svg": [
+{
+"tag": "path",
+"i": 49
+},
+{
+"tag": "path",
+"i": 50
+}
+],
+"svgTexts": [
+602
+],
+"csvName": "중앙",
+"codes": {
+"4호선": "450"
+}
+},
+{
+"id": "K548",
+"name": "고잔",
+"aliases": [],
+"x": 1956,
+"y": 4851.5,
+"r": 20.6,
+"transfer": true,
+"lines": [
+"4호선",
+"수인분당선"
+],
+"svg": [
+{
+"tag": "path",
+"i": 51
+},
+{
+"tag": "path",
+"i": 52
+}
+],
+"svgTexts": [
+603
+],
+"csvName": "고잔",
+"codes": {
+"4호선": "451"
+}
+},
+{
+"id": "K549",
+"name": "초지",
+"aliases": [],
+"x": 1822.7,
+"y": 4837.3,
+"r": 18.7,
+"transfer": true,
+"lines": [
+"4호선",
+"수인분당선",
+"서해선"
+],
+"svg": [
+{
+"tag": "path",
+"i": 47
+},
+{
+"tag": "path",
+"i": 48
+}
+],
+"svgTexts": [
+604
+],
+"csvName": "초지",
+"codes": {
+"4호선": "452"
+}
+},
+{
+"id": "K550",
+"name": "안산",
+"aliases": [],
+"x": 1716.7,
+"y": 4731.3,
+"r": 18.7,
+"transfer": true,
+"lines": [
+"4호선",
+"수인분당선"
+],
+"svg": [
+{
+"tag": "path",
+"i": 53
+},
+{
+"tag": "path",
+"i": 54
+}
+],
+"svgTexts": [
+605
+],
+"csvName": "안산",
+"codes": {
+"4호선": "453"
+}
+},
+{
+"id": "K551",
+"name": "신길온천",
+"aliases": [],
+"x": 1580.7,
+"y": 4595.3,
+"r": 18.7,
+"transfer": true,
+"lines": [
+"4호선",
+"수인분당선"
+],
+"svg": [
+{
+"tag": "path",
+"i": 55
+},
+{
+"tag": "path",
+"i": 56
+}
+],
+"svgTexts": [
+606
+],
+"csvName": "신길온천",
+"codes": {
+"4호선": "454"
+}
+},
+{
+"id": "K552",
+"name": "정왕",
+"aliases": [],
+"x": 1425.5,
+"y": 4440.2,
+"r": 18.7,
+"transfer": true,
+"lines": [
+"4호선",
+"수인분당선"
+],
+"svg": [
+{
+"tag": "path",
+"i": 57
+},
+{
+"tag": "path",
+"i": 58
+}
+],
+"svgTexts": [
+607
+],
+"csvName": "정왕",
+"codes": {
+"4호선": "455"
+}
+},
+{
+"id": "K553",
+"name": "오이도",
+"aliases": [],
+"x": 1337.0,
+"y": 4351.7,
+"r": 18.7,
+"transfer": true,
+"lines": [
+"4호선",
+"수인분당선"
+],
+"svg": [
+{
+"tag": "path",
+"i": 59
+},
+{
+"tag": "path",
+"i": 60
+}
+],
+"svgTexts": [
+608
+],
+"csvName": "오이도",
+"codes": {
+"수인분당선": "K250",
+"4호선": "456"
+}
+},
+{
+"id": "K554",
+"name": "달월",
+"aliases": [],
+"x": 1332,
+"y": 4209,
+"r": 10,
+"transfer": false,
+"lines": [
+"수인분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 175
+}
+],
+"svgTexts": [
+609
+],
+"csvName": "달월",
+"codes": {
+"수인분당선": "K251"
+}
+},
+{
+"id": "K555",
+"name": "월곶",
+"aliases": [],
+"x": 1332,
+"y": 4078,
+"r": 10,
+"transfer": false,
+"lines": [
+"수인분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 176
+}
+],
+"svgTexts": [
+610
+],
+"csvName": "월곶",
+"codes": {
+"수인분당선": "K252"
+}
+},
+{
+"id": "K556",
+"name": "소래포구",
+"aliases": [],
+"x": 1273.7,
+"y": 4009.7,
+"r": 10,
+"transfer": false,
+"lines": [
+"수인분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 177
+}
+],
+"svgTexts": [
+611
+],
+"csvName": "소래포구",
+"codes": {
+"수인분당선": "K253"
+}
+},
+{
+"id": "K557",
+"name": "인천논현",
+"aliases": [],
+"x": 1207,
+"y": 3996,
+"r": 10,
+"transfer": false,
+"lines": [
+"수인분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 184
+}
+],
+"svgTexts": [
+612
+],
+"csvName": "인천논현",
+"codes": {
+"수인분당선": "K254"
+}
+},
+{
+"id": "K558",
+"name": "호구포",
+"aliases": [],
+"x": 1090,
+"y": 3996,
+"r": 10,
+"transfer": false,
+"lines": [
+"수인분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 185
+}
+],
+"svgTexts": [
+613
+],
+"csvName": "호구포",
+"codes": {
+"수인분당선": "K255"
+}
+},
+{
+"id": "K559",
+"name": "남동인더스파크",
+"aliases": [],
+"x": 942.8,
+"y": 3966.8,
+"r": 10,
+"transfer": false,
+"lines": [
+"수인분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 178
+}
+],
+"svgTexts": [
+614
+],
+"csvName": "남동인더스파크",
+"codes": {
+"수인분당선": "K256"
+}
+},
+{
+"id": "K560",
+"name": "연수",
+"aliases": [],
+"x": 819.9,
+"y": 3843.9,
+"r": 10,
+"transfer": false,
+"lines": [
+"수인분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 179
+}
+],
+"svgTexts": [
+615
+],
+"csvName": "연수",
+"codes": {
+"수인분당선": "K258"
+}
+},
+{
+"id": "K561",
+"name": "송도",
+"aliases": [],
+"x": 667,
+"y": 3727,
+"r": 10,
+"transfer": false,
+"lines": [
+"수인분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 180
+}
+],
+"svgTexts": [
+616
+],
+"csvName": "송도",
+"codes": {
+"수인분당선": "K259"
+}
+},
+{
+"id": "K562",
+"name": "인하대",
+"aliases": [],
+"x": 612,
+"y": 3528,
+"r": 10,
+"transfer": false,
+"lines": [
+"수인분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 181
+}
+],
+"svgTexts": [
+617
+],
+"csvName": "인하대",
+"codes": {
+"수인분당선": "K261"
+}
+},
+{
+"id": "K563",
+"name": "신포",
+"aliases": [],
+"x": 396,
+"y": 3312,
+"r": 10,
+"transfer": false,
+"lines": [
+"수인분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 183
+}
+],
+"svgTexts": [
+618
+],
+"csvName": "신포",
+"codes": {
+"수인분당선": "K263"
+}
+},
+{
+"id": "K564",
+"name": "숭의",
+"aliases": [],
+"x": 468,
+"y": 3384,
+"r": 10,
+"transfer": false,
+"lines": [
+"수인분당선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 182
+}
+],
+"svgTexts": [
+619
+],
+"csvName": "숭의",
+"codes": {
+"수인분당선": "K262"
+}
+},
+{
+"id": "K565",
+"name": "길동",
+"aliases": [],
+"x": 4484,
+"y": 2680,
+"r": 10,
+"transfer": false,
+"lines": [
+"5호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 338
+}
+],
+"svgTexts": [
+620
+],
+"csvName": "길동",
+"codes": {
+"5호선": "549"
+}
+},
+{
+"id": "K566",
+"name": "굽은다리",
+"aliases": [],
+"x": 4500,
+"y": 2624,
+"r": 10,
+"transfer": false,
+"lines": [
+"5호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 348
+}
+],
+"svgTexts": [
+621
+],
+"csvName": "굽은다리",
+"codes": {
+"5호선": "550"
+}
+},
+{
+"id": "K567",
+"name": "명일",
+"aliases": [],
+"x": 4508,
+"y": 2548,
+"r": 10,
+"transfer": false,
+"lines": [
+"5호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 336
+}
+],
+"svgTexts": [
+622
+],
+"csvName": "명일",
+"codes": {
+"5호선": "551"
+}
+},
+{
+"id": "K568",
+"name": "고덕",
+"aliases": [],
+"x": 4596,
+"y": 2520,
+"r": 10,
+"transfer": false,
+"lines": [
+"5호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 335
+}
+],
+"svgTexts": [
+623
+],
+"csvName": "고덕",
+"codes": {
+"5호선": "552"
+}
+},
+{
+"id": "K569",
+"name": "상일동",
+"aliases": [],
+"x": 4712,
+"y": 2520,
+"r": 10,
+"transfer": false,
+"lines": [
+"5호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 337
+}
+],
+"svgTexts": [
+624
+],
+"csvName": "상일동",
+"codes": {
+"5호선": "553"
+}
+},
+{
+"id": "K570",
+"name": "강일",
+"aliases": [],
+"x": 4773,
+"y": 2512,
+"r": 10,
+"transfer": false,
+"lines": [
+"5호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 351
+}
+],
+"svgTexts": [
+625
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K571",
+"name": "미사",
+"aliases": [],
+"x": 4880.4,
+"y": 2452.3,
+"r": 10,
+"transfer": false,
+"lines": [
+"5호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 350
+}
+],
+"svgTexts": [
+626
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K572",
+"name": "하남풍산",
+"aliases": [],
+"x": 4991.6,
+"y": 2543.7,
+"r": 10,
+"transfer": false,
+"lines": [
+"5호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 349
+}
+],
+"svgTexts": [
+627
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K573",
+"name": "하남검단산",
+"aliases": [],
+"x": 5144,
+"y": 2672,
+"r": 10,
+"transfer": false,
+"lines": [
+"5호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 352
+}
+],
+"svgTexts": [
+628
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K574",
+"name": "하남시청",
+"aliases": [],
+"x": 4998.4,
+"y": 2633.7,
+"r": 10,
+"transfer": false,
+"lines": [
+"5호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 353
+}
+],
+"svgTexts": [
+629
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K575",
+"name": "김포공항",
+"aliases": [],
+"x": 1800,
+"y": 2445.3,
+"r": 30.0,
+"transfer": true,
+"lines": [
+"5호선",
+"9호선",
+"공항철도",
+"서해선",
+"김포골드라인"
+],
+"svg": [
+{
+"tag": "path",
+"i": 85
+},
+{
+"tag": "path",
+"i": 86
+}
+],
+"svgTexts": [
+630
+],
+"csvName": "김포공항",
+"codes": {
+"9호선": "902",
+"공항철도": "A05",
+"5호선": "512"
+}
+},
+{
+"id": "K576",
+"name": "암사",
+"aliases": [],
+"x": 4356,
+"y": 2596,
+"r": 10,
+"transfer": false,
+"lines": [
+"8호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 236
+}
+],
+"svgTexts": [
+631
+],
+"csvName": "암사",
+"codes": {
+"8호선": "810"
+}
+},
+{
+"id": "K577",
+"name": "암사역사공원",
+"aliases": [],
+"x": 4428,
+"y": 2484,
+"r": 10,
+"transfer": false,
+"lines": [
+"8호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 237
+}
+],
+"svgTexts": [
+632
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K578",
+"name": "장자호수공원",
+"aliases": [],
+"x": 4500,
+"y": 2202,
+"r": 10,
+"transfer": false,
+"lines": [
+"8호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 238
+}
+],
+"svgTexts": [
+633
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K579",
+"name": "동구릉",
+"aliases": [],
+"x": 4500,
+"y": 1970,
+"r": 10,
+"transfer": false,
+"lines": [
+"8호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 239
+}
+],
+"svgTexts": [
+634
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K580",
+"name": "다산",
+"aliases": [],
+"x": 4572,
+"y": 1854,
+"r": 10,
+"transfer": false,
+"lines": [
+"8호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 240
+}
+],
+"svgTexts": [
+635
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K581",
+"name": "몽촌토성",
+"aliases": [],
+"x": 4252,
+"y": 2876,
+"r": 10,
+"transfer": false,
+"lines": [
+"8호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 248
+}
+],
+"svgTexts": [
+636
+],
+"csvName": "몽촌토성",
+"codes": {
+"8호선": "813"
+}
+},
+{
+"id": "K582",
+"name": "강동구청",
+"aliases": [],
+"x": 4344,
+"y": 2784,
+"r": 10,
+"transfer": false,
+"lines": [
+"8호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 249
+}
+],
+"svgTexts": [
+637
+],
+"csvName": "강동구청",
+"codes": {
+"8호선": "812"
+}
+},
+{
+"id": "K583",
+"name": "남영",
+"aliases": [],
+"x": 3168,
+"y": 2660,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 557
+}
+],
+"svgTexts": [
+638
+],
+"csvName": "남영",
+"codes": {
+"1호선": "134"
+}
+},
+{
+"id": "K584",
+"name": "노원",
+"aliases": [],
+"x": 3851.9,
+"y": 1547.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"4호선",
+"7호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 44
+}
+],
+"svgTexts": [
+639
+],
+"csvName": "노원",
+"codes": {
+"7호선": "713",
+"4호선": "411"
+}
+},
+{
+"id": "K585",
+"name": "태릉입구",
+"aliases": [],
+"x": 3960,
+"y": 1908,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"6호선",
+"7호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 37
+}
+],
+"svgTexts": [
+640
+],
+"csvName": "태릉입구",
+"codes": {
+"7호선": "717",
+"6호선": "645"
+}
+},
+{
+"id": "K586",
+"name": "석계",
+"aliases": [],
+"x": 3851.9,
+"y": 1907.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"1호선",
+"6호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 41
+}
+],
+"svgTexts": [
+641
+],
+"csvName": "석계",
+"codes": {
+"6호선": "644",
+"1호선": "120"
+}
+},
+{
+"id": "K587",
+"name": "창동",
+"aliases": [],
+"x": 3743.9,
+"y": 1547.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"1호선",
+"4호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 43
+}
+],
+"svgTexts": [
+642
+],
+"csvName": "창동",
+"codes": {
+"4호선": "412",
+"1호선": "116"
+}
+},
+{
+"id": "K588",
+"name": "망월사",
+"aliases": [],
+"x": 3744,
+"y": 1008,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 510
+}
+],
+"svgTexts": [
+643
+],
+"csvName": "망월사",
+"codes": {
+"1호선": "112"
+}
+},
+{
+"id": "K589",
+"name": "범골",
+"aliases": [],
+"x": 3708,
+"y": 841.7,
+"r": 10,
+"transfer": false,
+"lines": [
+"의정부경전철"
+],
+"svg": [
+{
+"tag": "line",
+"i": 66
+}
+],
+"svgTexts": [
+644
+],
+"csvName": "범골",
+"codes": {
+"의정부경전철": "U112"
+}
+},
+{
+"id": "K590",
+"name": "경전철의정부",
+"aliases": [],
+"x": 3708,
+"y": 774.2,
+"r": 10,
+"transfer": false,
+"lines": [
+"의정부경전철"
+],
+"svg": [
+{
+"tag": "line",
+"i": 67
+}
+],
+"svgTexts": [
+645
+],
+"csvName": "경전철의정부",
+"codes": {
+"의정부경전철": "U113"
+}
+},
+{
+"id": "K591",
+"name": "의정부시청",
+"aliases": [],
+"x": 3636,
+"y": 744.3,
+"r": 10,
+"transfer": false,
+"lines": [
+"의정부경전철"
+],
+"svg": [
+{
+"tag": "line",
+"i": 68
+}
+],
+"svgTexts": [
+646
+],
+"csvName": "의정부시청",
+"codes": {
+"의정부경전철": "U114"
+}
+},
+{
+"id": "K592",
+"name": "흥선",
+"aliases": [],
+"x": 3669.0,
+"y": 684,
+"r": 10,
+"transfer": false,
+"lines": [
+"의정부경전철"
+],
+"svg": [
+{
+"tag": "line",
+"i": 64
+}
+],
+"svgTexts": [
+647
+],
+"csvName": "흥선",
+"codes": {
+"의정부경전철": "U115"
+}
+},
+{
+"id": "K593",
+"name": "의정부중앙",
+"aliases": [],
+"x": 3781,
+"y": 684,
+"r": 10,
+"transfer": false,
+"lines": [
+"의정부경전철"
+],
+"svg": [
+{
+"tag": "line",
+"i": 59
+}
+],
+"svgTexts": [
+648
+],
+"csvName": "의정부중앙",
+"codes": {
+"의정부경전철": "U117"
+}
+},
+{
+"id": "K594",
+"name": "동오",
+"aliases": [],
+"x": 3815.1,
+"y": 684,
+"r": 10,
+"transfer": false,
+"lines": [
+"의정부경전철"
+],
+"svg": [
+{
+"tag": "line",
+"i": 58
+}
+],
+"svgTexts": [
+649
+],
+"csvName": "동오",
+"codes": {
+"의정부경전철": "U118"
+}
+},
+{
+"id": "K595",
+"name": "새말",
+"aliases": [],
+"x": 3877.2,
+"y": 658.8,
+"r": 10,
+"transfer": false,
+"lines": [
+"의정부경전철"
+],
+"svg": [
+{
+"tag": "line",
+"i": 61
+}
+],
+"svgTexts": [
+650
+],
+"csvName": "새말",
+"codes": {
+"의정부경전철": "U119"
+}
+},
+{
+"id": "K596",
+"name": "경기도청북부청사",
+"aliases": [],
+"x": 3912.4,
+"y": 623.6,
+"r": 10,
+"transfer": false,
+"lines": [
+"의정부경전철"
+],
+"svg": [
+{
+"tag": "line",
+"i": 60
+}
+],
+"svgTexts": [
+651
+],
+"csvName": "경기도청북부청사",
+"codes": {
+"의정부경전철": "U120"
+}
+},
+{
+"id": "K597",
+"name": "효자",
+"aliases": [],
+"x": 3971.7,
+"y": 612,
+"r": 10,
+"transfer": false,
+"lines": [
+"의정부경전철"
+],
+"svg": [
+{
+"tag": "line",
+"i": 57
+}
+],
+"svgTexts": [
+652
+],
+"csvName": "효자",
+"codes": {
+"의정부경전철": "U121"
+}
+},
+{
+"id": "K598",
+"name": "곤제",
+"aliases": [],
+"x": 4017.9,
+"y": 633.9,
+"r": 10,
+"transfer": false,
+"lines": [
+"의정부경전철"
+],
+"svg": [
+{
+"tag": "line",
+"i": 56
+}
+],
+"svgTexts": [
+653
+],
+"csvName": "곤제",
+"codes": {
+"의정부경전철": "U122"
+}
+},
+{
+"id": "K599",
+"name": "어룡",
+"aliases": [],
+"x": 4032,
+"y": 710.6,
+"r": 10,
+"transfer": false,
+"lines": [
+"의정부경전철"
+],
+"svg": [
+{
+"tag": "line",
+"i": 63
+}
+],
+"svgTexts": [
+654
+],
+"csvName": "어룡",
+"codes": {
+"의정부경전철": "U123"
+}
+},
+{
+"id": "K600",
+"name": "송산",
+"aliases": [],
+"x": 4032,
+"y": 747.7,
+"r": 10,
+"transfer": false,
+"lines": [
+"의정부경전철"
+],
+"svg": [
+{
+"tag": "line",
+"i": 62
+}
+],
+"svgTexts": [
+655
+],
+"csvName": "송산",
+"codes": {
+"의정부경전철": "U124"
+}
+},
+{
+"id": "K601",
+"name": "탑석",
+"aliases": [],
+"x": 4065.2,
+"y": 789.2,
+"r": 10,
+"transfer": false,
+"lines": [
+"의정부경전철"
+],
+"svg": [
+{
+"tag": "line",
+"i": 55
+}
+],
+"svgTexts": [
+656
+],
+"csvName": "탑석",
+"codes": {
+"의정부경전철": "U125"
+}
+},
+{
+"id": "K602",
+"name": "도봉산",
+"aliases": [],
+"x": 3743.9,
+"y": 1187.8,
+"r": 14.0,
+"transfer": true,
+"lines": [
+"1호선",
+"7호선"
+],
+"svg": [
+{
+"tag": "use",
+"i": 45
+}
+],
+"svgTexts": [
+657
+],
+"csvName": "도봉산",
+"codes": {
+"1호선": "113",
+"7호선": "710"
+}
+},
+{
+"id": "K603",
+"name": "장암",
+"aliases": [],
+"x": 3849.2,
+"y": 1082.8,
+"r": 10,
+"transfer": false,
+"lines": [
+"7호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 250
+}
+],
+"svgTexts": [
+658
+],
+"csvName": "장암",
+"codes": {
+"7호선": "709"
+}
+},
+{
+"id": "K604",
+"name": "발곡",
+"aliases": [],
+"x": 3813.2,
+"y": 830.8,
+"r": 10,
+"transfer": false,
+"lines": [
+"의정부경전철"
+],
+"svg": [
+{
+"tag": "line",
+"i": 65
+}
+],
+"svgTexts": [
+659
+],
+"csvName": "발곡",
+"codes": {
+"의정부경전철": "U110"
+}
+},
+{
+"id": "K605",
+"name": "수락산",
+"aliases": [],
+"x": 3852,
+"y": 1316,
+"r": 10,
+"transfer": false,
+"lines": [
+"7호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 251
+}
+],
+"svgTexts": [
+660
+],
+"csvName": "수락산",
+"codes": {
+"7호선": "711"
+}
+},
+{
+"id": "K606",
+"name": "마들",
+"aliases": [],
+"x": 3852,
+"y": 1436,
+"r": 10,
+"transfer": false,
+"lines": [
+"7호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 252
+}
+],
+"svgTexts": [
+661
+],
+"csvName": "마들",
+"codes": {
+"7호선": "712"
+}
+},
+{
+"id": "K607",
+"name": "도봉",
+"aliases": [],
+"x": 3744,
+"y": 1292,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 514
+}
+],
+"svgTexts": [
+662
+],
+"csvName": "도봉",
+"codes": {
+"1호선": "114"
+}
+},
+{
+"id": "K608",
+"name": "방학",
+"aliases": [],
+"x": 3744,
+"y": 1404,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 513
+}
+],
+"svgTexts": [
+663
+],
+"csvName": "방학",
+"codes": {
+"1호선": "115"
+}
+},
+{
+"id": "K609",
+"name": "불암산",
+"aliases": [
+"당고개"
+],
+"x": 3996,
+"y": 1408,
+"r": 10,
+"transfer": false,
+"lines": [
+"4호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 364
+}
+],
+"svgTexts": [
+664
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K610",
+"name": "별내별가람",
+"aliases": [],
+"x": 4310,
+"y": 1448,
+"r": 10,
+"transfer": false,
+"lines": [
+"4호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 381
+}
+],
+"svgTexts": [
+665
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K611",
+"name": "오남",
+"aliases": [],
+"x": 4919.0,
+"y": 1068.3,
+"r": 10,
+"transfer": false,
+"lines": [
+"4호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 383
+}
+],
+"svgTexts": [
+666
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K612",
+"name": "진접",
+"aliases": [],
+"x": 4940,
+"y": 940,
+"r": 10,
+"transfer": false,
+"lines": [
+"4호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 384
+}
+],
+"svgTexts": [
+667
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K613",
+"name": "상계",
+"aliases": [],
+"x": 3960,
+"y": 1476,
+"r": 10,
+"transfer": false,
+"lines": [
+"4호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 354
+}
+],
+"svgTexts": [
+668
+],
+"csvName": "상계",
+"codes": {
+"4호선": "410"
+}
+},
+{
+"id": "K614",
+"name": "경찰병원",
+"aliases": [],
+"x": 4407.9,
+"y": 3080.1,
+"r": 10,
+"transfer": false,
+"lines": [
+"3호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 410
+}
+],
+"svgTexts": [
+669
+],
+"csvName": "경찰병원",
+"codes": {
+"3호선": "351"
+}
+},
+{
+"id": "K615",
+"name": "당정",
+"aliases": [],
+"x": 2952,
+"y": 4576,
+"r": 10,
+"transfer": false,
+"lines": [
+"1호선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 564
+}
+],
+"svgTexts": [
+670
+],
+"csvName": "당정",
+"codes": {
+"1호선": "P151"
+}
+},
+{
+"id": "K616",
+"name": "삼동",
+"aliases": [],
+"x": 4968,
+"y": 3960,
+"r": 10,
+"transfer": false,
+"lines": [
+"경강선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 161
+}
+],
+"svgTexts": [
+671
+],
+"csvName": "삼동",
+"codes": {
+"경강선": "K412"
+}
+},
+{
+"id": "K617",
+"name": "초월",
+"aliases": [],
+"x": 5580,
+"y": 4280,
+"r": 10,
+"transfer": false,
+"lines": [
+"경강선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 163
+}
+],
+"svgTexts": [
+672
+],
+"csvName": "초월",
+"codes": {
+"경강선": "K414"
+}
+},
+{
+"id": "K618",
+"name": "곤지암",
+"aliases": [],
+"x": 5580,
+"y": 4316,
+"r": 10,
+"transfer": false,
+"lines": [
+"경강선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 164
+}
+],
+"svgTexts": [
+673
+],
+"csvName": "곤지암",
+"codes": {
+"경강선": "K415"
+}
+},
+{
+"id": "K619",
+"name": "신둔도예촌",
+"aliases": [],
+"x": 5580,
+"y": 4352,
+"r": 10,
+"transfer": false,
+"lines": [
+"경강선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 165
+}
+],
+"svgTexts": [
+674
+],
+"csvName": "신둔도예촌",
+"codes": {
+"경강선": "K416"
+}
+},
+{
+"id": "K620",
+"name": "이천",
+"aliases": [],
+"x": 5580,
+"y": 4388,
+"r": 10,
+"transfer": false,
+"lines": [
+"경강선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 166
+}
+],
+"svgTexts": [
+675
+],
+"csvName": "이천",
+"codes": {
+"경강선": "K417"
+}
+},
+{
+"id": "K621",
+"name": "부발",
+"aliases": [],
+"x": 5580,
+"y": 4424,
+"r": 10,
+"transfer": false,
+"lines": [
+"경강선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 167
+}
+],
+"svgTexts": [
+676
+],
+"csvName": "부발",
+"codes": {
+"경강선": "K418"
+}
+},
+{
+"id": "K622",
+"name": "세종대왕릉",
+"aliases": [],
+"x": 5580,
+"y": 4460,
+"r": 10,
+"transfer": false,
+"lines": [
+"경강선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 168
+}
+],
+"svgTexts": [
+677
+],
+"csvName": "세종대왕릉",
+"codes": {
+"경강선": "K419"
+}
+},
+{
+"id": "K623",
+"name": "여주",
+"aliases": [],
+"x": 5580,
+"y": 4496,
+"r": 10,
+"transfer": false,
+"lines": [
+"경강선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 169
+}
+],
+"svgTexts": [
+678
+],
+"csvName": "여주",
+"codes": {
+"경강선": "K420"
+}
+},
+{
+"id": "K624",
+"name": "정릉",
+"aliases": [],
+"x": 3456,
+"y": 2029.5,
+"r": 10,
+"transfer": false,
+"lines": [
+"우이신설선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 46
+}
+],
+"svgTexts": [
+679
+],
+"csvName": "정릉",
+"codes": {
+"우이신설선": "950"
+}
+},
+{
+"id": "K625",
+"name": "4.19민주묘지",
+"aliases": [
+"419민주묘지"
+],
+"x": 3492,
+"y": 1574,
+"r": 10,
+"transfer": false,
+"lines": [
+"우이신설선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 52
+}
+],
+"svgTexts": [
+680
+],
+"csvName": "419민주묘지",
+"codes": {
+"우이신설선": "943"
+}
+},
+{
+"id": "K626",
+"name": "북한산우이",
+"aliases": [],
+"x": 3492,
+"y": 1444,
+"r": 10,
+"transfer": false,
+"lines": [
+"우이신설선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 54
+}
+],
+"svgTexts": [
+681
+],
+"csvName": "북한산우이",
+"codes": {
+"우이신설선": "941"
+}
+},
+{
+"id": "K627",
+"name": "솔밭공원",
+"aliases": [],
+"x": 3492,
+"y": 1503,
+"r": 10,
+"transfer": false,
+"lines": [
+"우이신설선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 53
+}
+],
+"svgTexts": [
+682
+],
+"csvName": "솔밭공원",
+"codes": {
+"우이신설선": "942"
+}
+},
+{
+"id": "K628",
+"name": "가오리",
+"aliases": [],
+"x": 3518,
+"y": 1646,
+"r": 10,
+"transfer": false,
+"lines": [
+"우이신설선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 50
+}
+],
+"svgTexts": [
+683
+],
+"csvName": "가오리",
+"codes": {
+"우이신설선": "944"
+}
+},
+{
+"id": "K629",
+"name": "화계",
+"aliases": [],
+"x": 3528,
+"y": 1726.8,
+"r": 10,
+"transfer": false,
+"lines": [
+"우이신설선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 49
+}
+],
+"svgTexts": [
+684
+],
+"csvName": "화계",
+"codes": {
+"우이신설선": "945"
+}
+},
+{
+"id": "K630",
+"name": "삼양",
+"aliases": [],
+"x": 3528,
+"y": 1793.9,
+"r": 10,
+"transfer": false,
+"lines": [
+"우이신설선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 51
+}
+],
+"svgTexts": [
+685
+],
+"csvName": "삼양",
+"codes": {
+"우이신설선": "946"
+}
+},
+{
+"id": "K631",
+"name": "삼양사거리",
+"aliases": [],
+"x": 3518,
+"y": 1846,
+"r": 10,
+"transfer": false,
+"lines": [
+"우이신설선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 48
+}
+],
+"svgTexts": [
+686
+],
+"csvName": "삼양사거리",
+"codes": {
+"우이신설선": "947"
+}
+},
+{
+"id": "K632",
+"name": "솔샘",
+"aliases": [],
+"x": 3486,
+"y": 1878,
+"r": 10,
+"transfer": false,
+"lines": [
+"우이신설선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 45
+}
+],
+"svgTexts": [
+687
+],
+"csvName": "솔샘",
+"codes": {
+"우이신설선": "948"
+}
+},
+{
+"id": "K633",
+"name": "북한산보국문",
+"aliases": [],
+"x": 3456,
+"y": 1939.2,
+"r": 10,
+"transfer": false,
+"lines": [
+"우이신설선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 47
+}
+],
+"svgTexts": [
+688
+],
+"csvName": "북한산보국문",
+"codes": {
+"우이신설선": "949"
+}
+},
+{
+"id": "K634",
+"name": "시우",
+"aliases": [],
+"x": 1769.7,
+"y": 4901.7,
+"r": 10,
+"transfer": false,
+"lines": [
+"서해선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 158
+}
+],
+"svgTexts": [
+689
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K635",
+"name": "선부",
+"aliases": [],
+"x": 1844,
+"y": 4665,
+"r": 10,
+"transfer": false,
+"lines": [
+"서해선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 157
+}
+],
+"svgTexts": [
+690
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K636",
+"name": "달미",
+"aliases": [],
+"x": 1844,
+"y": 4526,
+"r": 10,
+"transfer": false,
+"lines": [
+"서해선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 156
+}
+],
+"svgTexts": [
+691
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K637",
+"name": "시흥능곡",
+"aliases": [],
+"x": 1844,
+"y": 4300,
+"r": 10,
+"transfer": false,
+"lines": [
+"서해선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 155
+}
+],
+"svgTexts": [
+692
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K638",
+"name": "시흥시청",
+"aliases": [],
+"x": 1844,
+"y": 4212,
+"r": 10,
+"transfer": false,
+"lines": [
+"서해선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 154
+}
+],
+"svgTexts": [
+693
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K639",
+"name": "신현",
+"aliases": [],
+"x": 1700,
+"y": 3924,
+"r": 10,
+"transfer": false,
+"lines": [
+"서해선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 153
+}
+],
+"svgTexts": [
+694
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K640",
+"name": "시흥대야",
+"aliases": [],
+"x": 1772,
+"y": 3492,
+"r": 10,
+"transfer": false,
+"lines": [
+"서해선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 151
+}
+],
+"svgTexts": [
+695
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K641",
+"name": "신천",
+"aliases": [],
+"x": 1694.3,
+"y": 3586.3,
+"r": 10,
+"transfer": false,
+"lines": [
+"서해선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 152
+}
+],
+"svgTexts": [
+696
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K642",
+"name": "소새울",
+"aliases": [],
+"x": 1772,
+"y": 3368,
+"r": 10,
+"transfer": false,
+"lines": [
+"서해선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 150
+}
+],
+"svgTexts": [
+697
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K643",
+"name": "원시",
+"aliases": [],
+"x": 1653.2,
+"y": 4995.5,
+"r": 10,
+"transfer": false,
+"lines": [
+"서해선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 159
+}
+],
+"svgTexts": [
+698
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K644",
+"name": "고촌",
+"aliases": [],
+"x": 1598.2,
+"y": 2021.8,
+"r": 10,
+"transfer": false,
+"lines": [
+"김포골드라인"
+],
+"svg": [
+{
+"tag": "line",
+"i": 29
+}
+],
+"svgTexts": [
+699
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K645",
+"name": "풍무",
+"aliases": [],
+"x": 1297.5,
+"y": 1954.0,
+"r": 10,
+"transfer": false,
+"lines": [
+"김포골드라인"
+],
+"svg": [
+{
+"tag": "line",
+"i": 30
+}
+],
+"svgTexts": [
+700
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K646",
+"name": "사우",
+"aliases": [],
+"x": 1188.5,
+"y": 1844.9,
+"r": 10,
+"transfer": false,
+"lines": [
+"김포골드라인"
+],
+"svg": [
+{
+"tag": "line",
+"i": 31
+}
+],
+"svgTexts": [
+701
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K647",
+"name": "걸포북변",
+"aliases": [],
+"x": 1081.5,
+"y": 1738.0,
+"r": 10,
+"transfer": false,
+"lines": [
+"김포골드라인"
+],
+"svg": [
+{
+"tag": "line",
+"i": 36
+}
+],
+"svgTexts": [
+702
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K648",
+"name": "운양",
+"aliases": [],
+"x": 890.3,
+"y": 1506,
+"r": 10,
+"transfer": false,
+"lines": [
+"김포골드라인"
+],
+"svg": [
+{
+"tag": "line",
+"i": 32
+}
+],
+"svgTexts": [
+703
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K649",
+"name": "장기",
+"aliases": [],
+"x": 782.1,
+"y": 1602.4,
+"r": 10,
+"transfer": false,
+"lines": [
+"김포골드라인"
+],
+"svg": [
+{
+"tag": "line",
+"i": 37
+}
+],
+"svgTexts": [
+704
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K650",
+"name": "마산",
+"aliases": [],
+"x": 582,
+"y": 1626,
+"r": 10,
+"transfer": false,
+"lines": [
+"김포골드라인"
+],
+"svg": [
+{
+"tag": "line",
+"i": 33
+}
+],
+"svgTexts": [
+705
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K651",
+"name": "구래",
+"aliases": [],
+"x": 461.5,
+"y": 1590,
+"r": 10,
+"transfer": false,
+"lines": [
+"김포골드라인"
+],
+"svg": [
+{
+"tag": "line",
+"i": 34
+}
+],
+"svgTexts": [
+706
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K652",
+"name": "양촌",
+"aliases": [],
+"x": 354,
+"y": 1616,
+"r": 10,
+"transfer": false,
+"lines": [
+"김포골드라인"
+],
+"svg": [
+{
+"tag": "line",
+"i": 35
+}
+],
+"svgTexts": [
+707
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K653",
+"name": "원종",
+"aliases": [],
+"x": 1844,
+"y": 2780.2,
+"r": 10,
+"transfer": false,
+"lines": [
+"서해선"
+],
+"svg": [
+{
+"tag": "line",
+"i": 160
+}
+],
+"svgTexts": [
+708
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K654",
+"name": "킨텍스",
+"aliases": [],
+"x": 1406.8,
+"y": 1442.8,
+"r": 10,
+"transfer": false,
+"lines": [
+"GTX-A"
+],
+"svg": [
+{
+"tag": "line",
+"i": 27
+}
+],
+"svgTexts": [
+710
+],
+"csvName": null,
+"codes": {}
+},
+{
+"id": "K655",
+"name": "운정중앙",
+"aliases": [],
+"x": 1259,
+"y": 931,
+"r": 10,
+"transfer": false,
+"lines": [
+"GTX-A"
+],
+"svg": [
+{
+"tag": "line",
+"i": 28
+}
+],
+"svgTexts": [
+711
+],
+"csvName": null,
+"codes": {}
+}
+]
+}
