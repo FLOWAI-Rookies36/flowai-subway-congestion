@@ -1,0 +1,20 @@
+# AI 에이전트
+openai
+openai-agents
+python-dotenv
+pydantic
+
+# 데이터 · 머신러닝
+pandas
+numpy
+scikit-learn
+lightgbm
+joblib
+holidays
+requests
+
+# 화면 · 시각화
+streamlit
+plotly
+folium
+streamlit-folium
