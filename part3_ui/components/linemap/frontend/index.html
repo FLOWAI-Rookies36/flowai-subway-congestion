@@ -82,6 +82,19 @@
   let svg, base, vb, stations = [], byId = new Map(), fx, selected = null, anim = null;
   let ready = false, pendingArgs = null, lastNonce = null, seq = 0;
 
+  
+  // [C2] 혼잡도 레이어 관리-----
+  let congestionLayer = null;
+
+  // 혼잡도별 색상 정의
+  const CONGESTION_COLORS = {
+      "여유": "#22c55e",
+      "보통": "#facc15",
+      "혼잡": "#fb923c",
+      "매우 혼잡": "#ef4444"
+  };
+  // [C2] 혼잡도 레이어 관리-----
+
   // ---------- Streamlit 컴포넌트 메시지 ----------
   const send = (type, data) => window.parent.postMessage({ isStreamlitMessage: true, type, ...data }, "*");
   const setValue = (value) => send("streamlit:setComponentValue", { value, dataType: "json" });
@@ -117,6 +130,16 @@
         for (const ti of s.svgTexts) if (texts[ti]) texts[ti].dataset.st = s.id;
       }
       const NS = "http://www.w3.org/2000/svg";
+
+      // [C2] 혼잡도 표시 전용 레이어 생성----
+      congestionLayer = document.createElementNS(NS, "g");
+
+      congestionLayer.setAttribute("id", "congestion-layer");
+      congestionLayer.style.pointerEvents = "none";
+
+      svg.appendChild(congestionLayer);
+      // [C2] 혼잡도 표시 전용 레이어 생성----
+
       fx = document.createElementNS(NS, "g"); fx.style.pointerEvents = "none"; fx.style.display = "none";
       fx.innerHTML = `<circle class="halo" fill="${BRAND}" fill-opacity=".2"/>
         <circle class="gap" fill="none" stroke="#fff" vector-effect="non-scaling-stroke" stroke-width="7"/>
@@ -129,8 +152,53 @@
     } catch (err) { console.error(err); $("msg").textContent = "노선도를 불러오지 못했습니다."; }
   }
 
+  // ---------- [C2] 혼잡도 마커 생성 ----------
+  function renderCongestion(levels) {
+
+      if (!congestionLayer) return;
+
+      const NS = "http://www.w3.org/2000/svg";
+
+      // 기존 혼잡도 마커 제거
+      congestionLayer.replaceChildren();
+
+      // 전체 지하철역 반복
+      for (const s of stations) {
+
+          // 역 고유 ID로 혼잡도 조회
+          const level = levels[s.id];
+
+          // 혼잡도 데이터가 없는 역 제외
+          if (!level) continue;
+
+          // 혼잡도에 따른 색상 선택
+          const color = CONGESTION_COLORS[level];
+
+          if (!color) continue;
+
+          // 혼잡도 마커 생성
+          const circle = document.createElementNS(NS, "circle");
+
+          circle.setAttribute("cx", s.x);
+          circle.setAttribute("cy", s.y);
+          circle.setAttribute("r", s.r + 8);
+
+          circle.setAttribute("fill", color);
+          circle.setAttribute("stroke", "#ffffff");
+          circle.setAttribute("stroke-width", "2");
+
+          congestionLayer.appendChild(circle);
+      }
+  }
+  // ---------- [C2] 혼잡도 마커 생성 ----------
+
   // ---------- 파이썬에서 받은 선택 역·시점 적용 ----------
   function apply(a) {
+
+    // [C2] Python에서 전달받은 혼잡도 데이터 반영----
+    renderCongestion(a.levels || {});
+    // [C2] Python에서 전달받은 혼잡도 데이터 반영-----
+
     const s = a.selected ? byId.get(a.selected) : null;
     const moved = a.nonce !== lastNonce;
     lastNonce = a.nonce;
