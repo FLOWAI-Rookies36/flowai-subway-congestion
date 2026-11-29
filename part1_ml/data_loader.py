@@ -2,13 +2,17 @@
 Part 1: 지하철 승하차 및 기상청(ASOS) 데이터 전처리·마스터 병합 모듈 (담당: 이진)
 """
 
+from pathlib import Path
+
 import pandas as pd
+
+DATA_DIR = Path(__file__).resolve().parents[1] / "data/subway_weather"
 
 
 def load_and_merge_data(
-    subway_path: str = "data/서울교통공사_역별 일별 시간대별 승하차인원 정보_20251231.csv",
-    weather_path: str = "data/종관기상관측(ASOS)2025서울.csv",
-    save_path: str | None = "data/master_subway_weather.csv",
+    subway_path: str = str(DATA_DIR / "서울교통공사_역별 일별 시간대별 승하차인원 정보_20251231.csv"),
+    weather_path: str = str(DATA_DIR / "종관기상관측(ASOS)2025서울.csv"),
+    save_path: str | None = str(DATA_DIR / "master_subway_weather.csv"),
 ) -> pd.DataFrame:
     """지하철·날씨 원본 CSV를 정제 및 병합하여 마스터 DataFrame을 반환합니다."""
 
@@ -72,6 +76,7 @@ def load_and_merge_data(
     # 5. 결과 저장 및 반환 (모듈 import 시 불필요한 출력 방지를 위해 내부 print문 생략)
     if save_path:
         # 원본 CSV 보존을 위해 별도 파일로 저장 (엑셀·파이썬 한글 호환용 utf-8-sig)
+        Path(save_path).parent.mkdir(parents=True, exist_ok=True)
         master.to_csv(save_path, index=False, encoding="utf-8-sig")
 
     return master
