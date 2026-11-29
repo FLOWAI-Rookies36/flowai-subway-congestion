@@ -11,8 +11,6 @@ from part1_ml.predictor import predict_congestion
 from .search_agent import search_event
 from .tools_schema import tools
 
-
-# 환경변수 로드
 load_dotenv()
 
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
@@ -85,6 +83,7 @@ def get_instructions():
     - 서비스와 관련 없는 질문은 정중하게 안내한다.
     """
 #  - is_dummy가 True이면 테스트용 예측임을 명시한다. <-이문장은 머신러닝 모델 적용하면 없애는 문장
+# csv파일 전처리가 끝나면 서비스범위 삭제 예정
 
 # OpenAI API 호출
 def call_openai(user_input):
@@ -176,6 +175,7 @@ def run_agent(question):
         # GPT가 선택한 함수 실행
         for tool_call in tool_calls:
 
+            # print 문은 테스트용 삭제예정
             print("\n호출 함수:", tool_call.name)
             print("전달 인자:", tool_call.arguments)
 
