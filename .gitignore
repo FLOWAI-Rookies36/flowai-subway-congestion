@@ -224,4 +224,7 @@ __marimo__/
 .vscode/
 
 # Raw datasets
-/data/raw
+/data/events/raw/
+
+/data/training/master_subway_weather_event.csv
+/data/training/master_subway_weather_event.tmp

@@ -3,16 +3,15 @@ Part 1: 올림픽공원 공연 공지 데이터 수집 모듈 (담당: A2)
 """
 
 import time
-import requests
-import pandas as pd
-
 from pathlib import Path
 from urllib.robotparser import RobotFileParser
 
+import pandas as pd
+import requests
 
-# 1. 기본 설정
-BASE_DIR = Path(__file__).resolve().parent.parent
-SAVE_DIR = BASE_DIR / "data/raw"
+
+BASE_DIR = Path(__file__).resolve().parents[3]
+SAVE_DIR = BASE_DIR / "data/events/raw"
 SAVE_DIR.mkdir(parents=True, exist_ok=True)
 
 BASE_URL = "https://www.ksponco.or.kr"
@@ -46,9 +45,8 @@ session.headers.update({
 })
 
 
-# 2. robots.txt 확인
 def check_robots():
-
+    """목록과 월별 조회 주소의 접근 제한을 확인한다."""
     response = session.get(
         BASE_URL + "/robots.txt",
         timeout=20,
@@ -77,9 +75,7 @@ def check_robots():
     print("robots.txt 검사 통과")
 
 
-# 3. HTTP 응답 검사
 def check_response(response):
-
     if response.status_code in [403, 429]:
         raise RuntimeError("서버 접근 제한: 수집 중단")
 
@@ -89,9 +85,7 @@ def check_response(response):
         )
 
 
-# 4. 공연 목록 페이지 접속
 def open_list_page():
-
     time.sleep(REQUEST_DELAY)
 
     response = session.get(
@@ -105,9 +99,8 @@ def open_list_page():
     print("[공연 목록 페이지 접속 성공]")
 
 
-# 5. 월별 공연 목록 수집
 def get_monthly_events(month):
-
+    """월별 공연 목록을 요청하고 응답 구조를 확인한다."""
     now_ym = f"{YEAR}{month:02d}"
 
     payload = {
@@ -154,9 +147,7 @@ def get_monthly_events(month):
     return events
 
 
-# 6. 필요한 데이터 추출
 def extract_event(event):
-
     event_id = event.get("evtSeq")
 
     if event_id is None:
@@ -181,9 +172,7 @@ def extract_event(event):
     }
 
 
-# 7. 2025년 전체 공연 수집
 def collect_olympic_events():
-
     all_events = []
     completed_months = []
 

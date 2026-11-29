@@ -4,17 +4,16 @@ Part 1: 서울시설공단 공연 및 행사 일정 수집 모듈 (담당: A2)
 
 import re
 import time
-import requests
-import pandas as pd
-
-from bs4 import BeautifulSoup
 from pathlib import Path
-from urllib.robotparser import RobotFileParser
 from urllib.parse import urljoin
+from urllib.robotparser import RobotFileParser
+
+import pandas as pd
+import requests
+from bs4 import BeautifulSoup
 
 
-# 1. 기본 설정
-BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = Path(__file__).resolve().parents[3]
 BASE_URL = "https://www.sisul.or.kr"
 
 LIST_URL = BASE_URL + "/open_content/main/schedule/list.do"
@@ -39,7 +38,7 @@ session.headers.update({
 })
 
 
-# 2. robots.txt 확인
+# 일정 페이지를 요청하기 전에 접근 규칙을 확인한다.
 robots_response = session.get(
     BASE_URL + "/robots.txt",
     timeout=15,
@@ -57,9 +56,7 @@ print("[robots.txt 확인 완료]")
 time.sleep(REQUEST_DELAY)
 
 
-# 3. 안전한 페이지 요청 함수
 def fetch_page(url, params):
-
     request_url = requests.Request(
         "GET",
         url,
@@ -93,9 +90,8 @@ def fetch_page(url, params):
     return response
 
 
-# 4. 월별 달력에서 행사 표시 날짜 추출
 def get_event_days(venue_code, month):
-
+    """월별 달력에서 행사 표시가 있는 날짜를 추출한다."""
     params = {
         "year": YEAR,
         "month": month,
@@ -137,9 +133,7 @@ def get_event_days(venue_code, month):
     return sorted(set(days))
 
 
-# 5. 날짜별 행사 상세정보 수집
 def get_event_details(venue_code, venue_name, month, day):
-
     params = {
         "year": YEAR,
         "month": month,
@@ -202,13 +196,11 @@ def get_event_details(venue_code, venue_name, month, day):
     return results
 
 
-# 6. 전체 공연장 일정 수집
 def collect_sisul_events():
-
     all_events = []
     seen = set()
 
-    save_path = BASE_DIR / "data/raw/sisul_events_raw.csv"
+    save_path = BASE_DIR / "data/events/raw/sisul_events_raw.csv"
     save_path.parent.mkdir(
         parents=True,
         exist_ok=True,

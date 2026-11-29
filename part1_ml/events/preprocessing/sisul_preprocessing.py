@@ -3,13 +3,13 @@ Part 1: 서울시설공단 공연 및 행사 일정 전처리 모듈 (담당: A2
 """
 
 import re
-from pathlib import Path
 from datetime import date
+from pathlib import Path
+
 import pandas as pd
 
 
-# 1. 기본 설정
-BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = Path(__file__).resolve().parents[3]
 YEAR = 2025
 
 DATE = r'(?:(\d{4})\s*\.\s*)?(\d{1,2})\s*[.월]\s*(\d{1,2})\s*(?:[.일])?\s*(?:\([월화수목금토일]\))?'
@@ -43,7 +43,6 @@ COLUMNS = [
 ]
 
 
-# 2. 행사 날짜 추출
 def dates_in(text, lo, hi):
 
     result = []
@@ -96,7 +95,6 @@ def dates_in(text, lo, hi):
     return list(dict.fromkeys(result))
 
 
-# 3. 행사 시간 추출
 def times_in(text):
 
     return [
@@ -105,10 +103,9 @@ def times_in(text):
     ]
 
 
-# 4. 서울시설공단 데이터 전처리
 def preprocess_sisul_data(
-    raw_path=BASE_DIR / 'data/raw/sisul_events_raw.csv',
-    save_path=BASE_DIR / 'data/sisul_events.csv'
+    raw_path=BASE_DIR / 'data/events/raw/sisul_events_raw.csv',
+    save_path=BASE_DIR / 'data/events/processed/sisul_events.csv'
 ):
 
     raw = pd.read_csv(
@@ -143,7 +140,7 @@ def preprocess_sisul_data(
             title
         )
 
-        # 제외 및 검토 기록 내부 관리
+        # 제외 사유를 원본 행과 연결해 검토에 사용한다.
         def flag(reason):
 
             review.append({
@@ -221,9 +218,7 @@ def preprocess_sisul_data(
             flag('시설 작업·훈련·촬영 제외')
             continue
 
-        # ==========================================
-        # 5. 고척스카이돔
-        # ==========================================
+        # 고척스카이돔
         if venue == '고척스카이돔':
 
             # 여러 공연이 포함된 복합 대관 일정
@@ -423,9 +418,7 @@ def preprocess_sisul_data(
             flag('관람 행사 여부 또는 상세 일정 미확인')
             continue
 
-        # ==========================================
-        # 6. 장충체육관
-        # ==========================================
+        # 장충체육관
         if venue == '장충체육관':
 
             if '플레이오프 기간' in label or '연습경기' in label:
@@ -483,9 +476,7 @@ def preprocess_sisul_data(
 
             continue
 
-        # ==========================================
-        # 7. 서울월드컵경기장
-        # ==========================================
+        # 서울월드컵경기장
         if venue == '서울월드컵경기장':
 
             kind = (
@@ -566,9 +557,7 @@ def preprocess_sisul_data(
 
         flag('미지원 시설')
 
-    # ==========================================
-    # 8. DataFrame 생성 및 중복 제거
-    # ==========================================
+    # DataFrame 생성 및 중복 제거
     out = pd.DataFrame(
         rows,
         columns=COLUMNS
@@ -589,9 +578,7 @@ def preprocess_sisul_data(
         'start_time'
     ]).reset_index(drop=True)
 
-    # ==========================================
-    # 9. 미추출 원본 내부 검토 기록
-    # ==========================================
+    # 미추출 원본 내부 검토 기록
     handled = (
         set(out.raw_row)
         | {r['raw_row'] for r in review}
@@ -610,9 +597,6 @@ def preprocess_sisul_data(
                 'source_url': r.source_url
             })
 
-    # ==========================================
-    # 10. 전처리 결과 CSV 저장
-    # ==========================================
     save_path = Path(save_path)
 
     save_path.parent.mkdir(
@@ -629,7 +613,6 @@ def preprocess_sisul_data(
     return out
 
 
-# 11. 메인 실행
 if __name__ == '__main__':
 
     df = preprocess_sisul_data()
@@ -648,4 +631,4 @@ if __name__ == '__main__':
     print(df.isna().sum())
 
     print('\n[저장 완료]')
-    print(BASE_DIR / 'data/sisul_events.csv')
+    print(BASE_DIR / 'data/events/processed/sisul_events.csv')
