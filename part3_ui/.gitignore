@@ -1,0 +1,22 @@
+# part3_ui (C1 화면) 전용 — 경로는 이 폴더 기준. 최상위 .gitignore 와 함께 적용됨
+
+# 비밀키: .env 와 백업본(.env.bak 등)은 절대 커밋 금지 (.env 는 저장소 최상위에 둠)
+.env
+.env.*
+!.env.example
+
+# 화면용 지하철 데이터: 아래 결과 파일만 커밋 (원본은 용량이 커서 제외 → README 4번 참고)
+data/*
+!data/.gitkeep
+!data/stations.json
+!data/station_info.csv
+!data/subway_lines.csv
+!data/subway_network.csv
+!data/subway_network_report.txt
+!data/subway_routes.geojson
+!data/subway_routes_report.txt
+
+# 실행 중 생기는 파일
+__pycache__/
+*.pyc
+/python

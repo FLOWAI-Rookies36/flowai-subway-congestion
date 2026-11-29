@@ -1,46 +1,31 @@
-# app.py
-# Part 3 담당 (C1): Streamlit 메인 화면 뼈대
-# 실행: streamlit run part3_ui/app.py
+"""
+FlōAI (FLOWAI) — 공연·행사일 지하철역 혼잡도 예측 화면 (Part 3 · C1)
 
-import os
+실행 (저장소 최상위 폴더에서):  streamlit run part3_ui/app.py
+처음 열었다면 part3_ui/README.md 의 '나는 어디를 고치면 되나?' 표부터 보세요.
+"""
 import sys
+from pathlib import Path
+
 import streamlit as st
+from dotenv import load_dotenv
 
-# 다른 파트 폴더의 파일을 불러올 수 있게 경로 추가
-ROOT = os.path.join(os.path.dirname(__file__), "..")
-sys.path.append(ROOT)
+UI_DIR = Path(__file__).resolve().parent          # part3_ui/
+ROOT = UI_DIR.parent                              # 저장소 최상위 (part1_ml/, part2_agent/ 가 있는 곳)
+for p in (str(UI_DIR), str(ROOT)):                # 화면 코드(services/ 등)와 다른 파트 폴더를 모두 불러올 수 있게
+    if p not in sys.path:
+        sys.path.insert(0, p)
 
-from part1_ml.predictor import predict_congestion  # 지금은 더미 함수
+load_dotenv(ROOT / ".env")  # 키는 저장소 최상위 .env (없으면 .env.example 을 복사해서 만들기)
 
-st.set_page_config(page_title="FLOWAI 지하철 혼잡도", page_icon="🚇")
-st.title("🚇 FLOWAI")
-st.caption("공연·행사일 지하철역 혼잡도 예측 AI")
+st.set_page_config(page_title="FlōAI", page_icon="🚇", layout="wide", initial_sidebar_state="collapsed")
 
-# 대화 기록 저장
-if "messages" not in st.session_state:
-    st.session_state.messages = []
-
-# 이전 대화 보여주기
-for message in st.session_state.messages:
-    with st.chat_message(message["role"]):
-        st.write(message["content"])
-
-# 사용자 입력
-question = st.chat_input("예: 12월 6일 저녁 7시에 월드컵경기장역 붐빌까?")
-
-if question:
-    st.session_state.messages.append({"role": "user", "content": question})
-    with st.chat_message("user"):
-        st.write(question)
-
-    # TODO(Part 2 연결 후): 아래 더미 답변을 총괄 에이전트 호출로 교체
-    result = predict_congestion("월드컵경기장", "2026-12-06", 19, True, "콘서트")
-    answer = (
-        "(화면 테스트용 더미 답변이에요)\n\n"
-        + "예상 인원: " + str(result["expected_people"]) + "명\n\n"
-        + "혼잡도: " + result["level"]
-    )
-
-    st.session_state.messages.append({"role": "assistant", "content": answer})
-    with st.chat_message("assistant"):
-        st.write(answer)
+# 메뉴는 상단 헤더/좌측 레일에서 직접 그리므로 기본 내비게이션은 숨김 (경로는 이 파일 기준)
+pages = [
+    st.Page("pages/home.py", title="홈", default=True),
+    st.Page("pages/prediction.py", title="혼잡도 예측"),
+    st.Page("pages/events.py", title="행사 정보"),
+    st.Page("pages/settings.py", title="설정"),
+    st.Page("pages/mypage.py", title="마이페이지"),
+]
+st.navigation(pages, position="hidden").run()

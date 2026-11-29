@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>FlōAI 지하철 노선도</title>
+<!--
+  FlōAI 홈 '지하철 노선도 영역' — Streamlit 양방향 컴포넌트 (외부 라이브러리 없음, Streamlit 컴포넌트 메시지 규약 직접 사용)
+  - 노선도: linemap_ko.svg = Seoul_subway_linemap_ko.svg · IRTC1015 · Wikimedia Commons · Public Domain (원본 그대로)
+  - 역 인덱스: stations.json (seoulMetro-main/floai_map/tools/build_stations_ko.py 로 생성)
+  - 파이썬 → 화면 : args = { selected: 역 ID, view: "all"|"station", nonce: 숫자 }  (nonce 가 바뀔 때만 시점 이동)
+  - 화면 → 파이썬 : value = { type: "select"|"info", id, name, lines, seq }
+-->
+<style>
+  :root { --brand:#294C46; --line:#e3e8e6; --text:#1f2a2a; --sub:#6b7774; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:#fff; overflow:hidden;
+    font-family:Pretendard, "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; }
+  .map { position:absolute; inset:0; overflow:hidden; background:#fff; touch-action:none; cursor:grab; border-radius:12px; }
+  .map.drag { cursor:grabbing; }
+  .map svg.metro { position:absolute; left:0; top:0; width:100%; height:calc(100% - 22px); display:block;
+    shape-rendering:geometricPrecision; text-rendering:geometricPrecision; user-select:none; }
+  .map svg.metro text { font-family:"Noto Sans CJK KR", "Noto Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; }
+  .map svg.metro [data-st] { cursor:pointer; }
+  .msg { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:var(--sub); font-size:13px; }
+
+  .ctrl { position:absolute; right:10px; top:10px; z-index:4; display:flex; flex-direction:column; background:#fff;
+    border:1px solid var(--line); border-radius:10px; box-shadow:0 2px 8px rgba(20,40,36,.10); overflow:hidden; }
+  .ctrl button { width:32px; height:32px; border:0; background:#fff; cursor:pointer; color:var(--text);
+    display:flex; align-items:center; justify-content:center; }
+  .ctrl button + button { border-top:1px solid var(--line); }
+  .ctrl button:hover { background:#f1f5f3; color:var(--brand); }
+  .ctrl svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; }
+
+  .pop { position:absolute; z-index:3; transform:translate(-50%, calc(-100% - 12px)); display:none; align-items:center; gap:6px;
+    background:var(--brand); color:#fff; border:0; border-radius:10px; padding:7px 10px 7px 9px; font:inherit; font-size:13.5px;
+    font-weight:700; box-shadow:0 3px 10px rgba(11,42,34,.28); cursor:pointer; white-space:nowrap; }
+  .pop.on { display:flex; }
+  .pop::after { content:""; position:absolute; left:50%; bottom:-6px; transform:translateX(-50%);
+    border:6px solid transparent; border-top-color:var(--brand); border-bottom:0; }
+  .pop svg { width:15px; height:15px; stroke:#fff; fill:none; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+  .badges { position:absolute; z-index:3; transform:translate(-50%, 12px); display:none; gap:4px; pointer-events:none; }
+  .badges.on { display:flex; }
+  .pop.far, .badges.far { display:none; }  /* 전체 노선 화면: 팝업이 주변 역을 가리지 않도록 링만 표시 */
+  .badge { color:#fff; font-size:11px; font-weight:700; padding:3px 8px; border-radius:999px; border:1.5px solid #fff;
+    box-shadow:0 1px 3px rgba(0,0,0,.18); white-space:nowrap; }
+
+  .credit { position:absolute; left:0; right:0; bottom:0; height:22px; line-height:22px; padding:0 10px; font-size:10.5px;
+    color:#7d8986; background:rgba(255,255,255,.92); border-top:1px solid var(--line); z-index:2; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis; }
+  .credit a { color:inherit; }
+</style>
+</head>
+<body>
+<main class="map" id="map">
+  <div class="msg" id="msg">노선도를 불러오는 중…</div>
+  <button class="pop" id="pop" type="button" title="지하철역 정보 보기">
+    <svg viewBox="0 0 16 16"><rect x="2.5" y="1.5" width="11" height="10" rx="2.5"/><path d="M2.5 7h11M5.5 9.5h.01M10.5 9.5h.01M5 11.5l-1.5 3M11 11.5l1.5 3"/></svg>
+    <span id="popName"></span>
+    <svg viewBox="0 0 16 16"><path d="M6 3.5l4.5 4.5L6 12.5"/></svg>
+  </button>
+  <div class="badges" id="badges"></div>
+  <div class="ctrl">
+    <button id="zin" type="button" title="확대"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button id="zout" type="button" title="축소"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+  </div>
+  <div class="credit">노선도 출처: <a href="https://commons.wikimedia.org/wiki/File:Seoul_subway_linemap_ko.svg" target="_blank" rel="noopener">Seoul_subway_linemap_ko.svg</a> · IRTC1015 · Wikimedia Commons (Public Domain)</div>
+</main>
+<script>
+(() => {
+  "use strict";
+  const BRAND = "#294C46";
+  const LINE_COLOR = {   // linemap_ko.svg 의 호선 색 그대로
+    "1호선":"#0D3692","2호선":"#33A23D","3호선":"#FE5B10","4호선":"#32A1C8","5호선":"#8B50A4","6호선":"#C55C1D",
+    "7호선":"#54640D","8호선":"#F51361","9호선":"#AA9872","경의중앙선":"#73C7A6","수인분당선":"#FFB300","공항철도":"#3681B7",
+    "인천1호선":"#8CADCB","인천2호선":"#F06A00","경춘선":"#32C6A6","용인에버라인":"#509F22","의정부경전철":"#FF850D",
+    "서해선":"#81A914","우이신설선":"#B7C452","경강선":"#0066B3","김포골드라인":"#AD8605","신분당선":"#C82127",
+    "신림선":"#6789CA","GTX-A":"#9A6292"
+  };
+  const $ = (id) => document.getElementById(id);
+  const mapEl = $("map"), pop = $("pop"), badges = $("badges");
+  let svg, base, vb, stations = [], byId = new Map(), fx, selected = null, anim = null;
+  let ready = false, pendingArgs = null, lastNonce = null, seq = 0;
+
+  // ---------- Streamlit 컴포넌트 메시지 ----------
+  const send = (type, data) => window.parent.postMessage({ isStreamlitMessage: true, type, ...data }, "*");
+  const setValue = (value) => send("streamlit:setComponentValue", { value, dataType: "json" });
+  window.addEventListener("message", (e) => {
+    if (!e.data || e.data.type !== "streamlit:render") return;
+    pendingArgs = e.data.args || {};
+    if (ready) apply(pendingArgs);
+  });
+  send("streamlit:componentReady", { apiVersion: 1 });
+  send("streamlit:setFrameHeight", { height: 600 });
+
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const label = (n) => { const m = n.match(/^(.+?)\s*(\(.+\))$/); const b = m ? m[1] : n, t = b.endsWith("역") ? b : b + "역"; return m ? `${t} ${m[2]}` : t; };
+
+  async function init() {
+    try {
+      const [svgText, data] = await Promise.all([
+        fetch("linemap_ko.svg").then(r => { if (!r.ok) throw new Error("linemap_ko.svg " + r.status); return r.text(); }),
+        fetch("stations.json").then(r => { if (!r.ok) throw new Error("stations.json " + r.status); return r.json(); }),
+      ]);
+      svg = document.importNode(new DOMParser().parseFromString(svgText, "image/svg+xml").documentElement, true);
+      svg.classList.add("metro"); svg.removeAttribute("width"); svg.removeAttribute("height");
+      svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+      mapEl.insertBefore(svg, mapEl.firstChild); $("msg").remove();
+      const v = svg.viewBox.baseVal; base = { x: v.x, y: v.y, w: v.width, h: v.height };
+      stations = data.stations;
+      const els = { line: svg.querySelectorAll("line"), use: svg.querySelectorAll("use"), path: svg.querySelectorAll("path") };
+      const texts = svg.querySelectorAll("text");
+      for (const s of stations) {
+        byId.set(s.id, s);
+        for (const e of s.svg) { const el = els[e.tag] && els[e.tag][e.i]; if (el) el.dataset.st = s.id; }
+        for (const ti of s.svgTexts) if (texts[ti]) texts[ti].dataset.st = s.id;
+      }
+      const NS = "http://www.w3.org/2000/svg";
+      fx = document.createElementNS(NS, "g"); fx.style.pointerEvents = "none"; fx.style.display = "none";
+      fx.innerHTML = `<circle class="halo" fill="${BRAND}" fill-opacity=".2"/>
+        <circle class="gap" fill="none" stroke="#fff" vector-effect="non-scaling-stroke" stroke-width="7"/>
+        <circle class="ring" fill="none" stroke="${BRAND}" vector-effect="non-scaling-stroke" stroke-width="3.5"/>`;
+      svg.appendChild(fx);
+      setVB(fitBox());
+      bindView();
+      ready = true;
+      if (pendingArgs) apply(pendingArgs);
+    } catch (err) { console.error(err); $("msg").textContent = "노선도를 불러오지 못했습니다."; }
+  }
+
+  // ---------- 파이썬에서 받은 선택 역·시점 적용 ----------
+  function apply(a) {
+    const s = a.selected ? byId.get(a.selected) : null;
+    const moved = a.nonce !== lastNonce;
+    lastNonce = a.nonce;
+    if (s && s !== selected) select(s, { center: moved && a.view === "station", animate: true });
+    else if (moved && a.view === "station" && s) select(s, { center: true, animate: true });
+    if (!s) clearSel();
+    if (moved && a.view === "all") fit(true);
+  }
+
+  function unitsPerPx() { const m = svg.getScreenCTM(); return m ? 1 / m.a : vb.w / mapEl.clientWidth; }
+  function updateOverlay() {
+    if (!selected || !svg) return;
+    const u = unitsPerPx(), ringPx = Math.max(9, selected.r / u + 5), haloPx = ringPx + 11;
+    const set = (c, r) => { const e = fx.querySelector(c); e.setAttribute("cx", selected.x); e.setAttribute("cy", selected.y); e.setAttribute("r", r * u); };
+    set(".halo", haloPx); set(".gap", ringPx); set(".ring", ringPx);
+    const far = vb.w > base.w * 0.55; pop.classList.toggle("far", far); badges.classList.toggle("far", far);
+    const p = svg.createSVGPoint(); p.x = selected.x; p.y = selected.y;
+    const sp = p.matrixTransform(svg.getScreenCTM()), mr = mapEl.getBoundingClientRect();
+    pop.style.left = badges.style.left = (sp.x - mr.left) + "px";
+    pop.style.top = (sp.y - mr.top - ringPx + 4) + "px";
+    badges.style.top = (sp.y - mr.top + ringPx - 6) + "px";
+  }
+  function select(s, { center = true, animate = true } = {}) {
+    selected = s; fx.style.display = "";
+    $("popName").textContent = label(s.name); pop.classList.add("on");
+    badges.innerHTML = s.lines.map(l => `<span class="badge" style="background:${LINE_COLOR[l] || "#7a8580"}">${l}</span>`).join("");
+    badges.classList.toggle("on", s.lines.length > 0);
+    if (center) zoomTo(s.x, s.y, Math.min(vb.w, base.w / 4.5), animate);
+    updateOverlay();
+  }
+  function clearSel() { selected = null; fx.style.display = "none"; pop.classList.remove("on"); badges.classList.remove("on"); }
+
+  // ---------- 시점 ----------
+  function setVB(v) { vb = v; svg.setAttribute("viewBox", `${v.x} ${v.y} ${v.w} ${v.h}`); updateOverlay(); }
+  function fitBox() {
+    const r = svg.getBoundingClientRect(), ar = Math.max(r.width, 1) / Math.max(r.height, 1);
+    let w = base.w * 1.02, h = base.h * 1.02;
+    if (w / h < ar) w = h * ar; else h = w / ar;
+    return { x: base.x + base.w / 2 - w / 2, y: base.y + base.h / 2 - h / 2, w, h };
+  }
+  function fit(animate) { animateTo(fitBox(), animate); }
+  function limitW(w) { return clamp(w, base.w / 40, fitBox().w * 1.4); }
+  function zoomAt(cx, cy, f) { const w = limitW(vb.w * f), k = w / vb.w; setVB({ x: cx - (cx - vb.x) * k, y: cy - (cy - vb.y) * k, w, h: vb.h * k }); }
+  function zoomTo(cx, cy, w, animate) { w = limitW(w); const h = w * vb.h / vb.w; animateTo({ x: cx - w / 2, y: cy - h / 2, w, h }, animate); }
+  function animateTo(t, animate) {
+    if (anim) cancelAnimationFrame(anim);
+    if (!animate) { setVB(t); return; }
+    const s0 = { ...vb }, t0 = performance.now(), D = 380;
+    const step = (now) => { const k = Math.min(1, (now - t0) / D), e = 1 - Math.pow(1 - k, 3);
+      setVB({ x: lerp(s0.x, t.x, e), y: lerp(s0.y, t.y, e), w: lerp(s0.w, t.w, e), h: lerp(s0.h, t.h, e) });
+      anim = k < 1 ? requestAnimationFrame(step) : null; };
+    anim = requestAnimationFrame(step);
+  }
+  const toSvg = (x, y) => { const p = svg.createSVGPoint(); p.x = x; p.y = y; return p.matrixTransform(svg.getScreenCTM().inverse()); };
+  function zoomAround(f) {
+    let cx = vb.x + vb.w / 2, cy = vb.y + vb.h / 2;
+    if (selected && selected.x > vb.x && selected.x < vb.x + vb.w && selected.y > vb.y && selected.y < vb.y + vb.h) { cx = selected.x; cy = selected.y; }
+    const w = limitW(vb.w * f), k = w / vb.w;
+    animateTo({ x: cx - (cx - vb.x) * k, y: cy - (cy - vb.y) * k, w, h: vb.h * k }, true);
+  }
+
+  function bindView() {
+    mapEl.addEventListener("wheel", (e) => {
+      e.preventDefault(); if (anim) { cancelAnimationFrame(anim); anim = null; }
+      const p = toSvg(e.clientX, e.clientY); zoomAt(p.x, p.y, Math.exp(e.deltaY * (e.deltaMode === 1 ? 0.05 : 0.0016)));
+    }, { passive: false });
+    const pts = new Map(); let start = null, moved = false, pinch = null;
+    mapEl.addEventListener("pointerdown", (e) => {
+      if (e.target.closest(".ctrl, .pop, .credit")) return;
+      mapEl.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (anim) { cancelAnimationFrame(anim); anim = null; }
+      if (pts.size === 1) { start = { x: e.clientX, y: e.clientY, vb: { ...vb }, k: unitsPerPx() }; moved = false; }
+      if (pts.size === 2) { const [a, b] = [...pts.values()];
+        pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), vb: { ...vb }, c: toSvg((a.x + b.x) / 2, (a.y + b.y) / 2) }; moved = true; }
+    });
+    mapEl.addEventListener("pointermove", (e) => {
+      if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size === 2 && pinch) { const [a, b] = [...pts.values()]; vb = { ...pinch.vb };
+        zoomAt(pinch.c.x, pinch.c.y, pinch.d / Math.max(Math.hypot(a.x - b.x, a.y - b.y), 1)); return; }
+      if (!start) return;
+      const dx = e.clientX - start.x, dy = e.clientY - start.y;
+      if (!moved && Math.hypot(dx, dy) < 4) return;
+      moved = true; mapEl.classList.add("drag");
+      setVB({ ...start.vb, x: start.vb.x - dx * start.k, y: start.vb.y - dy * start.k });
+    });
+    const end = (e) => {
+      if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId); if (pts.size < 2) pinch = null;
+      if (pts.size) return;
+      mapEl.classList.remove("drag");
+      if (!moved && start && e.type === "pointerup") {
+        const el = document.elementFromPoint(e.clientX, e.clientY);
+        let s = el && el.closest && el.closest("[data-st]") ? byId.get(el.closest("[data-st]").dataset.st) : null;
+        if (!s) {   // 역 표시 위 작은 글자 등: 화면 14px 이내 가장 가까운 역
+          const p = toSvg(e.clientX, e.clientY), u = unitsPerPx(); let bd = 14 * u;
+          for (const c of stations) { const d = Math.hypot(c.x - p.x, c.y - p.y); if (d < bd) { bd = d; s = c; } }
+        }
+        if (s) { select(s, { center: true }); setValue({ type: "select", id: s.id, name: s.name, lines: s.lines, seq: Date.now() }); }
+      }
+      start = null;
+    };
+    mapEl.addEventListener("pointerup", end); mapEl.addEventListener("pointercancel", end);
+    $("zin").onclick = () => zoomAround(1 / 1.6);
+    $("zout").onclick = () => zoomAround(1.6);
+    pop.onclick = () => { if (selected) setValue({ type: "info", id: selected.id, name: selected.name, lines: selected.lines, seq: Date.now() }); };
+    new ResizeObserver(() => { if (!vb) return; const r = svg.getBoundingClientRect(); if (!r.width || !r.height) return;
+      const cx = vb.x + vb.w / 2, cy = vb.y + vb.h / 2, w = vb.w, h = w * r.height / r.width;
+      setVB({ x: cx - w / 2, y: cy - h / 2, w, h }); }).observe(mapEl);
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
