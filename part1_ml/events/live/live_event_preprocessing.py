@@ -661,30 +661,13 @@ def preprocess_sisul(df, start_date, end_date=None):
     return finish(sisul_rows(records(df),lo,hi),'sisul_events.csv')
 
 if __name__ == '__main__':
-    # 단독 실행 테스트: 수집 함수 호출, 출처별 전처리 결과 출력 (CSV 저장 없음)
     if __package__:
-        from .live_culture_collection import collect_culture_events
-        from .live_stadium_collection import collect_stadium_events
-        from .live_olympic_collection import collect_olympic_events
-        from .live_sisul_collection import collect_sisul_events
+        from ._live_event_collection import collect_live_frames
     else:
-        from live_culture_collection import collect_culture_events
-        from live_stadium_collection import collect_stadium_events
-        from live_olympic_collection import collect_olympic_events
-        from live_sisul_collection import collect_sisul_events
-    target=input('조회 날짜(YYYY-MM-DD): ').strip()
-    for label,collect,preprocess in [
-        ('문화행사',collect_culture_events,preprocess_culture),
-        ('체육시설',collect_stadium_events,preprocess_stadium),
-        ('올림픽공원',collect_olympic_events,preprocess_olympic),
-        ('서울시설공단',collect_sisul_events,preprocess_sisul),
-    ]:
-        print(f'\n[{label}]')
-        try:
-            raw=collect(target)
-            df=preprocess(raw,target)
-            print(f'수집 {len(raw)}건 → 전처리 {len(df)}건')
-            print(df[['event_name','event_type','venue_name','start_date','end_date','start_time','end_time','schedule_method','review_required']].to_string(index=False))
-        except Exception as e:
-            # API 인증키가 포함된 URL을 출력하지 않는다.
-            print(f'수집 또는 전처리 실패: {type(e).__name__}')
+        from _live_event_collection import collect_live_frames
+
+    target = input('조회 날짜(YYYY-MM-DD): ').strip()
+    frames, statuses = collect_live_frames(target)
+    print(statuses)
+    for frame in frames:
+        print(frame[['event_name','event_type','venue_name','start_date','end_date','start_time','end_time','schedule_method','review_required']].to_string(index=False))

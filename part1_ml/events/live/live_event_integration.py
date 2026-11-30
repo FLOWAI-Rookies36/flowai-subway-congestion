@@ -384,23 +384,20 @@ def integrate_live_events(*frames, data_dir=None):
     return df
 
 
-if __name__ == '__main__':
+def load_live_events(start_date, end_date=None, *, data_dir=None):
+    """Collect, preprocess and integrate the available live event sources."""
     if __package__:
-        from .live_culture_collection import collect_culture_events
-        from .live_stadium_collection import collect_stadium_events
-        from .live_olympic_collection import collect_olympic_events
-        from .live_sisul_collection import collect_sisul_events
-        from .live_event_preprocessing import preprocess_culture, preprocess_stadium, preprocess_olympic, preprocess_sisul
+        from ._live_event_collection import collect_live_frames
     else:
-        from live_culture_collection import collect_culture_events
-        from live_stadium_collection import collect_stadium_events
-        from live_olympic_collection import collect_olympic_events
-        from live_sisul_collection import collect_sisul_events
-        from live_event_preprocessing import preprocess_culture, preprocess_stadium, preprocess_olympic, preprocess_sisul
-    # 단독 테스트에서만 수집 호출. import 시 네트워크 요청 없음.
+        from _live_event_collection import collect_live_frames
+
+    frames, statuses = collect_live_frames(start_date, end_date)
+    events = integrate_live_events(*frames, data_dir=data_dir)
+    events.attrs["source_statuses"] = statuses
+    return events
+
+
+if __name__ == '__main__':
     target = input('조회 날짜(YYYY-MM-DD): ').strip()
-    frames = [prep(collect(target), target) for collect, prep in [
-        (collect_culture_events, preprocess_culture), (collect_stadium_events, preprocess_stadium),
-        (collect_olympic_events, preprocess_olympic), (collect_sisul_events, preprocess_sisul)]]
-    result = integrate_live_events(*frames)
+    result = load_live_events(target)
     print(result[['event_name','start_date','start_time','station','mapping_status','venue_capacity','duplicate_review','review_required','mapping_note']].to_string(index=False))
