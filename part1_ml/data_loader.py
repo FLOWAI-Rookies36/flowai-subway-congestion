@@ -136,6 +136,28 @@ def get_usual_hourly_traffic(
     return hourly.rename(columns={"expected_people": "avg_people"}).to_dict(orient="records")
 
 
+def _get_historical_avg_weather(
+    month: int,
+    hour: int,
+    master_path: str = DEFAULT_MASTER_PATH,
+) -> dict:
+    """마스터 CSV에서 해당 월·시간대의 평균 날씨를 조회하는 안전장치 함수입니다."""
+    df = _get_master_df(master_path)
+    month_series = pd.to_datetime(df["date"]).dt.month
+    sub = df[(month_series == int(month)) & (df["hour"] == int(hour))]
+    if sub.empty:
+        sub = df
+    return {
+        "temp": round(float(sub["temp"].mean()), 1),
+        "rain": round(float(sub["rain"].mean()), 1),
+        "wind": round(float(sub["wind"].mean()), 1),
+        "humidity": int(round(float(sub["humidity"].mean()))),
+        "snow": round(float(sub["snow"].mean()), 1),
+        "is_rain_or_snow": int((sub["rain"].mean() > 0) or (sub["snow"].mean() > 0)),
+        "source": "historical_avg",
+    }
+
+
 def get_current_weather(master_path: str = DEFAULT_MASTER_PATH) -> dict:
     """
     서울 현재 날씨를 실시간 조회(Open-Meteo 무료 API)하고, 실패 시 CSV 동월·동시간대 평균으로 대체합니다.
@@ -144,6 +166,7 @@ def get_current_weather(master_path: str = DEFAULT_MASTER_PATH) -> dict:
         "https://api.open-meteo.com/v1/forecast"
         "?latitude=37.5665&longitude=126.9780"
         "&current=temperature_2m,precipitation,wind_speed_10m,relative_humidity_2m,snowfall"
+        "&wind_speed_unit=ms"
         "&timezone=Asia%2FSeoul"
     )
     try:
@@ -164,22 +187,53 @@ def get_current_weather(master_path: str = DEFAULT_MASTER_PATH) -> dict:
                 "source": "realtime",
             }
     except Exception:
-        # 네트워크 오류 시 마스터 데이터의 현재 월·시간대 평균 날씨로 안전하게 대체
         now = datetime.now()
-        df = _get_master_df(master_path)
-        month_series = pd.to_datetime(df["date"]).dt.month
-        sub = df[(month_series == now.month) & (df["hour"] == now.hour)]
-        if sub.empty:
-            sub = df
-        return {
-            "temp": round(float(sub["temp"].mean()), 1),
-            "rain": round(float(sub["rain"].mean()), 1),
-            "wind": round(float(sub["wind"].mean()), 1),
-            "humidity": int(round(float(sub["humidity"].mean()))),
-            "snow": round(float(sub["snow"].mean()), 1),
-            "is_rain_or_snow": int((sub["rain"].mean() > 0) or (sub["snow"].mean() > 0)),
-            "source": "historical_avg",
-        }
+        return _get_historical_avg_weather(now.month, now.hour, master_path)
+
+
+def get_forecast_weather(
+    date: str,
+    hour: int,
+    master_path: str = DEFAULT_MASTER_PATH,
+) -> dict:
+    """
+    특정 날짜('YYYY-MM-DD')와 시간(0~23)의 서울 예보 날씨를 Open-Meteo 무료 API(최대 16일 예보)로 조회합니다.
+    - 예보 기간(16일)을 벗어나거나 API 오류 시 CSV 동월·동시간대 평균 날씨로 자동 대체합니다.
+    """
+    target_iso = f"{date.strip()}T{int(hour):02d}:00"
+    url = (
+        "https://api.open-meteo.com/v1/forecast"
+        "?latitude=37.5665&longitude=126.9780"
+        "&hourly=temperature_2m,precipitation,wind_speed_10m,relative_humidity_2m,snowfall"
+        "&wind_speed_unit=ms"
+        "&forecast_days=16"
+        "&timezone=Asia%2FSeoul"
+    )
+    try:
+        with urllib.request.urlopen(url, timeout=4) as resp:
+            hourly = json.loads(resp.read().decode("utf-8"))["hourly"]
+            times = hourly["time"]
+            if target_iso in times:
+                idx = times.index(target_iso)
+                temp = float(hourly["temperature_2m"][idx] or 0.0)
+                rain = float(hourly["precipitation"][idx] or 0.0)
+                wind = float(hourly["wind_speed_10m"][idx] or 0.0)
+                humidity = int(round(float(hourly["relative_humidity_2m"][idx] or 50)))
+                snow = float(hourly["snowfall"][idx] or 0.0)
+                return {
+                    "temp": round(temp, 1),
+                    "rain": round(rain, 1),
+                    "wind": round(wind, 1),
+                    "humidity": humidity,
+                    "snow": round(snow, 1),
+                    "is_rain_or_snow": int(rain > 0 or snow > 0),
+                    "source": "open_meteo_forecast",
+                }
+    except Exception:
+        pass
+
+    target_month = int(date.strip().split("-")[1])
+    return _get_historical_avg_weather(target_month, int(hour), master_path)
 
 
 if __name__ == "__main__":
