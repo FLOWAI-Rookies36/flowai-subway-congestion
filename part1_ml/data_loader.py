@@ -3,8 +3,9 @@ Part 1: 지하철 승하차 및 기상청(ASOS) 데이터 전처리·마스터 �
 """
 
 import json
+import time
 import urllib.request
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import pandas as pd
@@ -18,8 +19,14 @@ EXCLUDE_STATIONS = [
     "산성", "수진", "신흥", "장암", "지축", "철산", "하남검단산", "하남시청", "하남풍산",
 ]
 
-# Streamlit UI 호출 시 176만 행 CSV 반복 로딩을 막기 위한 메모리 캐시
+# Streamlit UI 및 반복 예측 호출 시 디스크·네트워크 지연을 막기 위한 메모리 캐시
 _MASTER_CACHE: dict[str, pd.DataFrame] = {}
+_HISTORICAL_WEATHER_CACHE: dict[tuple[str, int, int], dict] = {}
+_CURRENT_WEATHER_CACHE: dict[str, object] = {"fetched_at": 0.0, "data": None}
+_FORECAST_CACHE: dict[str, object] = {"fetched_at": 0.0, "hourly_map": {}}
+
+_CURRENT_TTL_SEC = 600    # 현재 날씨 캐시 유지 시간 (10분)
+_FORECAST_TTL_SEC = 1800  # 16일 시간대별 예보 캐시 유지 시간 (30분)
 
 
 def load_and_merge_data(
@@ -141,13 +148,18 @@ def _get_historical_avg_weather(
     hour: int,
     master_path: str = DEFAULT_MASTER_PATH,
 ) -> dict:
-    """마스터 CSV에서 해당 월·시간대의 평균 날씨를 조회하는 안전장치 함수입니다."""
+    """마스터 CSV에서 해당 월·시간대의 평균 날씨를 조회하며, 결과를 메모리에 캐싱합니다."""
+    cache_key = (master_path, int(month), int(hour))
+    if cache_key in _HISTORICAL_WEATHER_CACHE:
+        return _HISTORICAL_WEATHER_CACHE[cache_key].copy()
+
     df = _get_master_df(master_path)
     month_series = pd.to_datetime(df["date"]).dt.month
     sub = df[(month_series == int(month)) & (df["hour"] == int(hour))]
     if sub.empty:
         sub = df
-    return {
+
+    result = {
         "temp": round(float(sub["temp"].mean()), 1),
         "rain": round(float(sub["rain"].mean()), 1),
         "wind": round(float(sub["wind"].mean()), 1),
@@ -156,12 +168,19 @@ def _get_historical_avg_weather(
         "is_rain_or_snow": int((sub["rain"].mean() > 0) or (sub["snow"].mean() > 0)),
         "source": "historical_avg",
     }
+    _HISTORICAL_WEATHER_CACHE[cache_key] = result
+    return result.copy()
 
 
 def get_current_weather(master_path: str = DEFAULT_MASTER_PATH) -> dict:
     """
-    서울 현재 날씨를 실시간 조회(Open-Meteo 무료 API)하고, 실패 시 CSV 동월·동시간대 평균으로 대체합니다.
+    서울 현재 날씨를 실시간 조회(Open-Meteo 무료 API, 10분 캐싱)하고, 실패 시 CSV 평균으로 대체합니다.
     """
+    now_ts = time.time()
+    cached = _CURRENT_WEATHER_CACHE.get("data")
+    if cached is not None and (now_ts - float(_CURRENT_WEATHER_CACHE["fetched_at"])) < _CURRENT_TTL_SEC:
+        return dict(cached)
+
     url = (
         "https://api.open-meteo.com/v1/forecast"
         "?latitude=37.5665&longitude=126.9780"
@@ -177,7 +196,7 @@ def get_current_weather(master_path: str = DEFAULT_MASTER_PATH) -> dict:
             wind = float(current["wind_speed_10m"])
             humidity = float(current["relative_humidity_2m"])
             snow = float(current["snowfall"])
-            return {
+            result = {
                 "temp": round(temp, 1),
                 "rain": round(rain, 1),
                 "wind": round(wind, 1),
@@ -186,21 +205,21 @@ def get_current_weather(master_path: str = DEFAULT_MASTER_PATH) -> dict:
                 "is_rain_or_snow": int(rain > 0 or snow > 0),
                 "source": "realtime",
             }
+            _CURRENT_WEATHER_CACHE["fetched_at"] = now_ts
+            _CURRENT_WEATHER_CACHE["data"] = result
+            return result.copy()
     except Exception:
         now = datetime.now()
         return _get_historical_avg_weather(now.month, now.hour, master_path)
 
 
-def get_forecast_weather(
-    date: str,
-    hour: int,
-    master_path: str = DEFAULT_MASTER_PATH,
-) -> dict:
-    """
-    특정 날짜('YYYY-MM-DD')와 시간(0~23)의 서울 예보 날씨를 Open-Meteo 무료 API(최대 16일 예보)로 조회합니다.
-    - 예보 기간(16일)을 벗어나거나 API 오류 시 CSV 동월·동시간대 평균 날씨로 자동 대체합니다.
-    """
-    target_iso = f"{date.strip()}T{int(hour):02d}:00"
+def _refresh_forecast_cache() -> dict[str, dict]:
+    """Open-Meteo 16일 시간대별 예보를 1회 호출해 전체 시간대 딕셔너리(384시간)로 캐싱합니다."""
+    now_ts = time.time()
+    hourly_map: dict[str, dict] = _FORECAST_CACHE["hourly_map"]  # type: ignore[assignment]
+    if hourly_map and (now_ts - float(_FORECAST_CACHE["fetched_at"])) < _FORECAST_TTL_SEC:
+        return hourly_map
+
     url = (
         "https://api.open-meteo.com/v1/forecast"
         "?latitude=37.5665&longitude=126.9780"
@@ -209,30 +228,59 @@ def get_forecast_weather(
         "&forecast_days=16"
         "&timezone=Asia%2FSeoul"
     )
-    try:
-        with urllib.request.urlopen(url, timeout=4) as resp:
-            hourly = json.loads(resp.read().decode("utf-8"))["hourly"]
-            times = hourly["time"]
-            if target_iso in times:
-                idx = times.index(target_iso)
-                temp = float(hourly["temperature_2m"][idx] or 0.0)
-                rain = float(hourly["precipitation"][idx] or 0.0)
-                wind = float(hourly["wind_speed_10m"][idx] or 0.0)
-                humidity = int(round(float(hourly["relative_humidity_2m"][idx] or 50)))
-                snow = float(hourly["snowfall"][idx] or 0.0)
-                return {
-                    "temp": round(temp, 1),
-                    "rain": round(rain, 1),
-                    "wind": round(wind, 1),
-                    "humidity": humidity,
-                    "snow": round(snow, 1),
-                    "is_rain_or_snow": int(rain > 0 or snow > 0),
-                    "source": "open_meteo_forecast",
-                }
-    except Exception:
-        pass
+    with urllib.request.urlopen(url, timeout=4) as resp:
+        hourly = json.loads(resp.read().decode("utf-8"))["hourly"]
+        times = hourly["time"]
+        new_map: dict[str, dict] = {}
+        for idx, t_iso in enumerate(times):
+            temp = float(hourly["temperature_2m"][idx] or 0.0)
+            rain = float(hourly["precipitation"][idx] or 0.0)
+            wind = float(hourly["wind_speed_10m"][idx] or 0.0)
+            humidity = int(round(float(hourly["relative_humidity_2m"][idx] or 50)))
+            snow = float(hourly["snowfall"][idx] or 0.0)
+            new_map[t_iso] = {
+                "temp": round(temp, 1),
+                "rain": round(rain, 1),
+                "wind": round(wind, 1),
+                "humidity": humidity,
+                "snow": round(snow, 1),
+                "is_rain_or_snow": int(rain > 0 or snow > 0),
+                "source": "open_meteo_forecast",
+            }
+        _FORECAST_CACHE["fetched_at"] = now_ts
+        _FORECAST_CACHE["hourly_map"] = new_map
+        return new_map
 
-    target_month = int(date.strip().split("-")[1])
+
+def get_forecast_weather(
+    date: str,
+    hour: int,
+    master_path: str = DEFAULT_MASTER_PATH,
+) -> dict:
+    """
+    특정 날짜('YYYY-MM-DD')와 시간(0~23)의 서울 예보 날씨를 조회합니다.
+    - Open-Meteo 16일 예보는 30분 단위로 메모리에 캐싱되어 역·시간대 반복 호출 시 HTTP 요청 1회만 발생합니다.
+    - 예보 기간(16일) 밖의 날짜는 API 요청 없이 즉시 CSV 동월·동시간대 평균으로 반환합니다.
+    """
+    clean_date = date.strip()
+    target_iso = f"{clean_date}T{int(hour):02d}:00"
+
+    try:
+        target_day = datetime.strptime(clean_date, "%Y-%m-%d").date()
+        today = datetime.now().date()
+        in_forecast_window = (today - timedelta(days=1)) <= target_day <= (today + timedelta(days=16))
+    except ValueError:
+        in_forecast_window = False
+
+    if in_forecast_window:
+        try:
+            hourly_map = _refresh_forecast_cache()
+            if target_iso in hourly_map:
+                return hourly_map[target_iso].copy()
+        except Exception:
+            pass
+
+    target_month = int(clean_date.split("-")[1])
     return _get_historical_avg_weather(target_month, int(hour), master_path)
 
 
