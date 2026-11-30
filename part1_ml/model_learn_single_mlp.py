@@ -125,7 +125,14 @@ class SubwayMLP:
 
     def predict(self, frame):
         if not hasattr(self, "_net"):
-            self._net = keras.models.model_from_json(self.architecture)
+            input_dim, hidden_units = self.weights[0].shape
+
+            self._net = keras.Sequential([
+                keras.Input(shape=(input_dim,), sparse=True),
+                keras.layers.Dense(hidden_units, activation="relu"),
+                keras.layers.Dropout(0.2),
+                keras.layers.Dense(1, activation="linear"),
+            ])
             self._net.set_weights(self.weights)
         matrix = self.transform(frame)
         parts = []
