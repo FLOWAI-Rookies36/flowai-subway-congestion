@@ -176,8 +176,68 @@ def render_map():
             map_id = ss.map_sel_id  # 노선도에서 직접 누른 역사 (예: 신촌 2호선 / 경의선 구분)
         else:
             map_id = linemap.to_map_id(station, basic["lines"])
-        linemap.render(selected=map_id, view=ss.map_view, nonce=ss.map_nonce,
-                       key="home_linemap", on_change=on_linemap)
+        # [C2] 전체 지하철역 혼잡도 반영---
+        map_levels = {}
+
+        # 데이터 조회가 가능한 역 목록
+        available_stations = set(get_stations())
+
+        # 노선도에 등록된 전체 역 반복
+        for map_station in linemap.map_stations():
+
+            # 노선도 역 이름을 데이터용 역 이름으로 변환
+            name = linemap.to_floai(
+                map_station["name"],
+                available_stations
+            )
+
+            # 데이터에 없는 역 제외
+            if name is None:
+                continue
+
+            # 해당 역의 행사 정보 조회
+            station_event = get_today_event(name, target_date)
+
+            # 해당 역의 시간대별 예측 데이터 조회
+            station_df = load_ridership(
+                name,
+                target_date,
+                station_event["start_hour"] if station_event else None
+            )
+
+            # 현재 시간대의 예측 이용객 수 추출
+            row = station_df.loc[
+                station_df["hour"] == now_hour,
+                "predicted"
+            ]
+
+            # 해당 시간대 데이터가 없으면 제외
+            if row.empty:
+                continue
+
+            value = float(row.iloc[0])
+
+            # 유효하지 않은 데이터 제외
+            if not math.isfinite(value) or value < 0:
+                continue
+
+            # 예측 이용객 수를 혼잡도 등급으로 변환
+            level, color = congestion_level(value)
+
+            # 역 고유 ID별 혼잡도 저장
+            map_levels[map_station["id"]] = level
+
+        # 노선도에 혼잡도 데이터 전달
+        linemap.render(
+            selected=map_id,
+            view=ss.map_view,
+            nonce=ss.map_nonce,
+            key="home_linemap",
+            on_change=on_linemap,
+            levels=map_levels
+        )
+        # [C2] 전체 지하철역 혼잡도 반영---
+
         if ss.get("linemap_notice"):
             st.toast(ss.pop("linemap_notice"), icon=":material/info:")
 

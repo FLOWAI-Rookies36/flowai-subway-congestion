@@ -19,7 +19,12 @@ from __future__ import annotations
 import ast
 import calendar
 import html
-from datetime import date, timedelta
+# C2 라이브러리 및 함수 추가-----
+import math
+from datetime import date, timedelta, datetime
+from zoneinfo import ZoneInfo
+# C2 라이브러리 및 함수 추가-----
+
 from functools import partial
 from pathlib import Path
 
@@ -27,6 +32,16 @@ import pydeck as pdk
 import streamlit as st
 
 from components import subway_map
+
+# [C2] 혼잡도 예측 데이터 연동---
+from services.data import (
+    get_stations,
+    get_today_event,
+    load_ridership,
+    congestion_level
+)
+# [C2] 혼잡도 예측 데이터 연동---
+
 from utils import event_feed as F
 from utils.dialogs import log_usage
 from utils.ui import footer, mi, shell
@@ -346,14 +361,89 @@ with main:
                 gids = {g for g in (shown["group_id"].dropna() if not shown.empty else [])}
                 if gsel:
                     gids.add(gsel["group_id"])
-                stn_rows = [{"pos": [float(G.at[x, "lon"]), float(G.at[x, "lat"])], "name": f'{G.at[x, "name"]}역',
-                             "sub": " · ".join(G.at[x, "lines"])} for x in gids if x in G.index]
+
+                # C2 기존 stn_rows 코드 수정--
+                stn_rows = [
+                    {
+                        "pos": [
+                            float(G.at[x, "lon"]),
+                            float(G.at[x, "lat"])
+                        ],
+                        "name": f'{G.at[x, "name"]}역',
+                        "station": G.at[x, "name"],
+                        "sub": " · ".join(G.at[x, "lines"])
+                    }
+                    for x in gids if x in G.index
+                ]
+                # C2 기존 stn_rows 코드 수정--
+
                 focus = (float(gsel["lat"]), float(gsel["lon"])) if gsel else None
-                deck = subway_map.subway_deck(focus)
+                
+                # [C2] 혼잡도 예측 기준 날짜 및 시간---
+                now = datetime.now(ZoneInfo("Asia/Seoul"))
+                target_date = day if day else now.date()
+                now_hour = now.hour
+
+                # [C2] 역별 혼잡도 데이터 생성
+                map_levels = {}
+
+                available_stations = set(get_stations())
+                map_stations = subway_map.load_stations()["station"].unique()
+
+                for station in map_stations:
+
+                    # 지원하지 않는 역은 제외
+                    if station not in available_stations:
+                        continue
+
+                    # 해당 날짜의 행사 정보 조회
+                    event = get_today_event(station, target_date)
+
+                    # 시간대별 예측 하차 인원 조회
+                    df = load_ridership(
+                        station,
+                        target_date,
+                        event["start_hour"] if event else None
+                    )
+
+                    # 현재 시간대의 예측 하차 인원 추출
+                    row = df.loc[df["hour"] == now_hour, "predicted"]
+
+                    if row.empty:
+                        continue
+
+                    value = float(row.iloc[0])
+
+                    # 비정상 데이터 제외
+                    if not math.isfinite(value) or value < 0:
+                        continue
+
+                    # 혼잡도 등급 계산
+                    level, color = congestion_level(value)
+
+                    map_levels[station] = level
+
+                # [C2] 행사 연관 지하철역 혼잡도 색상 적용
+                for row in stn_rows:
+
+                    station = row["station"]
+
+                    level = map_levels.get(station, "데이터 없음")
+
+                    row["level"] = level
+                    row["color"] = subway_map.congestion_color(level)
+                # [C2] 행사 연관 지하철역 혼잡도 색상 적용
+
+                # [C2] 혼잡도 데이터를 지도에 전달
+                deck = subway_map.subway_deck(focus, levels=map_levels)
+                # [C2] 혼잡도 예측 기준 날짜 및 시간---
+                
+                # C2 행사 연관 역 레이어 수정-----
                 deck.layers.append(pdk.Layer("ScatterplotLayer", stn_rows, id="ev_station", get_position="pos",
                                              get_radius=120, radius_min_pixels=6, radius_max_pixels=10,
-                                             get_fill_color=[255, 255, 255, 255], stroked=True,
+                                             get_fill_color="color", stroked=True,
                                              get_line_color=[41, 76, 70, 255], line_width_min_pixels=3, pickable=True))
+                # C2 행사 연관 역 레이어 수정-----
                 deck.layers.append(pdk.Layer("ScatterplotLayer", venue_rows, id="ev_venue", get_position="pos",
                                              get_radius=160, radius_min_pixels=7, radius_max_pixels=12,
                                              get_fill_color="color", stroked=True, get_line_color=[255, 255, 255, 255],
@@ -366,6 +456,13 @@ with main:
                     if objs.get("ev_venue"):
                         ss.ev_detail = objs["ev_venue"][0]["event_id"]
                         ss.ev_map_n += 1  # 선택 강조(회색 처리)를 지우기 위해 새로 그림
+
+                # [C2] 혼잡도 예측 기준 안내
+                st.caption(
+                    f"혼잡도 예측 기준: {target_date:%Y-%m-%d} "
+                    f"{now_hour:02d}시 · 테스트용 예측 데이터"
+                )
+                # [C2] 혼잡도 예측 기준 안내
 
                 with st.container(key="evx_mapbox"):
                     st.pydeck_chart(deck, height=470, key=mkey, on_select=on_map, selection_mode="single-object")
