@@ -354,10 +354,27 @@ with main:
             if view == "지도 보기":
                 # ---- 지도 보기: 현재 조건의 전체 행사 (페이지 제한 없음) ----
                 pts = shown[shown["venue_lat"].notna() & shown["venue_lon"].notna()] if not shown.empty else shown
-                venue_rows = [{"pos": [float(r.venue_lon), float(r.venue_lat)], "name": esc(r.event_name),
-                               "sub": f"{esc(r.venue)} · {r.date:%m/%d} {r.start or ''}", "event_id": r.event_id,
-                               "color": subway_map._rgb(cat_style(r.category)[0]) + [235]}
-                              for r in pts.itertuples()] if len(pts) else []
+
+                # [C2] 툴팁 필드 추가
+                venue_rows = [
+                    {
+                        "pos": [
+                            float(r.venue_lon),
+                            float(r.venue_lat)
+                        ],
+                        "name": esc(r.event_name),
+                        "sub": f"{esc(r.venue)} · {r.date:%m/%d} {r.start or ''}",
+                        "event_id": r.event_id,
+                        "color": subway_map._rgb(cat_style(r.category)[0]) + [235],
+
+                        # [C2] 행사 장소에는 혼잡도 정보 미표시
+                        "tooltip_level": "",
+                        "tooltip_count": ""
+                    }
+                    for r in pts.itertuples()
+                ] if len(pts) else []
+                # [C2] 툴팁 필드 추가
+
                 gids = {g for g in (shown["group_id"].dropna() if not shown.empty else [])}
                 if gsel:
                     gids.add(gsel["group_id"])
@@ -377,7 +394,62 @@ with main:
                 ]
                 # C2 기존 stn_rows 코드 수정--
 
-                focus = (float(gsel["lat"]), float(gsel["lon"])) if gsel else None
+                # [C2] 보정된 지하철역 좌표 불러오기
+                corrected_stations = subway_map.load_stations()
+
+                # [C2] 행사 연관 역과 일반역의 좌표 동기화
+                for row in stn_rows:
+
+                    candidates = corrected_stations[
+                        corrected_stations["station"] == row["station"]
+                    ].copy()
+
+                    if candidates.empty:
+                        continue
+
+                    # 기존 행사 연관 역 좌표
+                    lon, lat = row["pos"]
+
+                    # 이름이 같은 별개의 역을 구분하기 위해
+                    # 기존 위치와 가장 가까운 역 선택
+                    distances = (
+                        (candidates["lat"] - lat) ** 2
+                        + (candidates["lon"] - lon) ** 2
+                    )
+
+                    nearest = candidates.loc[distances.idxmin()]
+
+                    # 보정된 일반역 좌표 적용
+                    row["pos"] = nearest["pos"]
+
+                # [C2] 선택한 지하철역 기준 지도 중심 좌표 보정
+                focus = None
+
+                if gsel:
+
+                    lat = float(gsel["lat"])
+                    lon = float(gsel["lon"])
+
+                    focus = (lat, lon)
+
+                    candidates = corrected_stations[
+                        corrected_stations["station"] == gsel["name"]
+                    ].copy()
+
+                    if not candidates.empty:
+
+                        distances = (
+                            (candidates["lat"] - lat) ** 2
+                            + (candidates["lon"] - lon) ** 2
+                        )
+
+                        nearest = candidates.loc[distances.idxmin()]
+
+                        focus = (
+                            float(nearest["lat"]),
+                            float(nearest["lon"])
+                        )
+                # [C2] 보정된 지하철역 좌표 불러오기
                 
                 # [C2] 혼잡도 예측 기준 날짜 및 시간---
                 now = datetime.now(ZoneInfo("Asia/Seoul"))
@@ -386,6 +458,7 @@ with main:
 
                 # [C2] 역별 혼잡도 데이터 생성
                 map_levels = {}
+                map_counts = {}
 
                 available_stations = set(get_stations())
                 map_stations = subway_map.load_stations()["station"].unique()
@@ -422,20 +495,36 @@ with main:
                     level, color = congestion_level(value)
 
                     map_levels[station] = level
+                    map_counts[station] = value
 
-                # [C2] 행사 연관 지하철역 혼잡도 색상 적용
+                # [C2] 행사 연관 지하철역 혼잡도 색상 및 툴팁 적용
                 for row in stn_rows:
 
                     station = row["station"]
 
                     level = map_levels.get(station, "데이터 없음")
+                    count = map_counts.get(station)
 
                     row["level"] = level
                     row["color"] = subway_map.congestion_color(level)
-                # [C2] 행사 연관 지하철역 혼잡도 색상 적용
+
+                    row["count_text"] = (
+                        f"{count:,.0f}명"
+                        if count is not None
+                        else "데이터 없음"
+                    )
+
+                    # [C2] 행사 연관 역 전용 툴팁
+                    row["tooltip_level"] = f"예상 혼잡도: {level}"
+                    row["tooltip_count"] = f"예측 이용 인원: {row['count_text']}"
+                # [C2] 행사 연관 지하철역 혼잡도 색상 및 툴팁 적용
 
                 # [C2] 혼잡도 데이터를 지도에 전달
-                deck = subway_map.subway_deck(focus, levels=map_levels)
+                deck = subway_map.subway_deck(
+                    focus,
+                    levels=map_levels,
+                    counts=map_counts
+                )
                 # [C2] 혼잡도 예측 기준 날짜 및 시간---
                 
                 # C2 행사 연관 역 레이어 수정-----

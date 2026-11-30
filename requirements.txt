@@ -18,3 +18,4 @@ streamlit
 plotly
 folium
 streamlit-folium
+shapely
