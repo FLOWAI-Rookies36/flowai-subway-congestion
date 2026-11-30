@@ -4,6 +4,7 @@ import logging
 import os
 import time
 from copy import deepcopy
+from functools import partial
 from threading import Lock
 
 import pandas as pd
@@ -22,6 +23,10 @@ _retry_after = {}
 
 class LiveEventCollectionError(RuntimeError):
     """None of the live event sources could be collected and preprocessed."""
+
+    def __init__(self, message, *, source_statuses=None):
+        super().__init__(message)
+        self.source_statuses = source_statuses
 
 
 def date_bounds(start_date, end_date=None):
@@ -131,13 +136,13 @@ def collect_live_frames(start_date, end_date=None):
         from . import live_event_preprocessing as prep
         from .live_culture_collection import collect_culture_events
         from .live_olympic_collection import collect_olympic_events
-        from .live_sisul_collection import collect_sisul_events
+        from .live_sisul_collection import SisulCollectionError, collect_sisul_events
         from .live_stadium_collection import collect_stadium_events
     else:
         import live_event_preprocessing as prep
         from live_culture_collection import collect_culture_events
         from live_olympic_collection import collect_olympic_events
-        from live_sisul_collection import collect_sisul_events
+        from live_sisul_collection import SisulCollectionError, collect_sisul_events
         from live_stadium_collection import collect_stadium_events
 
     start, end = date_bounds(start_date, end_date)
@@ -146,7 +151,7 @@ def collect_live_frames(start_date, end_date=None):
         ("culture", collect_culture_events, prep.preprocess_culture),
         ("stadium", collect_stadium_events, prep.preprocess_stadium),
         ("olympic", collect_olympic_events, prep.preprocess_olympic),
-        ("sisul", collect_sisul_events, prep.preprocess_sisul),
+        ("sisul", partial(collect_sisul_events, allow_partial=True), prep.preprocess_sisul),
     ):
         try:
             raw = collect(start, end)
@@ -155,6 +160,8 @@ def collect_live_frames(start_date, end_date=None):
             # Exception messages and tracebacks can contain request URLs.
             logger.warning("%s live events failed (%s)", source, type(error).__name__)
             statuses[source] = {"status": "failed", "error": type(error).__name__}
+            if isinstance(error, SisulCollectionError):
+                statuses[source]["failed_requests"] = error.failed_requests
             continue
         frames.append(frame)
         statuses[source] = {
@@ -162,7 +169,12 @@ def collect_live_frames(start_date, end_date=None):
             "raw_cache_stale": raw.attrs.get("raw_cache_stale", False),
             "event_count": len(frame),
         }
+        if failed_requests := raw.attrs.get("failed_requests"):
+            # Keep the existing status values for callers that use them to render results.
+            statuses[source].update(partial=True, failed_requests=failed_requests)
 
     if not frames:
-        raise LiveEventCollectionError("실시간 행사 데이터 조회 실패 (4개 출처)")
+        raise LiveEventCollectionError(
+            "실시간 행사 데이터 조회 실패 (4개 출처)", source_statuses=statuses
+        )
     return frames, statuses
