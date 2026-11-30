@@ -169,15 +169,56 @@ def normalize(raw: pd.DataFrame) -> pd.DataFrame:
     return df[COLUMNS].sort_values(["date", "start"], na_position="last").reset_index(drop=True)
 
 
-def load_events() -> tuple[str, pd.DataFrame, str | None]:
-    """(상태, 행사표, 오류 문구). 상태: pending(연동 전) | error(조회 실패) | ok"""
+def load_events(target_date: date | None = None) -> tuple[str, pd.DataFrame, str | None]:
+    """Selected week from the shared A2 snapshot, never the sample feed."""
     from services import data as D
-    if not getattr(D, "EVENTS_READY", False):
-        return "pending", pd.DataFrame(columns=COLUMNS), None
-    try:
-        return "ok", normalize(D.get_events()), None
-    except Exception as e:  # 실패 원인은 화면에 짧게만 표시
-        return "error", pd.DataFrame(columns=COLUMNS), f"{type(e).__name__}: {e}"[:160]
+    from part1_ml.events.live.live_event_features import sessions
+    status, raw, sources = D.poll_live_event_rows(target_date or date.today())
+    if status != "ready":
+        return ("pending" if status == "loading" else "error"), pd.DataFrame(columns=COLUMNS), None
+
+    def val(row, key):
+        v = row.get(key)
+        return None if v is None or pd.isna(v) else v
+
+    rows = []
+    for _, r in raw.iterrows():
+        title = val(r, "event_name")
+        if not title or not str(title).strip() or title in {"일반행사", "문화행사"}:
+            continue
+        first, last = val(r, "start_date"), val(r, "end_date")
+        if not first or not last:
+            continue
+        schedule, _ = sessions(r)
+        mapped = val(r, "mapping_status") == "완료"
+        # Do not invent a daily schedule or an end time for overlap detection.
+        start = val(r, "start_time") if schedule else None
+        end = val(r, "end_time") if schedule else None
+        if schedule and schedule[0][3]:
+            end = None  # existing overlap UI excludes overnight intervals
+        note = None if schedule else "실제 개최일 또는 시간 미확정 · 원본 행사 기간 기준"
+        if schedule and schedule[0][3]:
+            note = "익일 종료 일정 · 동시 개최 집계 제외"
+        rows.append({
+            "event_id": str(r["event_id"]), "event_name": title,
+            "category": val(r, "event_type"), "date": first, "end_date": last,
+            "start": start, "end": end, "time_daily": False,
+            "venue": val(r, "venue_name"), "venue_lat": val(r, "latitude"),
+            "venue_lon": val(r, "longitude"),
+            "station": val(r, "station") if mapped else None,
+            "station_id": val(r, "station_id") if mapped else None,
+            "line": val(r, "line") if mapped else None,
+            "image_url": val(r, "image_url"), "detail_url": val(r, "source_url"),
+            "description": note,
+        })
+    result = normalize(pd.DataFrame(rows))
+    day = target_date or date.today()
+    lo = day - timedelta(days=day.weekday())
+    hi = lo + timedelta(days=6)
+    if not result.empty:
+        result = result[(result["date"] <= hi) & (result["end_date"] >= lo)].copy()
+    result.attrs["source_statuses"] = sources
+    return "ok", result, None
 
 
 # ---------------- 필터 · 집계 ----------------

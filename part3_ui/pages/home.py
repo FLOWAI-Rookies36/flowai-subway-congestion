@@ -21,6 +21,7 @@ from components import linemap  # 홈 노선도 (SVG). 지리 지도(subway_map)
 from components.charts import congestion_bar  # [C2] 혼잡도 그래프 → area_chart
 from services.data import (get_station_info, get_stations, get_weather,
                            get_real_prediction, is_supported_station, summarize)
+from services.map_prediction import get_map_prediction, EXCLUDED_MAP_IDS
 from utils import chat_panel
 from utils.ui import shell
 
@@ -178,17 +179,13 @@ now_hour = datetime.now(KST).hour
 is_today = target_date == datetime.now(KST).date()
 weather = get_weather(station)
 event = None  # A2/A3 실제 행사 연동 전: 더미 행사 사용 금지
-# [C1] Actual event display; ML and chatbot event integration remain pending.
-event_status = "ready"
-live_events = []
-try:
-    with st.spinner("실제 행사 데이터를 불러오는 중..."):
-        live_events = data_service.get_live_station_events(station, target_date)
-except Exception as exc:
-    event_status = "error"
-    print("[C1] Live event query failed:", type(exc).__name__)
+# [C1] Start collection without waiting; only the event card polls its result.
+data_service.poll_live_station_events(station, target_date)
+# [C1] Avoid presenting another line's model result for an ambiguous map node.
+selected_map_id = (ss.map_sel_id if ss.get("map_sel_name") == station and ss.get("map_sel_id")
+                   else linemap.to_map_id(station, basic["lines"]))
 prediction_status = "ready"
-if not is_supported_station(station):
+if selected_map_id in EXCLUDED_MAP_IDS or not is_supported_station(station):
     prediction_status = "unsupported"
     df = pd.DataFrame(columns=["hour", "normal", "predicted"])
 else:
@@ -224,7 +221,10 @@ if is_today and not row.empty and "level" in row.columns:
 def station_dialog():
     """지도에서 선택 역 팝업을 누르면 열리는 창 (오른쪽 지하철역 정보와 같은 내용 + 주변 행사)"""
     html(station_card_html(station, basic, now))
-    html(live_event_html())
+    status, items, sources = data_service.poll_live_station_events(station, target_date)
+    html(live_event_html(status, items, sources))
+    if status == "loading":
+        st.caption("수집 완료 후 홈의 행사 카드에서 확인할 수 있습니다.")
 
 
 ctx = {"station": station, "date": target_date, "event": event, "df": df, "summary": s,
@@ -240,11 +240,22 @@ def render_map():
         else:
             map_id = linemap.to_map_id(station, basic["lines"])
         # [C2] 전체 지하철역 혼잡도 반영---
-        # [C1] API 최적화 전: 선택 역사 실제 예측만 표시 (전체 역 더미 제거)
-        map_levels = {}
-        if map_id and now["level"] is not None:
-            map_levels[map_id] = MAP_LEVEL_ALIAS.get(now["level"], now["level"])
-        st.caption("전체 노선 혼잡도 연동 준비 중 · 선택 역의 당일 예측만 표시")
+        # [C1] 선택 날짜의 현재 시각과 같은 시간대, 전체 지원 역사 기준 예측.
+        # 행사 수집과 독립적으로 계산하고 날짜·시간 단위 캐시를 재사용한다.
+        with st.spinner("전체 노선 혼잡도 예측 중..."):
+            map_results, failures = get_map_prediction(target_date, now_hour)
+        map_levels = {
+            key: MAP_LEVEL_ALIAS.get(value["level"], value["level"])
+            for key, value in map_results.items()
+        }
+        if 1 <= now_hour <= 4:
+            st.caption("01~04시 미수집 시간대 · 혼잡도 색상 미표시")
+        else:
+            total = len(linemap.map_stations())
+            st.caption(f"{target_date:%m/%d} {now_hour:02d}시 기준 예측 · 행사 미반영 · "
+                       f"{len(map_levels)}/{total}개 지도 역사 표시")
+            if failures:
+                st.caption(f"예측 실패 또는 무효 결과 {failures}개 제외")
 
         # 노선도에 혼잡도 데이터 전달
         linemap.render(
@@ -267,7 +278,9 @@ def render_station():
         h2.selectbox("역 선택", stations, key="station", label_visibility="collapsed",
                      on_change=on_station_change)
         html(station_card_html(station, basic, now))
-        if prediction_status == "unsupported":
+        if selected_map_id in EXCLUDED_MAP_IDS:
+            st.caption("호선별 모델 미지원 또는 환승역 통합 기준 미확정")
+        elif prediction_status == "unsupported":
             st.caption("현재 예측 지원 대상이 아닌 역사입니다.")
         elif not is_today:
             st.caption("현재 시간대 카드는 당일 조회에서만 표시됩니다.")
@@ -281,12 +294,47 @@ def render_weather():
         html(f'<div class="v-row"><span class="v-ic">{weather["icon"]}</span>'
              f'<span class="v-big">{weather["temp"]}°C</span><span class="v-sub">{weather["desc"]}</span></div>')
 
-def live_event_html():
+# [C1] Preserve successful events and disclose incomplete or stale sources.
+def live_event_html(event_status, live_events, event_source_statuses):
+    if event_status == "loading":
+        return '<div class="v-event muted">행사 데이터 수집 중 · 다른 기능은 이용할 수 있습니다.</div>'
     if event_status == "error":
         return '<div class="v-event muted">행사 데이터를 불러오지 못했습니다.</div>'
-    if not live_events:
-        return '<div class="v-event muted">수집 데이터에서 선택 날짜·역에 표시할 행사가 확인되지 않았습니다.</div>'
+
+    source_names = {
+        "culture": "서울시 문화행사",
+        "stadium": "서울시 체육시설",
+        "olympic": "올림픽공원",
+        "sisul": "서울시설공단",
+    }
+    failed = []
+    stale = []
+    unknown = []
+    for source, name in source_names.items():
+        status = event_source_statuses.get(source, {})
+        if status.get("status") == "failed":
+            failed.append(name)
+        elif status.get("status") not in {"ok", "empty"}:
+            unknown.append(name)
+        if status.get("raw_cache_stale"):
+            stale.append(name)
+
     items = []
+    if failed:
+        items.append('<div class="v-sub" style="color:#b45309">일부 출처 수집 실패: '
+                     + escape(", ".join(failed)) + '</div>')
+    if unknown:
+        items.append('<div class="v-sub" style="color:#b45309">수집 상태 미확인: '
+                     + escape(", ".join(unknown)) + '</div>')
+    if stale:
+        items.append('<div class="v-sub" style="color:#b45309">이전 수집 데이터 사용: '
+                     + escape(", ".join(stale)) + '</div>')
+    if not live_events:
+        message = ("확보된 데이터에서 행사가 확인되지 않았습니다."
+                   if failed or unknown or stale else
+                   "수집 데이터에서 선택 날짜·역에 표시할 행사가 확인되지 않았습니다.")
+        items.append(f'<div class="v-event muted">{message}</div>')
+        return "".join(items)
     for item in live_events:
         if item.get("display_time"):
             items.append(f'<div class="v-event"><b>{escape(item["title"])}</b>'
@@ -303,9 +351,13 @@ def live_event_html():
     return "".join(items)
 
 
-def render_event():
+@st.fragment(run_every=2)
+def render_event(selected_station, selected_date):
+    # [C1] Prevent the fixed 84px card from clipping status messages or multiple events.
+    html('<style>.st-key-area_event { height: auto !important; min-height: 84px !important; }</style>')
     with box("area_event", "주변 행사 정보"):
-        html(live_event_html())
+        status, items, sources = data_service.poll_live_station_events(selected_station, selected_date)
+        html(live_event_html(status, items, sources))
 
 
 def render_chart():
@@ -408,7 +460,7 @@ with main:
         with body, st.container(key="dash_chat"):
             html(CHAT_DASH_STYLE)
             render_info_top()
-            render_event()
+            render_event(station, target_date)
             render_map()
             render_chart()
             render_times()
@@ -422,7 +474,7 @@ with main:
                 render_map()
             with info_col:
                 render_info_top()
-                render_event()
+                render_event(station, target_date)
                 render_chart()
                 render_times()
             g1, g2 = st.columns([3, 1], gap="small")

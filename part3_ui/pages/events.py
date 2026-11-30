@@ -10,7 +10,7 @@
   evx_top       행사 집중 역사 TOP 5 (향후 7일 행사 건수)
   evx_overlap   동시 개최 행사 안내 (같은 역 · 시작/종료 시간이 겹치는 행사) → 혼잡도 예측 화면으로 전달
 
-데이터: utils/event_feed.py 만 사용 (A2 get_events 연동 전에는 '연동 예정' 상태 표시, 행사 값은 만들지 않음)
+데이터: utils/event_feed.py → 공통 A2 주간 스냅샷 (행사 값은 만들지 않음)
 지도: components/subway_map.py 의 지리 지도(subway_deck)를 그대로 쓰고 행사·역 표시만 덧붙인다 (C2 코드 수정 없음)
 이전 화면: legacy/events_v1.py
 """
@@ -118,6 +118,7 @@ def move_month(step: int):
     m = ss.ev_month
     y, mo = divmod(m.month - 1 + step, 12)
     ss.ev_month = date(m.year + y, mo + 1, 1)
+    ss.ev_day = None
 
 
 def reset_filters():
@@ -164,8 +165,30 @@ with main:
     loading = st.empty()
     loading.markdown(f'<div class="evx-state">{mi("progress_activity")}행사 데이터를 불러오는 중입니다…</div>',
                      unsafe_allow_html=True)
-    status, ALL, err = F.load_events()
+    today = date.today()
+    query_day = ss.ev_day or (today if (today.year, today.month) == (ss.ev_month.year, ss.ev_month.month) else ss.ev_month)
+    week_start = query_day - timedelta(days=query_day.weekday())
+    week_end = week_start + timedelta(days=6)
+    status, ALL, err = F.load_events(query_day)
     loading.empty()
+    st.caption(f"수집 대상: {week_start:%Y-%m-%d} ~ {week_end:%Y-%m-%d} · 다른 주간은 날짜 선택 시 조회합니다.")
+    source_names = {"culture": "서울시 문화행사", "stadium": "서울시 체육시설",
+                    "olympic": "올림픽공원", "sisul": "서울시설공단"}
+    sources = ALL.attrs.get("source_statuses", {})
+    if status == "ok":
+        incomplete = [label for key, label in source_names.items()
+                      if sources.get(key, {}).get("status") not in {"ok", "empty"}
+                      or sources.get(key, {}).get("raw_cache_stale")]
+        if incomplete:
+            st.warning("일부 출처 수집 실패 또는 이전 자료 사용: " + ", ".join(incomplete))
+    @st.fragment(run_every=2)
+    def watch_event_collection():
+        from services import data as D
+        state, _, _ = D.poll_live_event_rows(query_day)
+        if state != "loading":
+            st.rerun(scope="app")
+    if status == "pending":
+        watch_event_collection()
 
     cat, q, day, line, gid = ss.ev_cat or "전체", ss.ev_q or "", ss.ev_day, ss.ev_line, ss.ev_gid
     gsel = F.group_row(gid)
@@ -187,7 +210,7 @@ with main:
         if r["description"] and str(r["description"]) != "nan":
             st.markdown(f'<div class="evx-desc">{esc(r["description"])}</div>', unsafe_allow_html=True)
         if isinstance(r["detail_url"], str) and r["detail_url"].startswith(("http://", "https://")):
-            st.link_button("행사 홈페이지", r["detail_url"], icon=":material/open_in_new:")
+            st.link_button("행사 출처 페이지", r["detail_url"], icon=":material/open_in_new:")
 
     def time_text(r) -> str:
         if r["start"] and r["end"]:
@@ -260,7 +283,7 @@ with main:
                 f'<span class="{"sun" if i == 0 else "sat" if i == 6 else ""}">{w}</span>'
                 for i, w in enumerate("일월화수목금토")) + "</div>", unsafe_allow_html=True)
             weeks = calendar.Calendar(firstweekday=6).monthdatescalendar(m.year, m.month)
-            ev_days = F.active_days(base, weeks[0][0], weeks[-1][-1])  # 여러 날 축제·전시는 실제 기간 전체
+            ev_days = F.active_days(base, week_start, week_end)  # 여러 날 축제·전시는 실제 기간 전체
             with st.container(key="evx_grid"):
                 # 요일별 7칸 × 주(5~6줄). 날짜 상태(이번 달/일·토/행사/선택/오늘)는 버튼 key 에 담아 CSS 로 표시
                 #  → 칸마다 상자를 따로 만들지 않아 화면 요소 수가 줄어 빠르게 그려짐
@@ -274,9 +297,9 @@ with main:
                                      (["today"] if d == today else [])
                             st.button(str(d.day), key=f"evd_{d:%Y%m%d}_{'_'.join(flags)}", on_click=pick_day,
                                       args=(d,), use_container_width=True, disabled=d.month != m.month)
-            note = ("행사 데이터 연동 후 행사 예정일에 점이 표시됩니다" if status == "pending" else
+            note = ("선택 주간 행사 수집 중 · 다른 주간은 날짜 선택 시 조회" if status == "pending" else
                     "데이터 조회 실패로 행사 예정일을 표시할 수 없습니다" if status == "error"
-                    else f"{m.month}월 {'' if cat == '전체' else cat + ' '}행사 예정일 "
+                    else f"수집 주간 내 {'' if cat == '전체' else cat + ' '}행사 기간 표시일 "
                          f"{sum(1 for x in ev_days if x.year == m.year and x.month == m.month)}일")
             st.markdown(f'<div class="evx-calnote"><span class="dot"></span>{note}'
                         + (f'<b>{day:%m/%d}({WEEKDAY[day.weekday()]}) 선택됨</b>' if day else "") + "</div>",
@@ -343,10 +366,10 @@ with main:
 
             def state_box(kind: str):
                 msg = {
-                    "pending": ("cloud_sync", "행사 데이터 연동 예정",
-                                "A2 서울시 문화행사 OpenAPI · 행사장↔지하철역 매핑이 연결되면 실제 행사가 자동으로 표시됩니다."),
+                    "pending": ("cloud_sync", "행사 데이터 수집 중",
+                                "수집 완료 후 선택 주간의 실제 행사가 자동으로 표시됩니다."),
                     "error": ("error", "행사 데이터를 불러오지 못했습니다", esc(err) or "잠시 후 다시 시도해 주세요."),
-                    "empty": ("search_off", "조건에 맞는 행사가 없습니다", "분류·날짜·호선·지하철역·검색어 조건을 바꿔 보세요."),
+                    "empty": ("search_off", "수집된 자료에서 조건에 맞는 행사가 확인되지 않습니다", "분류·날짜·호선·지하철역·검색어 조건을 바꿔 보세요."),
                 }[kind]
                 st.markdown(f'<div class="evx-empty {kind}">{mi(msg[0])}<b>{msg[1]}</b><span>{msg[2]}</span></div>',
                             unsafe_allow_html=True)
@@ -471,12 +494,12 @@ with main:
                 st.markdown(f'<div class="evx-legend">{legend}<span><i class="st"></i>연관 지하철역</span></div>',
                             unsafe_allow_html=True)
                 if status == "pending":
-                    st.markdown(f'<div class="evx-mapnote">{mi("cloud_sync")}행사 데이터 연동 예정 — 연결되면 행사 위치가 지도에 표시됩니다</div>',
+                    st.markdown(f'<div class="evx-mapnote">{mi("cloud_sync")}행사 데이터 수집 중 — 완료 후 행사 위치가 표시됩니다</div>',
                                 unsafe_allow_html=True)
                 elif status == "error":
                     state_box("error")
                 elif shown.empty:
-                    st.markdown(f'<div class="evx-mapnote">{mi("search_off")}조건에 맞는 행사가 없습니다</div>',
+                    st.markdown(f'<div class="evx-mapnote">{mi("search_off")}수집 자료에서 조건에 맞는 행사가 확인되지 않습니다</div>',
                                 unsafe_allow_html=True)
                 else:
                     miss = len(shown) - len(pts)
@@ -540,14 +563,16 @@ with main:
         cond = " · ".join(x for x in [cat if cat != "전체" else "", line or ""] if x) or "전체 행사"
         st.markdown(f'<div class="evx-title">{mi("leaderboard")}행사 집중 역사 TOP 5'
                     f'<span class="evx-sum">향후 7일 · {cond}</span></div>', unsafe_allow_html=True)
-        top = F.top_stations(F.filter_events(ALL, cat, None, line, None, ""), today) if status == "ok" else None
+        top_covered = week_start <= today and today + timedelta(days=6) <= week_end
+        top = F.top_stations(F.filter_events(ALL, cat, None, line, None, ""), today) if status == "ok" and top_covered else None
         if top is None or top.empty:
             rows = "".join(f'<div class="evx-rank skel"><b>{i:02d}</b><span class="nm">--</span>'
                            f'<span class="bar"><i style="width:0"></i></span><span class="ct">--</span></div>'
                            for i in range(1, 6))
-            msg = ("행사 데이터 연동 후 실제 행사 건수로 순위가 표시됩니다" if status == "pending" else
+            msg = ("행사 수집 완료 후 순위가 표시됩니다" if status == "pending" else
                    "데이터 조회 실패로 순위를 표시할 수 없습니다" if status == "error" else
-                   "향후 7일 동안 조건에 맞는 행사가 없습니다")
+                   "향후 7일 전체가 현재 수집 범위에 포함되지 않습니다" if not top_covered else
+                   "수집된 향후 7일 자료에서 조건에 맞는 행사가 확인되지 않습니다")
             st.markdown(rows + f'<div class="evx-note">{mi("info")}{msg}</div>', unsafe_allow_html=True)
         else:
             mx = int(top["count"].max())
@@ -567,17 +592,17 @@ with main:
         st.markdown(f'<div class="evx-title">{mi("event_upcoming")}동시 개최 행사 안내</div>', unsafe_allow_html=True)
         if status != "ok":
             st.markdown(f'<div class="evx-ovempty">{mi("cloud_sync" if status == "pending" else "error")}'
-                        + ("행사 데이터 연동 예정 — 같은 역에서 시작·종료 시간이 겹치는 행사를 실제 시간 기준으로 표시합니다"
+                        + ("행사 데이터 수집 중 — 완료 후 확인된 회차를 비교합니다"
                            if status == "pending" else "데이터 조회 실패로 동시 개최 여부를 확인할 수 없습니다")
                         + "</div>", unsafe_allow_html=True)
             st.button("혼잡도 확인", key="ev_ov_go", icon=":material/monitoring:", disabled=True)
         else:
             scope = F.filter_events(ALL, cat, None, line, gid, q)
-            days = [day] if day else [today + timedelta(days=i) for i in range(7)]  # 날짜 미선택: 오늘부터 7일
+            days = [day] if day else [week_start + timedelta(days=i) for i in range(7)]  # 조회 주간
             ovs = F.overlaps(scope, days)
             if not ovs:
                 st.markdown(f'<div class="evx-ovempty">{mi("event_available")}'
-                            f'{"선택한 날짜" if day else "향후 7일"} 조건에서 같은 역의 행사 시간이 겹치지 않습니다'
+                            f'{"선택한 날짜" if day else "수집 주간"} 수집 자료에서 같은 역의 확인된 행사 시간 중첩이 없습니다'
                             '<small>시작·종료 시간이 모두 확인된 행사만 판단합니다 (여러 날 행사는 매일 운영 시간이 확인된 경우만)</small></div>', unsafe_allow_html=True)
                 st.button("혼잡도 확인", key="ev_ov_go", icon=":material/monitoring:", disabled=True)
             else:

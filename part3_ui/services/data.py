@@ -37,6 +37,10 @@ get_real_prediction(station, date)   -> DataFrame[hour, normal, predicted, usual
 """
 
 import hashlib
+from collections import OrderedDict
+from concurrent.futures import ThreadPoolExecutor
+from threading import Lock
+from time import monotonic
 from pathlib import Path
 from datetime import date, timedelta
 
@@ -290,32 +294,10 @@ def get_today_event(
 
 
 # [A2/C1] Share one weekly event snapshot across dates and stations.
-@st.cache_data(
-    ttl=1800,
-    show_spinner=False,
-    max_entries=8
-)
-def _get_live_event_week(week_start: date):
-    from part1_ml.events.live.live_culture_collection import (
-        collect_culture_events
-    )
-    from part1_ml.events.live.live_stadium_collection import (
-        collect_stadium_events
-    )
-    from part1_ml.events.live.live_olympic_collection import (
-        collect_olympic_events
-    )
-    from part1_ml.events.live.live_sisul_collection import (
-        collect_sisul_events
-    )
-    from part1_ml.events.live.live_event_preprocessing import (
-        preprocess_culture,
-        preprocess_stadium,
-        preprocess_olympic,
-        preprocess_sisul,
-    )
+def _collect_live_event_week(week_start: date):
+    # Worker: no Streamlit calls or session_state access.
     from part1_ml.events.live.live_event_integration import (
-        integrate_live_events
+        load_live_events
     )
     from part1_ml.events.live.live_event_features import (
         generate_live_features
@@ -326,17 +308,8 @@ def _get_live_event_week(week_start: date):
     lo = (week_start - timedelta(days=1)).isoformat()
     hi = (week_end + timedelta(days=1)).isoformat()
 
-    frames = [
-        prep(collect(lo, hi), lo, hi)
-        for collect, prep in [
-            (collect_culture_events, preprocess_culture),
-            (collect_stadium_events, preprocess_stadium),
-            (collect_olympic_events, preprocess_olympic),
-            (collect_sisul_events, preprocess_sisul),
-        ]
-    ]
-
-    events = integrate_live_events(*frames)
+    # [A2/C1] Use the new source-isolated collection pipeline.
+    events = load_live_events(lo, hi)
 
     features = generate_live_features(
         events,
@@ -344,13 +317,116 @@ def _get_live_event_week(week_start: date):
         week_end.isoformat()
     )
 
+    features.attrs["source_statuses"] = events.attrs["source_statuses"]
+
     return events, features
+
+
+# [C1] Shared weekly cache with one worker and no queue of obsolete weeks.
+class _WeeklyEventJobs:
+    def __init__(self):
+        self.lock = Lock()
+        self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="flowai-events")
+        self.cache = OrderedDict()
+        self.active = None
+
+    def poll(self, week_start):
+        with self.lock:
+            if self.active is not None:
+                active_week, future = self.active
+                if future.done():
+                    try:
+                        value = future.result()
+                        source_states = value[0].attrs.get("source_statuses", {})
+                        incomplete = any(
+                            source_states.get(name, {}).get("status") not in {"ok", "empty"}
+                            or source_states.get(name, {}).get("raw_cache_stale", False)
+                            for name in ("culture", "stadium", "olympic", "sisul")
+                        )
+                        entry = (monotonic() + (60 if incomplete else 1800), "ready", value)
+                    except Exception as exc:
+                        print("[C1] Live event query failed:", type(exc).__name__)
+                        entry = (monotonic() + 60, "error", None)
+                    self.cache[active_week] = entry
+                    self.cache.move_to_end(active_week)
+                    while len(self.cache) > 8:
+                        self.cache.popitem(last=False)
+                    self.active = None
+
+            entry = self.cache.get(week_start)
+            if entry is not None and monotonic() < entry[0]:
+                self.cache.move_to_end(week_start)
+                return entry[1], entry[2], None
+            self.cache.pop(week_start, None)
+
+            if self.active is None:
+                future = self.executor.submit(_collect_live_event_week, week_start)
+                self.active = (week_start, future)
+            # If another week is running, do not queue an obsolete request.
+            return "loading", None, self.active[1]
+
+
+@st.cache_resource
+def _weekly_event_jobs():
+    return _WeeklyEventJobs()
+
+
+def _get_live_event_week(week_start: date):
+    # Keep synchronous callers compatible; share the same snapshot and worker.
+    jobs = _weekly_event_jobs()
+    while True:
+        status, snapshot, future = jobs.poll(week_start)
+        if status == "ready":
+            from copy import deepcopy
+            return deepcopy(snapshot)
+        if status == "error":
+            raise RuntimeError("행사 데이터 수집 실패")
+        try:
+            future.result()
+        except Exception:
+            pass  # poll records a sanitized error and applies retry cooldown.
+
+
+def poll_live_event_rows(target_date: date):
+    """Shared non-blocking weekly snapshot for event guide."""
+    from copy import deepcopy
+    week_start = target_date - timedelta(days=target_date.weekday())
+    status, snapshot, _ = _weekly_event_jobs().poll(week_start)
+    if status != "ready":
+        return status, pd.DataFrame(), {}
+    events, _ = snapshot
+    return "ready", deepcopy(events), deepcopy(events.attrs.get("source_statuses", {}))
+
+
+def poll_live_station_events(station: str, target_date: date):
+    """Non-blocking home UI query: (status, events, source_statuses)."""
+    from copy import deepcopy
+
+    week_start = target_date - timedelta(days=target_date.weekday())
+    status, snapshot, _ = _weekly_event_jobs().poll(week_start)
+    if status != "ready":
+        return status, [], {}
+    events, features = snapshot
+    try:
+        items = _station_events_from_snapshot(station, target_date, events, features)
+        return "ready", items, deepcopy(events.attrs["source_statuses"])
+    except Exception as exc:
+        print("[C1] Live event display failed:", type(exc).__name__)
+        return "error", [], {}
 
 
 def _event_snapshot(target_date: date):
     return _get_live_event_week(
         target_date - timedelta(days=target_date.weekday())
     )
+
+
+def get_live_event_source_statuses(target_date: date) -> dict:
+    """Return per-source collection status from the shared weekly snapshot."""
+    from copy import deepcopy
+
+    events, _ = _event_snapshot(target_date)
+    return deepcopy(events.attrs["source_statuses"])
 
 
 def get_live_event_features(target_date: date) -> pd.DataFrame:
@@ -366,11 +442,14 @@ def get_live_station_events(
     target_date: date
 ) -> list[dict]:
 
+    events, features = _event_snapshot(target_date)
+    return _station_events_from_snapshot(station, target_date, events, features)
+
+
+def _station_events_from_snapshot(station, target_date, events, features):
     import json
 
     from part1_ml.events.live.live_event_features import sessions
-
-    events, features = _event_snapshot(target_date)
 
     selected = to_data_station(station)
     day = target_date.isoformat()
