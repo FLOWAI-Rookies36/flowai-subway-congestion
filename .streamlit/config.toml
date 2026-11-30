@@ -1,0 +1,14 @@
+# Streamlit 화면 설정 (Part 3 · C1). streamlit run part3_ui/app.py 를 저장소 최상위에서 실행할 때 적용됨
+[theme]
+base = "light"
+primaryColor = "#27ae6a"
+backgroundColor = "#f3f5f4"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#1f2a37"
+font = "sans serif"
+
+[client]
+toolbarMode = "minimal"
+
+[server]
+enableStaticServing = true

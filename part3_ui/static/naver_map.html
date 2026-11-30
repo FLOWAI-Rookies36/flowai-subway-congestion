@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<!--
+  네이버 지도 페이지 (Streamlit 정적 파일로 제공: http://localhost:8501/app/static/naver_map.html)
+  - 같은 주소(localhost:8501)에서 열리므로 네이버 'Web 서비스 URL' 인증이 정상 동작
+  - 파라미터: ?key=ClientID&lat=..&lon=..&zoom=..&markers=(JSON을 encodeURIComponent)
+  - [C2] 혼잡도 색 마커, 정보창, 노선 등은 이 파일의 TODO 부분에 추가
+-->
+<style>
+  html,body{margin:0;height:100%;background:#f3f5f4;font-family:Pretendard,'Malgun Gothic',sans-serif}
+  #map{width:100%;height:100vh}
+  .lbl{padding:6px 12px;border-radius:999px;font-weight:700;font-size:13px;color:#fff;white-space:nowrap;
+       background:#134e48;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.2);transform:translate(-50%,6px)}
+  .lbl.station{background:#27ae6a}
+  .lbl.venue{background:#f59e0b}
+  #err{display:none;position:absolute;inset:0;background:#fff;color:#1f2a37;padding:24px;font-size:14px;line-height:1.7}
+  #err b{color:#dc2626}
+  #err code{background:#f1f4f3;padding:2px 6px;border-radius:4px}
+</style>
+</head><body>
+<div id="map"></div>
+<div id="err"></div>
+<script>
+  const q = new URLSearchParams(location.search);
+  const key = q.get("key");
+  const lat = parseFloat(q.get("lat") || "37.5665"), lon = parseFloat(q.get("lon") || "126.9780");
+  const zoom = parseInt(q.get("zoom") || "12");
+  let markers = [];
+  try { markers = JSON.parse(q.get("markers") || "[]"); } catch (e) {}
+
+  function showErr(msg) {
+    const el = document.getElementById("err");
+    el.style.display = "block";
+    el.innerHTML = msg;
+  }
+
+  // 인증 실패 시 네이버가 호출하는 함수 → 원인 확인용 안내 표시
+  window.navermap_authFailure = function () {
+    showErr(`<b>네이버 지도 인증 실패</b><br>
+      현재 주소: <code>${location.origin}</code><br>
+      확인할 것:<br>
+      1) 네이버 콘솔 Web 서비스 URL에 <code>${location.origin}</code> 이 등록되어 있는지<br>
+      2) .env 의 NAVER_MAP_CLIENT_ID 가 <b>Client ID</b> 인지 (Client Secret 아님)<br>
+      3) Application 에서 <b>Dynamic Map</b> 이 체크되어 있는지<br>
+      4) 등록·변경 직후라면 5~10분 뒤 다시 시도`);
+  };
+
+  if (!key) {
+    showErr("NAVER_MAP_CLIENT_ID 가 설정되지 않았습니다.");
+  } else {
+    const s = document.createElement("script");
+    s.src = "https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=" + encodeURIComponent(key);
+    s.onload = init;
+    s.onerror = () => showErr("<b>네이버 지도 스크립트를 불러오지 못했습니다.</b><br>인터넷 연결을 확인하세요.");
+    document.head.appendChild(s);
+  }
+
+  function init() {
+    const map = new naver.maps.Map("map", {
+      center: new naver.maps.LatLng(lat, lon), zoom: zoom,
+      zoomControl: true, zoomControlOptions: { position: naver.maps.Position.TOP_RIGHT }
+    });
+    // TODO(C2): 혼잡도 색상 마커, 행사 정보창(InfoWindow), 노선 Polyline
+    markers.forEach(m => new naver.maps.Marker({
+      position: new naver.maps.LatLng(m.lat, m.lon), map: map,
+      icon: { content: `<div class="lbl ${m.type || ""}">${m.name}</div>`, anchor: new naver.maps.Point(0, 0) }
+    }));
+  }
+</script>
+</body></html>
