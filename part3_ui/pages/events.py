@@ -33,13 +33,10 @@ import streamlit as st
 
 from components import subway_map
 
-# [C2]: ML 혼잡 단계 직접 사용에 따른 기존 혼잡도 계산 함수 제거
-from services.data import (
-    get_stations,
-    get_today_event,
-    load_ridership
-)
-# [C2]: ML 혼잡 단계 직접 사용에 따른 기존 혼잡도 계산 함수 제거
+# [C2]: 실제 ML 혼잡도 예측 함수 및 역 이름 변환 함수 불러오기
+from services.data import to_data_station
+from services.map_prediction import get_map_prediction
+# [C2]: 실제 ML 혼잡도 예측 함수 및 역 이름 변환 함수 불러오기
 
 from utils import event_feed as F
 from utils.dialogs import log_usage
@@ -455,40 +452,35 @@ with main:
                 target_date = day if day else now.date()
                 now_hour = now.hour
 
-                # [C2] 역별 혼잡도 데이터 생성
+                # [C2]: 전체 지하철역 실제 ML 혼잡도 및 예측 인원 반영
                 map_levels = {}
                 map_counts = {}
 
-                available_stations = set(get_stations())
-                map_stations = subway_map.load_stations()["station"].unique()
+                # 전체 역의 해당 날짜 및 시간대 ML 예측 결과 조회
+                with st.spinner("지하철역 혼잡도를 불러오는 중..."):
+                    map_predictions = get_map_prediction(
+                        target_date,
+                        now_hour
+                    )
+
+                # 지도에 등록된 전체 지하철역 목록
+                map_stations = corrected_stations["station"].unique()
 
                 for station in map_stations:
 
-                    # 지원하지 않는 역은 제외
-                    if station not in available_stations:
-                        continue
+                    # 지도 역 이름을 ML 모델의 역 이름으로 변환
+                    data_station = to_data_station(station)
 
-                    # 해당 날짜의 행사 정보 조회
-                    event = get_today_event(station, target_date)
+                    # 해당 역의 실제 ML 예측 결과 조회
+                    prediction = map_predictions.get(data_station)
 
-                    # 시간대별 예측 하차 인원 조회
-                    df = load_ridership(
-                        station,
-                        target_date,
-                        event["start_hour"] if event else None
-                    )
-
-                    # [C2]: ML 모델의 level 컬럼 기반 역별 혼잡도 및 예측 인원 적용
-
-                    # 현재 시간대의 예측 데이터 추출
-                    row = df.loc[df["hour"] == now_hour]
-
-                    if row.empty:
+                    # ML 미지원 역 또는 예측 실패 역 제외
+                    if prediction is None:
                         continue
 
                     # 예측 이용 인원 추출
                     try:
-                        value = float(row["predicted"].iloc[0])
+                        value = float(prediction["count"])
                     except (KeyError, TypeError, ValueError):
                         continue
 
@@ -496,22 +488,17 @@ with main:
                     if not math.isfinite(value) or value < 0:
                         continue
 
-                    # 혼잡 단계 추출
-                    level = (
-                        row["level"].iloc[0]
-                        if "level" in row.columns
-                        else "데이터 없음"
-                    )
+                    # ML 모델에서 반환한 혼잡 단계 사용
+                    level = prediction.get("level", "데이터 없음")
 
-                    # 유효하지 않은 혼잡 단계 처리
+                    # 유효하지 않은 혼잡 단계 제외
                     if not isinstance(level, str) or level not in subway_map.CONGESTION_COLORS:
-                        level = "데이터 없음"
+                        continue
 
                     # 역별 혼잡 단계 및 예측 이용 인원 저장
                     map_levels[station] = level
                     map_counts[station] = value
-
-                    # [C2]: ML 모델의 level 컬럼 기반 역별 혼잡도 및 예측 인원 적용
+                # [C2]: 전체 지하철역 실제 ML 혼잡도 및 예측 인원 반영
 
                 # [C2] 행사 연관 지하철역 혼잡도 색상 및 툴팁 적용
                 for row in stn_rows:
@@ -562,12 +549,13 @@ with main:
                         ss.ev_detail = objs["ev_venue"][0]["event_id"]
                         ss.ev_map_n += 1  # 선택 강조(회색 처리)를 지우기 위해 새로 그림
 
-                # [C2] 혼잡도 예측 기준 안내
+                # [C2]: 실제 ML 혼잡도 예측 기준 및 반영 역 개수 표시
                 st.caption(
                     f"혼잡도 예측 기준: {target_date:%Y-%m-%d} "
-                    f"{now_hour:02d}시 · 테스트용 예측 데이터"
+                    f"{now_hour:02d}시 · "
+                    f"ML 예측 {len(map_levels)}개 역 반영 · 행사 영향 미반영"
                 )
-                # [C2] 혼잡도 예측 기준 안내
+                # [C2]: 실제 ML 혼잡도 예측 기준 및 반영 역 개수 표시
 
                 with st.container(key="evx_mapbox"):
                     st.pydeck_chart(deck, height=470, key=mkey, on_select=on_map, selection_mode="single-object")
@@ -587,7 +575,7 @@ with main:
                     unsafe_allow_html=True
                 )
                 # [C2]: 새로운 혼잡 단계별 지도 범례 추가
-                
+
                 if status == "pending":
                     st.markdown(f'<div class="evx-mapnote">{mi("cloud_sync")}행사 데이터 연동 예정 — 연결되면 행사 위치가 지도에 표시됩니다</div>',
                                 unsafe_allow_html=True)

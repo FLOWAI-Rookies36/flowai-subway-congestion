@@ -11,11 +11,16 @@ from zoneinfo import ZoneInfo
 import plotly.graph_objects as go
 import streamlit as st
 
-# [C2]: 새로운 혼잡 단계별 색상 매핑 불러오기
+# [C2]: 실제 ML 시간대별 혼잡도 예측 함수 불러오기
 from components.charts import FONT, congestion_bar, CONGESTION_COLORS
-from services.data import (get_lines, get_stations_by_line, get_today_event, load_ridership,
-                           summarize)
-# [C2]: 새로운 혼잡 단계별 색상 매핑 불러오기
+from services.data import (
+    get_lines,
+    get_stations_by_line,
+    get_real_prediction,
+    is_supported_station,
+    summarize
+)
+# [C2]: 실제 ML 시간대별 혼잡도 예측 함수 불러오기
 
 from utils.dialogs import log_usage
 from utils.ui import footer, mi, page_head, shell
@@ -303,14 +308,66 @@ with main:
         st.markdown('<div class="fl-card fl-dash pr-wait">조건을 선택하고 <b>혼잡도 예측 실행</b>을 눌러 주세요.</div>',
                     unsafe_allow_html=True)
     else:
-        # ---------- 예측 (현재 예시 데이터: services.data.load_ridership) ----------
-        event = get_today_event(res["station"], res["date"])
-        df = load_ridership(res["station"], res["date"], event["start_hour"] if event else None)
+        # [C2]: 실제 ML 예측 데이터 조회 및 데이터 누락 처리
+        # 실제 행사 영향 연동 전까지 더미 행사 사용 금지
+        event = None
+
+        # ML 모델 지원 역 확인
+        if not is_supported_station(res["station"]):
+            st.warning("해당 지하철역은 아직 ML 예측을 지원하지 않습니다.")
+            footer()
+            st.stop()
+
+        # 실제 ML 예측 데이터 조회
+        try:
+            with st.spinner("실제 혼잡도 예측 데이터를 불러오는 중..."):
+                df = get_real_prediction(
+                    res["station"],
+                    res["date"]
+                )
+
+        except Exception as exc:
+            print(f"[C2] 혼잡도 예측 실패: {exc}")
+            st.error("혼잡도 예측 데이터를 불러오지 못했습니다.")
+            footer()
+            st.stop()
+
+        # 예측 데이터 누락 확인
+        if df.empty:
+            st.warning("해당 날짜의 혼잡도 예측 데이터가 없습니다.")
+            footer()
+            st.stop()
+
+        # 필요한 데이터 컬럼 확인
+        required_columns = {"hour", "normal", "predicted", "level"}
+
+        if not required_columns.issubset(df.columns):
+            st.warning("혼잡도 예측 데이터의 필수 항목이 누락되었습니다.")
+            footer()
+            st.stop()
+
+        # 기존 요약 함수 유지
         s = summarize(df, event)
+
+        # 선택 시간대 데이터 추출
         lo, hi = TIME_SLOTS[res["slot"]]
-        part = df[(df["hour"] >= lo) & (df["hour"] <= hi) & (df["predicted"] > 0)]
+
+        part = df[
+            (df["hour"] >= lo)
+            & (df["hour"] <= hi)
+            & (df["predicted"] > 0)
+        ].copy()
+
+        # 선택 시간대 데이터 누락 확인
+        if part.empty:
+            st.warning("선택한 시간대의 혼잡도 예측 데이터가 없습니다.")
+            footer()
+            st.stop()
+
+        # 최대 및 최소 혼잡 시간 계산
         peak = part.loc[part["predicted"].idxmax()]
         low = part.loc[part["predicted"].idxmin()]
+        # [C2]: 실제 ML 예측 데이터 조회 및 데이터 누락 처리
 
         # [C2]: ML 혼잡 단계 기반 대표 혼잡도 및 추천·주의 시간 산출
         part = part.copy()
@@ -372,22 +429,61 @@ with main:
             st.plotly_chart(fig, height="stretch", config={"displayModeBar": False}, key="pr_chart")
 
         a, b = st.columns(2, gap="small")
+
+        # [C2]: 실제 ML 예측 데이터 기반 혼잡도 비교 안내
         with a:
             with st.container(key="pr_compare_box"):
-                st.markdown(title("balance", "평소 대비 혼잡도 비교")
-                            + f'<div class="v-sub">피크 시간대 평소 대비 <b>약 {s["ratio"]:.1f}배</b></div>',
-                            unsafe_allow_html=True)
-                st.plotly_chart(compare_chart(df), height="stretch", config={"displayModeBar": False}, key="pr_cmp")
+
+                ratio_text = (
+                    f"약 {peak['predicted'] / peak['normal']:.1f}배"
+                    if peak["normal"] > 0
+                    else "계산 불가"
+                )
+
+                st.markdown(
+                    title("balance", "평소 대비 혼잡도 비교")
+                    + f'<div class="v-sub">선택 시간대 피크 기준 평소 대비 <b>{ratio_text}</b></div>',
+                    unsafe_allow_html=True
+                )
+
+                st.plotly_chart(
+                    compare_chart(df),
+                    height="stretch",
+                    config={"displayModeBar": False},
+                    key="pr_cmp"
+                )
+        # [C2]: 실제 ML 예측 데이터 기반 혼잡도 비교 안내
+
+        # [C2]: 실제 ML 모델 연동 상태에 따른 영향 요인 안내
         with b:
             with st.container(key="pr_factor_box"):
-                factors = [("event", "행사", f'{event["title"]} ({event["start"]})' if event else "해당 날짜 행사 없음"),
-                           ("calendar_month", "요일", ["월", "화", "수", "목", "금", "토", "일"][res["date"].weekday()] + "요일"),
-                           ("partly_cloudy_day", "날씨", "날씨 데이터 연동 예정"),
-                           ("schedule", "시간대", res["slot"])]
-                rows = "".join(f'<div class="pr-frow">{mi(i)}<b>{k}</b><span>{v}</span></div>' for i, k, v in factors)
-                st.markdown('<div class="pr-factors">' + title("hub", "혼잡도 영향 요인 분석") + rows
-                            + '<div class="v-sub">※ 요인별 영향도(기여도)는 모델(A3) 연동 후 표시</div></div>',
-                            unsafe_allow_html=True)
+
+                factors = [
+                    ("event", "행사", "행사 영향 미반영"),
+                    (
+                        "calendar_month",
+                        "요일",
+                        ["월", "화", "수", "목", "금", "토", "일"][
+                            res["date"].weekday()
+                        ] + "요일"
+                    ),
+                    ("partly_cloudy_day", "날씨", "ML 모델 입력에 반영"),
+                    ("schedule", "시간대", res["slot"])
+                ]
+
+                rows = "".join(
+                    f'<div class="pr-frow">{mi(i)}<b>{k}</b><span>{v}</span></div>'
+                    for i, k, v in factors
+                )
+
+                st.markdown(
+                    '<div class="pr-factors">'
+                    + title("hub", "혼잡도 영향 요인 분석")
+                    + rows
+                    + '<div class="v-sub">※ 요인별 영향도(기여도)는 아직 제공되지 않습니다.</div></div>',
+                    unsafe_allow_html=True
+                )
+        # [C2]: 실제 ML 모델 연동 상태에 따른 영향 요인 안내
 
         st.markdown(f"""
         <div class="pr-row2">

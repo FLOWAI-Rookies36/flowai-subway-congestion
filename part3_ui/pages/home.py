@@ -16,6 +16,9 @@ import pandas as pd
 import streamlit as st
 
 import services.data as data_service
+# [C2]: 전체 지하철역 ML 혼잡도 예측 함수 불러오기
+from services.map_prediction import get_map_prediction
+# [C2]: 전체 지하철역 ML 혼잡도 예측 함수 불러오기
 from components import subway_map
 from components import linemap  # 홈 노선도 (SVG). 지리 지도(subway_map)는 행사 안내 화면용으로 유지  # [C2] 지하철 노선도 → area_map
 
@@ -250,15 +253,58 @@ def render_map():
             map_id = ss.map_sel_id  # 노선도에서 직접 누른 역사 (예: 신촌 2호선 / 경의선 구분)
         else:
             map_id = linemap.to_map_id(station, basic["lines"])
-        # [C2]: 실제 ML 혼잡 단계 기반 선택 역사 혼잡도 반영
-        # [C1] API 최적화 전: 선택 역사 실제 예측만 표시 (전체 역 더미 제거)
+
+        # [C2]: 전체 지하철역 실제 ML 혼잡도 노선도 반영
         map_levels = {}
 
-        if map_id and now["level"] in MODEL_LEVEL_COLORS:
-            map_levels[map_id] = now["level"]
+        if is_today:
+            with st.spinner("전체 지하철역 혼잡도를 불러오는 중..."):
+                map_predictions = get_map_prediction(
+                    target_date,
+                    now_hour
+                )
 
-        st.caption("전체 노선 혼잡도 연동 준비 중 · 선택 역의 당일 예측만 표시")
-        # [C2]: 실제 ML 혼잡 단계 기반 선택 역사 혼잡도 반영
+            # UI에서 사용하는 역 이름 목록
+            available_stations = set(get_stations())
+
+            # 노선도에 등록된 전체 지하철역 조회
+            for map_station in linemap.map_stations():
+
+                # 노선도 역 이름을 UI 역 이름으로 변환
+                station_name = linemap.to_floai(
+                    map_station["name"],
+                    available_stations
+                )
+
+                if station_name is None:
+                    continue
+
+                # UI 역 이름을 ML 모델의 역 이름으로 변환
+                data_station = data_service.to_data_station(station_name)
+
+                # 해당 역의 ML 예측 결과 조회
+                prediction = map_predictions.get(data_station)
+
+                if prediction is None:
+                    continue
+
+                level = prediction["level"]
+
+                if level in MODEL_LEVEL_COLORS:
+                    map_levels[map_station["id"]] = level
+
+            # 선택한 역은 기존 홈 화면의 예측 결과와 일치하도록 유지
+            if map_id and now["level"] in MODEL_LEVEL_COLORS:
+                map_levels[map_id] = now["level"]
+
+            st.caption(
+                f"당일 {now_hour:02d}시 기준 ML 혼잡도 · "
+                f"{len(map_levels)}개 노선도 역사 반영"
+            )
+
+        else:
+            st.caption("노선도 혼잡도는 당일 기준으로 제공됩니다.")
+        # [C2]: 전체 지하철역 실제 ML 혼잡도 노선도 반영
 
         # 노선도에 혼잡도 데이터 전달
         linemap.render(
