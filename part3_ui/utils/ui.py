@@ -5,7 +5,8 @@ from pathlib import Path
 
 import streamlit as st
 
-from services.data import LEVELS, get_stations
+from services.data import get_stations
+from components.charts import CONGESTION_COLORS
 
 ROOT = Path(__file__).resolve().parent.parent
 ROBOT_IMG = ROOT / "assets" / "robot.png"  # 캐릭터 이미지 넣으면 자동 적용, 없으면 이모지
@@ -102,7 +103,11 @@ def placeholder(title: str, desc: str = "준비 중인 화면입니다."):
 
 
 def footer():
-    dots = "".join(f'<span><span class="fa-dot" style="background:{c}"></span>{n}</span>' for n, _, c in LEVELS)
+    # [C1/C2] 모델 혼잡 단계 및 공통 시각화 색상 적용
+    dots = "".join(
+        f'<span><span class="fa-dot" style="background:{c}"></span>{n}</span>'
+        for n, c in CONGESTION_COLORS.items()
+    )
     st.markdown(f'<div class="fa-footer"><div class="lg"><b>혼잡 단계 안내</b>{dots}</div>'
                 f'<i>더 스마트한 이동, <b>FlōAI</b>와 함께하세요! ›</i></div>', unsafe_allow_html=True)
 

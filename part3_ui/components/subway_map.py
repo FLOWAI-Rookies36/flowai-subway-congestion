@@ -13,8 +13,7 @@
 선택 역: 홈에서 고른 역 하나에만 전용 핀(#294C46, 흰 외곽선) + 반투명 그린 원 + 위쪽 역명 팝업 + 아래쪽 호선 배지
     - pydeck 은 HTML 팝업을 지원하지 않으므로 팝업·핀·배지를 SVG 이미지로 만들어 IconLayer 로 표시 (크기는 화면 픽셀 고정)
     - 지도에서 역 점을 클릭하거나 팝업을 클릭하면 on_select 로 파이썬에 전달 (render 의 on_select 인자)
-현재 범위에서 구현하지 않은 것: 혼잡도 색상 표시
-  → render(levels=...) 인자는 화면 코드 호환을 위해 받기만 하고 아직 사용하지 않는다
+혼잡도: 역사명과 호선 묶음별 예측 색상 및 이용객 툴팁 표시
 """
 import base64
 import json
@@ -24,6 +23,12 @@ from pathlib import Path
 import pandas as pd
 import pydeck as pdk
 import streamlit as st
+
+# [C2] 라이브러리 추가
+from itertools import combinations
+from shapely.geometry import Point, LineString
+from shapely.ops import nearest_points, unary_union
+# [C2] 라이브러리 추가
 
 DATA = Path(__file__).resolve().parent.parent / "data" / "subway_routes.geojson"
 STATION_INFO = Path(__file__).resolve().parent.parent / "data" / "station_info.csv"  # 검증된 환승 묶음(호선 목록)
@@ -43,15 +48,15 @@ LINE_COLORS = {
     "인천1호선": "#7CA8D5", "인천2호선": "#ED8B00",
 }
 
-# [C2] 혼잡도 등급별 색상---
+# [C2]: 새로운 혼잡 단계별 색상 매핑 적용
 CONGESTION_COLORS = {
     "여유": "#22c55e",
     "보통": "#facc15",
-    "혼잡": "#fb923c",
-    "매우 혼잡": "#ef4444",
+    "약간 붐빔": "#fb923c",
+    "붐빔": "#ef4444",
     "데이터 없음": "#d1d5db"
 }
-# [C2] 혼잡도 등급별 색상----
+# [C2]: 새로운 혼잡 단계별 색상 매핑 적용
 
 def _rgb(hex_color: str) -> list[int]:
     h = hex_color.lstrip("#")
@@ -77,6 +82,12 @@ def load_network() -> pd.DataFrame:
                        "path": [f["geometry"]["coordinates"] for f in feats]})
     df["color"] = df["line"].map(lambda l: _rgb(LINE_COLORS.get(l, "#888888")))
     df["name"], df["sub"] = df["line"], ""
+
+    # [C2] 노선 툴팁에는 혼잡도 정보 미표시
+    df["tooltip_level"] = ""
+    df["tooltip_count"] = ""
+    # [C2] 노선 툴팁에는 혼잡도 정보 미표시
+
     return df
 
 
@@ -96,37 +107,247 @@ def lines_at(name: str, lat: float, lon: float, fallback: str | None = None) -> 
     r = t.loc[((t["lat"] - lat) ** 2 + (t["lon"] - lon) ** 2).idxmin()]
     return str(r["lines"]).split("|")
 
+# [C2] 호선별 지하철 노선 경로 생성
+@st.cache_data
+def load_route_geometries():
 
+    if not DATA.exists():
+        return {}
+
+    with open(DATA, encoding="utf-8") as f:
+        geojson = json.load(f)
+
+    routes = {}
+
+    for feature in geojson["features"]:
+
+        line = feature["properties"].get("line")
+        geometry = feature.get("geometry") or {}
+
+        if not line:
+            continue
+
+        coords = geometry.get("coordinates", [])
+
+        if geometry.get("type") == "LineString":
+            paths = [coords]
+
+        elif geometry.get("type") == "MultiLineString":
+            paths = coords
+
+        else:
+            continue
+
+        for path in paths:
+            if len(path) >= 2:
+                routes.setdefault(line, []).append(
+                    LineString(path)
+                )
+
+    return {
+        line: unary_union(paths)
+        for line, paths in routes.items()
+    }
+# [C2] 호선별 지하철 노선 경로 생성
+
+# [C2] 지하철역 마커 좌표 보정
+def snap_station(lat, lon, lines, routes):
+
+    point = Point(lon, lat)
+
+    # 최대 보정 거리 (위경도 단위, 약 200m 전후)
+    max_distance = 0.002
+
+    # 해당 지하철역의 호선만 추출
+    station_lines = [
+        routes[line.strip()]
+        for line in str(lines).split("|")
+        if line.strip() in routes
+    ]
+
+    if not station_lines:
+        return lat, lon
+
+    # 역 주변의 노선만 추출
+    area = point.buffer(max_distance)
+
+    nearby_lines = [
+        route.intersection(area)
+        for route in station_lines
+    ]
+
+    nearby_lines = [
+        route for route in nearby_lines
+        if not route.is_empty
+    ]
+
+    if not nearby_lines:
+        return lat, lon
+
+    # 환승역: 가까운 노선 교차점 탐색
+    intersections = []
+
+    for route1, route2 in combinations(nearby_lines, 2):
+
+        cross = route1.intersection(route2)
+
+        if not cross.is_empty:
+            candidate = nearest_points(point, cross)[1]
+            intersections.append(candidate)
+
+    # 교차점이 있으면 가장 가까운 교차점 선택
+    if intersections:
+
+        best = min(
+            intersections,
+            key=lambda p: point.distance(p)
+        )
+
+    # 교차점이 없으면 가장 가까운 해당 노선 선택
+    else:
+
+        candidates = [
+            nearest_points(point, route)[1]
+            for route in nearby_lines
+        ]
+
+        best = min(
+            candidates,
+            key=lambda p: point.distance(p)
+        )
+
+    # 지나치게 멀리 이동하는 경우 기존 좌표 유지
+    if point.distance(best) > max_distance:
+        return lat, lon
+
+    return best.y, best.x
+# [C2] 지하철역 마커 좌표 보정
+
+# [C2] 환승역 통합 마커 생성
 @st.cache_data
 def load_stations() -> pd.DataFrame:
-    """역 점·클릭 감지용: stations.json 역사 1개 = 점 1개 (이름이 같아도 좌표를 합치지 않음)"""
-    if not STATIONS_JSON.exists():
-        return pd.DataFrame(columns=["name", "sub", "pos", "station", "lat", "lon"])
-    raw = pd.DataFrame(json.loads(STATIONS_JSON.read_text(encoding="utf-8")))
-    raw = raw.drop_duplicates(subset=["name", "lat", "lon"]).reset_index(drop=True)
-    raw["sub"] = raw.apply(lambda r: " · ".join(lines_at(r["name"], r["lat"], r["lon"], r["line"])), axis=1)
+
+    # 기존 반환 데이터 구조 유지
+    columns = [
+        "name", "sub", "pos",
+        "station", "lat", "lon"
+    ]
+
+    if not STATION_INFO.exists():
+        return pd.DataFrame(columns=columns)
+
+    # 환승역이 통합된 지하철역 정보 불러오기
+    raw = pd.read_csv(STATION_INFO)
+
+    # 좌표 데이터 검증
+    raw["lat"] = pd.to_numeric(raw["lat"], errors="coerce")
+    raw["lon"] = pd.to_numeric(raw["lon"], errors="coerce")
+
+    raw = raw.dropna(
+        subset=["name", "lat", "lon"]
+    ).copy()
+
+    # [C2] 노선 경로 불러오기
+    routes = load_route_geometries()
+
+    # [C2] 지도 표시용 좌표 보정
+    raw[["lat", "lon"]] = raw.apply(
+        lambda r: pd.Series(
+            snap_station(
+                r["lat"],
+                r["lon"],
+                r["lines"],
+                routes
+            )
+        ),
+        axis=1
+    )
+
+    # 지하철역 원본 이름
     raw["station"] = raw["name"]
-    raw["name"] = raw["station"].map(lambda n: n if n.endswith("역") else f"{n}역")
-    raw["pos"] = raw.apply(lambda r: [float(r["lon"]), float(r["lat"])], axis=1)
-    return raw[["name", "sub", "pos", "station", "lat", "lon"]]
 
-# [C2] 지하철역별 혼잡도 데이터 및 색상 적용-----
-def load_congestion_stations(levels: dict | None = None) -> pd.DataFrame:
+    # 툴팁에 표시할 호선 정보
+    raw["sub"] = (
+        raw["lines"]
+        .fillna("")
+        .str.replace("|", " · ", regex=False)
+    )
 
-    # 기존 지하철역 데이터 불러오기
+    # 지도 마커 위치 [경도, 위도]
+    raw["pos"] = raw.apply(
+        lambda r: [float(r["lon"]), float(r["lat"])],
+        axis=1
+    )
+
+    # 지도에 표시할 역 이름
+    raw["name"] = raw["station"].apply(
+        lambda name: name if name.endswith("역") else f"{name}역"
+    )
+
+    return raw[columns].reset_index(drop=True)
+
+# [C1/C2] 같은 이름의 서로 다른 역사 구분
+def station_key(name: str, sub: str) -> tuple[str, tuple[str, ...]]:
+    lines = tuple(sorted({v.strip() for v in str(sub).split("·") if v.strip()}))
+    return name, lines
+
+
+# [C2] 지하철역별 혼잡도 데이터 및 색상 툴팁 적용
+def load_congestion_stations(
+    levels: dict | None = None,
+    counts: dict | None = None
+) -> pd.DataFrame:
+
     df = load_stations().copy()
 
-    # 혼잡도 데이터가 없으면 빈 딕셔너리 사용
+    show_congestion = levels is not None
+
     levels = levels or {}
+    counts = counts or {}
 
-    # 역별 혼잡도 등급 추가
-    df["level"] = df["station"].map(levels).fillna("데이터 없음")
+    # [C2]: 새로운 혼잡 단계 적용 및 유효하지 않은 혼잡 데이터 처리
+    # [C1/C2] 호선 묶음 키 우선, 기존 역사명 키는 이름이 유일한 경우만 허용
+    name_counts = df["station"].value_counts()
 
-    # 혼잡도 등급에 따른 RGBA 색상 추가
+    def lookup(values, name, sub):
+        key = station_key(name, sub)
+        if key in values:
+            return values[key]
+        if name_counts.get(name, 0) == 1:
+            return values.get(name)
+        return None
+
+    df["level"] = [lookup(levels, r.station, r.sub) for r in df.itertuples()]
+
+    df["level"] = df["level"].where(
+        df["level"].isin(CONGESTION_COLORS),
+        "데이터 없음"
+    )
+
     df["color"] = df["level"].apply(congestion_color)
+    # [C2]: 새로운 혼잡 단계 적용 및 유효하지 않은 혼잡 데이터 처리
+
+    # 역별 예측 인원 적용
+    df["count"] = [lookup(counts, r.station, r.sub) for r in df.itertuples()]
+
+    df["count_text"] = df["count"].apply(
+        lambda count: (
+            f"{count:,.0f}명"
+            if pd.notna(count)
+            else "데이터 없음"
+        )
+    )
+
+    # [C2] 지하철역 전용 툴팁
+    if show_congestion:
+        df["tooltip_level"] = "예상 혼잡도: " + df["level"]
+        df["tooltip_count"] = "예측 이용 인원: " + df["count_text"]
+    else:
+        df["tooltip_level"] = ""
+        df["tooltip_count"] = ""
 
     return df
-# [C2] 지하철역별 혼잡도 데이터 및 색상 적용-----
+# [C2] 지하철역별 혼잡도 데이터 및 색상 툴팁 적용
 
 @st.cache_data
 def _station_points() -> pd.DataFrame:
@@ -225,7 +446,18 @@ def selected_layers(sel: dict) -> list[pdk.Layer]:
     """sel = {"name", "lat", "lon", "lines"} → 강조 원 · 핀 · 팝업 · 호선 배지 (모두 화면 픽셀 크기 고정)"""
     pos = [sel["lon"], sel["lat"]]
     label = sel["name"] if sel["name"].endswith("역") else f'{sel["name"]}역'
-    base = {"pos": pos, "name": label, "sub": " · ".join(sel["lines"]), "station": sel["name"]}
+
+    # [C2] 공통 툴팁 필드 작업
+    base = {
+        "pos": pos,
+        "name": label,
+        "sub": " · ".join(sel["lines"]),
+        "station": sel["name"],
+        "tooltip_level": "",
+        "tooltip_count": ""
+    }
+    # [C2] 공통 툴팁 필드 작업
+
     pin = _pin_icon()
     pop, pop_h = _popup_icon(label)
     layers = [
@@ -248,7 +480,8 @@ def selected_layers(sel: dict) -> list[pdk.Layer]:
 def subway_deck(
     focus: tuple[float, float] | None = None,
     selected: dict | None = None,
-    levels: dict | None = None
+    levels: dict | None = None,
+    counts: dict | None = None
 ) -> pdk.Deck:
 # C2 levels 인자 추가---
     
@@ -263,7 +496,7 @@ def subway_deck(
     
     # 역 위치 점: 흰 바탕 + 회색 테두리의 작은 점. 반지름을 미터로 주어 축소하면 작게(2.5px), 확대하면 크게(최대 6px)
     # [C2] 역별 혼잡도 데이터 불러오기----
-    station_df = load_congestion_stations(levels)
+    station_df = load_congestion_stations(levels, counts)
 
     # [C2] 혼잡도 등급별 역 위치 점 표시
     dots = pdk.Layer(
@@ -277,20 +510,48 @@ def subway_deck(
     # [C2] 혼잡도 등급별 역 위치 점 표시----
 
     # 역 이름 안내: 점보다 넓은 보이지 않는 감지 영역(알파 1/255) → 마우스를 올리면 역 이름·노선 툴팁
+    # [C2] 마우스 감지 레이어 수정------------------
     hit = pdk.Layer(
-        "ScatterplotLayer", load_stations(), id="station_hit",
-        get_position="pos", get_fill_color=[255, 255, 255, 1], get_radius=60,
-        radius_min_pixels=7, radius_max_pixels=14, stroked=False, pickable=True,
+        "ScatterplotLayer",
+        station_df,
+        id="station_hit",
+        get_position="pos",
+        get_fill_color="color" if levels is not None else [255, 255, 255, 1],
+        get_radius=90,
+        radius_min_pixels=2.5,
+        radius_max_pixels=6,
+        stroked=True,
+        get_line_color=[90, 100, 98, 255],
+        line_width_min_pixels=1,
+        pickable=True
     )
+    # [C2] 마우스 감지 레이어 수정------------------
+
     return pdk.Deck(
         layers=[layer, dots, hit] + (selected_layers(selected) if selected else []),
         initial_view_state=pdk.ViewState(**(INITIAL_VIEW if focus is None else
                                             {**INITIAL_VIEW, "latitude": focus[0], "longitude": focus[1],
                                              "zoom": FOCUS_ZOOM})),
         map_provider="carto", map_style=BASEMAP,
-        tooltip={"html": "<b>{name}</b><br/><span style='color:#6b7a76'>{sub}</span>",
-                 "style": {"backgroundColor": "#ffffff", "color": "#1f2a37", "fontSize": "12px",
-                           "border": "1px solid #e2e8e5", "borderRadius": "6px", "padding": "6px 8px"}},
+
+        # [C2] 툴팁 수정-------------
+        tooltip={
+            "html": (
+                "<div><b>{name}</b></div>"
+                "<div style='color:#6b7a76'>{sub}</div>"
+                "<div>{tooltip_level}</div>"
+                "<div>{tooltip_count}</div>"
+            ),
+            "style": {
+                "backgroundColor": "#ffffff",
+                "color": "#1f2a37",
+                "fontSize": "12px",
+                "border": "1px solid #e2e8e5",
+                "borderRadius": "6px",
+                "padding": "8px 10px"
+            }
+        },
+        # [C2] 툴팁 수정-------------
     )
 
 

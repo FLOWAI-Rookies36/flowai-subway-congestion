@@ -35,16 +35,35 @@ def title(icon: str, text: str) -> str:
     return f'<div class="fl-title">{mi(icon)}{text}</div>'
 
 
-def compare_chart(df):
+def format_hours(hours):
+    """연속된 예측 시간대를 하나의 구간으로 표시한다."""
+    hours = sorted(set(int(h) for h in hours))
+    if not hours:
+        return ""
+    groups = []
+    start = end = hours[0]
+    for h in hours[1:]:
+        if h == end + 1:
+            end = h
+        else:
+            groups.append(f"{start}시" if start == end else f"{start}~{end}시")
+            start = end = h
+    groups.append(f"{start}시" if start == end else f"{start}~{end}시")
+    return ", ".join(groups)
+
+
+def compare_chart(df, lo, hi):
     """평소 대비 예측 혼잡도 비교 그래프"""
 
     fig = go.Figure()
 
     # 1. 데이터 복사
-    df = df.copy()
+    df = df.copy().set_index("hour").reindex(range(lo, hi + 1))
+    df.index.name = "hour"
+    df = df.reset_index()
 
     # 2. 모델 반환 혼잡 단계 및 마커 색상 사용
-    df["color"] = df["level"].map(MODEL_LEVEL_COLORS)
+    df["color"] = df["level"].map(MODEL_LEVEL_COLORS).fillna("#d1d5db")
 
     # 3. 증가량 및 증가율 계산
     df["increase"] = df["predicted"] - df["normal"]
@@ -73,6 +92,7 @@ def compare_chart(df):
             dash="dash"
         ),
 
+        connectgaps=False,
         hoverinfo="skip"
     )
 
@@ -82,6 +102,7 @@ def compare_chart(df):
         y=df["predicted"],
         name="예측",
         mode="lines+markers",
+        connectgaps=False,
 
         line=dict(
             color="#27ae6a",
@@ -191,7 +212,7 @@ def compare_chart(df):
     # Y축 눈금 간격 자동 설정
     tick_step = max(
         500,
-        int(max_value / 4 / 500) * 500
+        math.ceil(y_max / 5 / 500) * 500
     )
 
     # 0 이상의 눈금만 표시
@@ -201,13 +222,13 @@ def compare_chart(df):
 
     # 9. 그래프 디자인 설정
     fig.update_layout(
-        height=None,
+        height=210,
 
         margin=dict(
             l=4,
             r=4,
             t=4,
-            b=25
+            b=35
         ),
 
         paper_bgcolor="rgba(0,0,0,0)",
@@ -238,9 +259,14 @@ def compare_chart(df):
 
         xaxis=dict(
             ticksuffix="시",
-            dtick=3,
+            tickmode="linear",
+            tick0=lo,
+            dtick=1 if hi - lo <= 8 else 3,
+            range=[lo - 0.5, hi + 0.5],
             showgrid=False,
-            showspikes=False
+            showspikes=False,
+            showticklabels=True,
+            automargin=True
         ),
 
         yaxis=dict(
@@ -269,19 +295,47 @@ with main:
 
     # ---------- 예측 조건 설정 ----------
     lines = get_lines()
+
+    # [C1] 행사 안내에서 전달한 예측 조건을 위젯 생성 전에 한 번만 반영
+    ss = st.session_state
+    incoming = ss.get("pr_result")
+    overlap_ctx = ss.get("ev_overlap_ctx")
+    if (incoming and "line" not in incoming and overlap_ctx
+            and incoming["station"] == overlap_ctx.get("station")
+            and incoming["date"] == overlap_ctx.get("date")):
+        incoming_station = incoming["station"]
+        matching_lines = [l for l in lines if incoming_station in get_stations_by_line(l)]
+        if matching_lines:
+            preferred_line = ss.get("pr_line")
+            incoming_line = preferred_line if preferred_line in matching_lines else matching_lines[0]
+            ss.pr_line = incoming_line
+            ss.pr_station = incoming_station
+            ss.pr_date = incoming["date"]
+            ss.pr_time = incoming["slot"]
+            # line 키를 추가하여 이후 rerun에서 사용자 선택을 덮어쓰지 않음
+            ss.pr_result = {**incoming, "line": incoming_line}
+        else:
+            st.warning("행사 연관 역을 예측 조건에서 선택할 수 없습니다.")
+
     with st.container(key="pr_cond"):
         st.markdown(title("settings", "예측 조건 설정"), unsafe_allow_html=True)
         c1, c2, c3, c4, c5 = st.columns([1, 1, 1, 1, 0.82], gap="small", vertical_alignment="center")
-        line = c1.selectbox("호선", lines, index=lines.index("2호선") if "2호선" in lines else 0,
-                            label_visibility="collapsed", key="pr_line")
+        if ss.get("pr_line") not in lines:
+            ss.pr_line = "2호선" if "2호선" in lines else lines[0]
+        line = c1.selectbox("호선", lines, index=None, label_visibility="collapsed", key="pr_line")
         line_stations = get_stations_by_line(line)
-        default_st = st.session_state.get("station") if st.session_state.get("station") in line_stations else line_stations[0]
-        station = c2.selectbox("역", line_stations, index=line_stations.index(default_st),
-                               label_visibility="collapsed", key="pr_station")
-        target = c3.date_input("날짜", value=date.today(), label_visibility="collapsed", key="pr_date")
-        slot = c4.selectbox("시간대", list(TIME_SLOTS), label_visibility="collapsed", key="pr_time")
+        default_st = ss.get("station") if ss.get("station") in line_stations else line_stations[0]
+        if ss.get("pr_station") not in line_stations:
+            ss.pr_station = default_st
+        station = c2.selectbox("역", line_stations, index=None, label_visibility="collapsed", key="pr_station")
+        if ss.get("pr_date") is None:
+            ss.pr_date = date.today()
+        if ss.get("pr_time") not in TIME_SLOTS:
+            ss.pr_time = next(iter(TIME_SLOTS))
+        target = c3.date_input("날짜", value=None, label_visibility="collapsed", key="pr_date")
+        slot = c4.selectbox("시간대", list(TIME_SLOTS), index=None, label_visibility="collapsed", key="pr_time")
         if c5.button("혼잡도 예측 실행", icon=":material/play_arrow:", type="primary", use_container_width=True,
-                     key="pr_run_btn"):
+                     key="pr_run_btn", disabled=not (line and station and target and slot in TIME_SLOTS)):
             st.session_state["pr_result"] = {"station": station, "date": target, "slot": slot, "line": line}
             log_usage("pred", "혼잡도 예측", f"{station}역 · {target:%m/%d} · {slot.split(' ')[0]}")
 
@@ -320,7 +374,7 @@ with main:
         avg_level = max(MODEL_LEVEL_COLORS, key=lambda v: (counts.get(v, 0), list(MODEL_LEVEL_COLORS).index(v)))
         avg_color = MODEL_LEVEL_COLORS[avg_level]
         warn = part.loc[part["level"].isin(["약간 붐빔", "붐빔"]), "hour"].tolist()
-        ok = part.loc[part["level"].eq("여유"), "hour"].tolist()
+        ok = part.loc[part["level"].eq("여유") & ~part["hour"].isin([0, 5]), "hour"].tolist()
         ratio_text = f"약 {peak['predicted'] / peak['normal']:.2f}배" if peak["normal"] > 0 else "비교 불가"
         st.caption("승하차 합산 · 행사 미반영 기준 예측 · 01~04시 미수집 (00시: 24시 이후, 05시: 06시 이전)")
 
@@ -339,14 +393,18 @@ with main:
             st.markdown(title("bar_chart", "시간대별 혼잡도 예측 그래프"), unsafe_allow_html=True)
             now_h = datetime.now(KST).hour if res["date"] == datetime.now(KST).date() else None
             fig = congestion_bar(part, now_h)
-            # C2 공통 차트는 기존 기준이므로 이 페이지에서만 실제 모델 색상 적용
+            # [C1/C2] 공통 차트의 ML 혼잡 단계 및 색상 적용
             for trace in fig.data:
                 if trace.type == "bar" and "예측" in str(trace.name):
-                    trace.marker.color = part["level"].map(MODEL_LEVEL_COLORS).tolist()
                     trace.name = "기준 예측"
-            fig.update_layout(shapes=[], xaxis_range=[lo - 0.5, hi + 0.5])
-            fig.update_layout(height=None, margin=dict(l=4, r=4, t=40, b=4))
-            st.plotly_chart(fig, height="stretch", config={"displayModeBar": False}, key="pr_chart")
+            fig.update_layout(xaxis_range=[lo - 0.5, hi + 0.5])
+            fig.update_xaxes(tickmode="linear", tick0=lo,
+                             dtick=1 if hi - lo <= 8 else 3,
+                             ticksuffix="시",
+                             showticklabels=True,
+                             automargin=True)
+            fig.update_layout(height=280, margin=dict(l=4, r=4, t=40, b=35))
+            st.plotly_chart(fig, height=280, config={"displayModeBar": False}, key="pr_chart")
 
         a, b = st.columns(2, gap="small")
         with a:
@@ -354,7 +412,7 @@ with main:
                 st.markdown(title("balance", "평소 대비 혼잡도 비교")
                             + f'<div class="v-sub">피크 시간대 평소 대비 <b>{ratio_text}</b></div>',
                             unsafe_allow_html=True)
-                st.plotly_chart(compare_chart(part), height="stretch", config={"displayModeBar": False}, key="pr_cmp")
+                st.plotly_chart(compare_chart(part, lo, hi), height=210, config={"displayModeBar": False}, key="pr_cmp")
         with b:
             with st.container(key="pr_factor_box"):
                 factors = [("event", "행사", "실제 행사 영향 미반영"),
@@ -369,10 +427,10 @@ with main:
         st.markdown(f"""
         <div class="pr-row2">
           <div class="fl-card pr-reco">{title("event_available", "추천 이동 시간")}
-            <div class="pr-val">{", ".join(f"{h}시" for h in ok[:4]) or "-"}</div>
-            <div class="v-sub" style="text-align:center">선택 시간대 중 '여유' 단계</div></div>
+            <div class="pr-val">{format_hours(ok) or "없음"}</div>
+            <div class="v-sub" style="text-align:center">선택 시간대 중 '여유' 단계 · 0시·5시 제외</div></div>
           <div class="fl-card pr-warn">{title("warning", "혼잡 주의 시간")}
-            <div class="pr-val" style="color:#ef4444">{", ".join(f"{h}시" for h in warn[:4]) or "없음"}</div>
+            <div class="pr-val" style="color:#ef4444">{format_hours(warn) or "없음"}</div>
             <div class="v-sub" style="text-align:center">'약간 붐빔' 단계 이상</div></div>
         </div>
         <div class="fl-card pr-ai">

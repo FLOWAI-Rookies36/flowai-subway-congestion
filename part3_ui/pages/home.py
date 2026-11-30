@@ -18,7 +18,7 @@ import streamlit as st
 import services.data as data_service
 from components import subway_map
 from components import linemap  # 홈 노선도 (SVG). 지리 지도(subway_map)는 행사 안내 화면용으로 유지  # [C2] 지하철 노선도 → area_map
-from components.charts import congestion_bar  # [C2] 혼잡도 그래프 → area_chart
+from components.charts import congestion_bar, CONGESTION_COLORS  # [C2] 혼잡도 그래프 → area_chart
 from services.data import (get_station_info, get_stations, get_weather,
                            get_real_prediction, is_supported_station, summarize)
 from services.map_prediction import get_map_prediction, EXCLUDED_MAP_IDS
@@ -35,8 +35,6 @@ MODEL_LEVEL_COLORS = {
     "약간 붐빔": "#fb923c",
     "붐빔": "#ef4444",
 }
-# [C1] C2 노선도 신규 단계 지원 전까지 기존 색상 키로 변환
-MAP_LEVEL_ALIAS = {"약간 붐빔": "혼잡", "붐빔": "매우 혼잡"}
 STATION_INFO = Path(__file__).resolve().parent.parent / "data" / "station_info.csv"  # scripts/build_station_info.py
 
 
@@ -245,7 +243,7 @@ def render_map():
         with st.spinner("전체 노선 혼잡도 예측 중..."):
             map_results, failures = get_map_prediction(target_date, now_hour)
         map_levels = {
-            key: MAP_LEVEL_ALIAS.get(value["level"], value["level"])
+            key: value["level"]
             for key, value in map_results.items()
         }
         if 1 <= now_hour <= 4:
@@ -368,7 +366,7 @@ def render_chart():
             st.warning("예측 데이터를 불러오지 못했습니다.")
         else:
             st.caption("승하차 합산 · 행사 미반영 · 01~04시 미수집 (00시: 24시 이후, 05시: 06시 이전)")
-            st.caption("그래프 색상은 C2 신규 기준 연동 전까지 기존 기준으로 표시됩니다.")
+            st.caption("그래프 색상은 모델의 혼잡 단계 기준으로 표시됩니다.")
         fig = congestion_bar(df, now_hour if is_today else None)
         fig.update_layout(height=280, margin=dict(l=4, r=4, t=40, b=20))
         st.plotly_chart(fig, height=280, config={"displayModeBar": False}, key="home_chart")
@@ -410,7 +408,7 @@ def render_tip():
 
 def render_levels():
     with box("area_levels", "혼잡 단계 안내"):
-        dots = "".join(f'<span><i style="background:{c}"></i>{n}</span>' for n, c in MODEL_LEVEL_COLORS.items())
+        dots = "".join(f'<span><i style="background:{c}"></i>{n}</span>' for n, c in CONGESTION_COLORS.items())
         html(f'<div class="v-levels">{dots}</div>')
 
 

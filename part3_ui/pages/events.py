@@ -34,12 +34,8 @@ import streamlit as st
 from components import subway_map
 
 # [C2] 혼잡도 예측 데이터 연동---
-from services.data import (
-    get_stations,
-    get_today_event,
-    load_ridership,
-    congestion_level
-)
+from services.data import to_data_station
+from services.map_prediction import get_map_prediction
 # [C2] 혼잡도 예측 데이터 연동---
 
 from utils import event_feed as F
@@ -379,7 +375,8 @@ with main:
                 pts = shown[shown["venue_lat"].notna() & shown["venue_lon"].notna()] if not shown.empty else shown
                 venue_rows = [{"pos": [float(r.venue_lon), float(r.venue_lat)], "name": esc(r.event_name),
                                "sub": f"{esc(r.venue)} · {r.date:%m/%d} {r.start or ''}", "event_id": r.event_id,
-                               "color": subway_map._rgb(cat_style(r.category)[0]) + [235]}
+                               "color": subway_map._rgb(cat_style(r.category)[0]) + [235],
+                               "tooltip_level": "", "tooltip_count": ""}
                               for r in pts.itertuples()] if len(pts) else []
                 gids = {g for g in (shown["group_id"].dropna() if not shown.empty else [])}
                 if gsel:
@@ -400,67 +397,73 @@ with main:
                 ]
                 # C2 기존 stn_rows 코드 수정--
 
-                focus = (float(gsel["lat"]), float(gsel["lon"])) if gsel else None
-                
-                # [C2] 혼잡도 예측 기준 날짜 및 시간---
-                now = datetime.now(ZoneInfo("Asia/Seoul"))
-                target_date = day if day else now.date()
-                now_hour = now.hour
+                # [C2] 보정된 역사 좌표와 행사 연관 역사 좌표 동기화
+                corrected_stations = subway_map.load_stations()
 
-                # [C2] 역별 혼잡도 데이터 생성
-                map_levels = {}
+                def nearest_station(name, lat, lon, sub):
+                    candidates = corrected_stations[corrected_stations["station"] == name]
+                    wanted = set(subway_map.station_key(name, sub)[1])
+                    candidates = candidates[candidates["sub"].map(
+                        lambda value: bool(wanted.intersection(subway_map.station_key(name, value)[1]))
+                    ).astype(bool)]
+                    if candidates.empty:
+                        return None
+                    distances = (candidates["lat"] - lat) ** 2 + (candidates["lon"] - lon) ** 2
+                    return candidates.loc[distances.idxmin()]
 
-                available_stations = set(get_stations())
-                map_stations = subway_map.load_stations()["station"].unique()
-
-                for station in map_stations:
-
-                    # 지원하지 않는 역은 제외
-                    if station not in available_stations:
-                        continue
-
-                    # 해당 날짜의 행사 정보 조회
-                    event = get_today_event(station, target_date)
-
-                    # 시간대별 예측 하차 인원 조회
-                    df = load_ridership(
-                        station,
-                        target_date,
-                        event["start_hour"] if event else None
-                    )
-
-                    # 현재 시간대의 예측 하차 인원 추출
-                    row = df.loc[df["hour"] == now_hour, "predicted"]
-
-                    if row.empty:
-                        continue
-
-                    value = float(row.iloc[0])
-
-                    # 비정상 데이터 제외
-                    if not math.isfinite(value) or value < 0:
-                        continue
-
-                    # 혼잡도 등급 계산
-                    level, color = congestion_level(value)
-
-                    map_levels[station] = level
-
-                # [C2] 행사 연관 지하철역 혼잡도 색상 적용
                 for row in stn_rows:
+                    lon, lat = row["pos"]
+                    nearest = nearest_station(row["station"], lat, lon, row["sub"])
+                    row["prediction_key"] = None
+                    if nearest is not None:
+                        row["pos"] = nearest["pos"]
+                        row["prediction_key"] = subway_map.station_key(nearest["station"], nearest["sub"])
 
-                    station = row["station"]
+                focus = (float(gsel["lat"]), float(gsel["lon"])) if gsel else None
+                if gsel:
+                    nearest = nearest_station(gsel["name"], *focus, " · ".join(gsel["lines"]))
+                    if nearest is not None:
+                        focus = (float(nearest["lat"]), float(nearest["lon"]))
 
-                    level = map_levels.get(station, "데이터 없음")
+                # [C1] 홈과 동일한 날짜·시간대 ML 예측 캐시 재사용
+                now = datetime.now(ZoneInfo("Asia/Seoul"))
+                target_date = day if day else query_day
+                now_hour = now.hour
+                with st.spinner("지하철역 혼잡도를 불러오는 중..."):
+                    map_results, failures = get_map_prediction(target_date, now_hour)
 
+                # [C1] 지원 호선에 속하는 유일한 역사에만 ML 예측값 배정
+                predictions = {value["station"]: value for value in map_results.values()}
+                supported_lines = {f"{i}호선" for i in range(1, 9)}
+                supported = corrected_stations[corrected_stations["sub"].map(
+                    lambda sub: bool(supported_lines.intersection(subway_map.station_key("", sub)[1]))
+                ).astype(bool)]
+                name_counts = supported["station"].map(to_data_station).value_counts()
+                map_levels, map_counts = {}, {}
+                for item in supported.itertuples():
+                    model_name = to_data_station(item.station)
+                    if name_counts.get(model_name, 0) != 1:
+                        continue
+                    prediction = predictions.get(model_name)
+                    if prediction is None:
+                        continue
+                    key = subway_map.station_key(item.station, item.sub)
+                    map_levels[key] = prediction["level"]
+                    map_counts[key] = prediction["count"]
+
+                # [C2] 행사 연관 역사 툴팁 및 색상
+                for row in stn_rows:
+                    key = row.pop("prediction_key", None)
+                    level = map_levels.get(key, "데이터 없음")
+                    count = map_counts.get(key)
                     row["level"] = level
                     row["color"] = subway_map.congestion_color(level)
-                # [C2] 행사 연관 지하철역 혼잡도 색상 적용
+                    row["count_text"] = f"{count:,.0f}명" if count is not None else "데이터 없음"
+                    row["tooltip_level"] = f"예상 혼잡도: {level}"
+                    row["tooltip_count"] = f"예측 이용 인원: {row['count_text']}"
 
-                # [C2] 혼잡도 데이터를 지도에 전달
-                deck = subway_map.subway_deck(focus, levels=map_levels)
-                # [C2] 혼잡도 예측 기준 날짜 및 시간---
-                
+                deck = subway_map.subway_deck(focus, levels=map_levels, counts=map_counts)
+
                 # C2 행사 연관 역 레이어 수정-----
                 deck.layers.append(pdk.Layer("ScatterplotLayer", stn_rows, id="ev_station", get_position="pos",
                                              get_radius=120, radius_min_pixels=6, radius_max_pixels=10,
@@ -483,15 +486,25 @@ with main:
                 # [C2] 혼잡도 예측 기준 안내
                 st.caption(
                     f"혼잡도 예측 기준: {target_date:%Y-%m-%d} "
-                    f"{now_hour:02d}시 · 테스트용 예측 데이터"
+                    f"{now_hour:02d}시 · ML 예측 {len(map_levels)}개 역 반영 · 행사 영향 미반영"
                 )
                 # [C2] 혼잡도 예측 기준 안내
+                if 1 <= now_hour <= 4:
+                    st.caption("01~04시 미수집 시간대 · 혼잡도 색상 미표시")
+                if failures:
+                    st.caption(f"예측 실패 또는 무효 결과 {failures}개 제외")
 
                 with st.container(key="evx_mapbox"):
                     st.pydeck_chart(deck, height=470, key=mkey, on_select=on_map, selection_mode="single-object")
                 legend = "".join(f'<span><i style="background:{c}"></i>{n}</span>'
                                  for n, (c, *_r) in CAT_STYLE.items() if n != "전체")
                 st.markdown(f'<div class="evx-legend">{legend}<span><i class="st"></i>연관 지하철역</span></div>',
+                            unsafe_allow_html=True)
+                congestion_legend = "".join(
+                    f'<span><i style="background:{color}"></i>{level}</span>'
+                    for level, color in subway_map.CONGESTION_COLORS.items()
+                )
+                st.markdown(f'<div class="evx-legend"><b>예상 혼잡도</b>{congestion_legend}</div>',
                             unsafe_allow_html=True)
                 if status == "pending":
                     st.markdown(f'<div class="evx-mapnote">{mi("cloud_sync")}행사 데이터 수집 중 — 완료 후 행사 위치가 표시됩니다</div>',
