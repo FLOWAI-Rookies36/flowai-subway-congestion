@@ -3,22 +3,19 @@ Part 1: 실서비스용 서울시 문화행사 데이터 수집
 담당: A2
 """
 
-import requests
 import pandas as pd
 
 if __package__:
     from ._live_event_collection import (
-        collect_seoul_rows,
+        cached_seoul_rows,
         date_bounds,
         request_seoul_page,
-        seoul_api_key,
     )
 else:
     from _live_event_collection import (
-        collect_seoul_rows,
+        cached_seoul_rows,
         date_bounds,
         request_seoul_page,
-        seoul_api_key,
     )
 
 SERVICE_NAME = "culturalEventInfo"
@@ -35,13 +32,11 @@ def request_page(session, service_key, start, end):
 def collect_culture_events(start_date, end_date=None):
     """지정 기간의 서울시 문화행사 후보 데이터를 수집"""
 
-    service_key = seoul_api_key()
     start_date, end_date = date_bounds(start_date, end_date)
     print("\n[1. 서울시 문화행사 API]")
     print(f"요청 날짜 범위: {start_date:%Y-%m-%d} ~ {end_date:%Y-%m-%d}")
     print("실제 수집 범위: API 전체 기간 (수집 후 요청 날짜로 필터링)")
-    with requests.Session() as session:
-        df = collect_seoul_rows(session, request_page, service_key, PAGE_SIZE, REQUEST_DELAY)
+    df = cached_seoul_rows(SERVICE_NAME, request_page, PAGE_SIZE, REQUEST_DELAY)
 
     print(f"전체 원본 수집 건수: {len(df)}건")
     if df.empty:

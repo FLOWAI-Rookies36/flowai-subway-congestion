@@ -248,35 +248,25 @@ def generate_live_features(events, start_date, end_date=None):
     return result
 
 
-if __name__ == '__main__':
+def load_live_features(start_date, end_date=None, *, data_dir=None):
+    """Collect live events and generate features for the requested dates."""
     if __package__:
-        from .live_culture_collection import collect_culture_events
-        from .live_stadium_collection import collect_stadium_events
-        from .live_olympic_collection import collect_olympic_events
-        from .live_sisul_collection import collect_sisul_events
-        from .live_event_preprocessing import preprocess_culture, preprocess_stadium, preprocess_olympic, preprocess_sisul
-        from .live_event_integration import integrate_live_events
+        from ._live_event_collection import date_bounds
+        from .live_event_integration import load_live_events
     else:
-        from live_culture_collection import collect_culture_events
-        from live_stadium_collection import collect_stadium_events
-        from live_olympic_collection import collect_olympic_events
-        from live_sisul_collection import collect_sisul_events
-        from live_event_preprocessing import preprocess_culture, preprocess_stadium, preprocess_olympic, preprocess_sisul
-        from live_event_integration import integrate_live_events
+        from _live_event_collection import date_bounds
+        from live_event_integration import load_live_events
+
+    start, end = date_bounds(start_date, end_date)
+    # Include overnight sessions and the next day's pre-event hours.
+    day = pd.Timedelta(days=1)
+    events = load_live_events(start - day, end + day, data_dir=data_dir)
+    features = generate_live_features(events, start, end)
+    features.attrs["source_statuses"] = events.attrs["source_statuses"]
+    return features
+
+
+if __name__ == '__main__':
     target = input('조회 날짜(YYYY-MM-DD): ').strip()
-    # 전날 익일 종료 및 다음날 0시 행사 전 영향까지 고려.
-    lo = (pd.Timestamp(target)-pd.Timedelta(days=1)).strftime('%Y-%m-%d')
-    hi = (pd.Timestamp(target)+pd.Timedelta(days=1)).strftime('%Y-%m-%d')
-    print('\n[행사 피처 조회]')
-    print(f'사용자 요청 날짜: {target}')
-    print(f'수집에 전달하는 날짜 범위: {lo} ~ {hi}')
-    frames = [prep(collect(lo, hi), lo, hi) for collect, prep in [
-        (collect_culture_events, preprocess_culture), (collect_stadium_events, preprocess_stadium),
-        (collect_olympic_events, preprocess_olympic), (collect_sisul_events, preprocess_sisul)]]
-    print('\n[출처별 전처리 결과]')
-    labels = ('서울시 문화행사', '서울시 체육시설', '올림픽공원', '서울시설공단')
-    for label, frame in zip(labels, frames):
-        print(f'{label} | 날짜·행사 조건 적용 후: {len(frame)}행')
-    events = integrate_live_events(*frames)
-    features = generate_live_features(events, target)
+    features = load_live_features(target)
     print(features.to_string(index=False))
