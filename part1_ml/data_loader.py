@@ -142,6 +142,76 @@ def get_usual_hourly_traffic(
     )
     return hourly.rename(columns={"expected_people": "avg_people"}).to_dict(orient="records")
 
+EVENT_MASTER_PATH = str(Path(__file__).resolve().parents[1] / "data/training/master_subway_weather_event.csv")
+DEFAULT_BASELINE_PATH = str(Path(__file__).resolve().parents[1] / "models" / "station_baseline.json")
+_USUAL_MEDIAN_CACHE: dict[str, int] = {}
+
+
+def build_station_baseline(
+    source_path: str | None = None,
+    save_path: str = DEFAULT_BASELINE_PATH,
+) -> dict[str, int]:
+    """
+    마스터 CSV에서 (역, 평일/주말, 시간대)별 이용객 중앙값(median) 기준표를 생성해 JSON으로 저장합니다.
+    - 'has_event' 열이 포함된 행사 병합 CSV가 있으면 비행사일(has_event == 0)만 걸러 순수 평상시 기준선을 만듭니다.
+    """
+    if source_path is None:
+        source_path = EVENT_MASTER_PATH if Path(EVENT_MASTER_PATH).exists() else DEFAULT_MASTER_PATH
+
+    df = pd.read_csv(source_path, low_memory=False)
+    df = df[~df["station"].isin(EXCLUDE_STATIONS)].copy()
+    if "has_event" in df.columns:
+        df = df[df["has_event"] == 0]
+
+    grouped = (
+        df.groupby(["station", "is_weekend", "hour"])["expected_people"]
+        .median()
+        .round()
+        .astype(int)
+    )
+    baseline = {f"{s}|{int(w)}|{int(h)}": int(v) for (s, w, h), v in grouped.items()}
+
+    Path(save_path).parent.mkdir(parents=True, exist_ok=True)
+    Path(save_path).write_text(json.dumps(baseline, ensure_ascii=False), encoding="utf-8")
+    _USUAL_MEDIAN_CACHE.clear()
+    _USUAL_MEDIAN_CACHE.update(baseline)
+    return baseline
+
+
+def _get_usual_median_map(
+    master_path: str | None = None,
+    baseline_path: str = DEFAULT_BASELINE_PATH,
+) -> dict[str, int]:
+    """평소 이용객 중앙값 딕셔너리를 메모리 -> 경량 JSON -> 마스터 CSV 순으로 로드합니다."""
+    if _USUAL_MEDIAN_CACHE:
+        return _USUAL_MEDIAN_CACHE
+
+    bp = Path(baseline_path)
+    if bp.exists():
+        loaded = json.loads(bp.read_text(encoding="utf-8"))
+        _USUAL_MEDIAN_CACHE.update({k: int(v) for k, v in loaded.items()})
+        return _USUAL_MEDIAN_CACHE
+
+    return build_station_baseline(source_path=master_path, save_path=baseline_path)
+
+
+def get_usual_people(
+    station: str,
+    date: str,
+    hour: int,
+    master_path: str | None = None,
+    baseline_path: str = DEFAULT_BASELINE_PATH,
+) -> int:
+    """특정 역·날짜(평일/주말 구분)·시간대의 평소 이용객 중앙값(승차+하차 합산)을 반환합니다."""
+    baseline = _get_usual_median_map(master_path=master_path, baseline_path=baseline_path)
+    is_weekend = int(datetime.strptime(date.strip(), "%Y-%m-%d").weekday() >= 5)
+    key = f"{station}|{is_weekend}|{int(hour)}"
+    if key in baseline:
+        return baseline[key]
+
+    suffix = f"|{is_weekend}|{int(hour)}"
+    same_hour_vals = [v for k, v in baseline.items() if k.endswith(suffix)]
+    return int(round(sum(same_hour_vals) / len(same_hour_vals))) if same_hour_vals else 0
 
 def _get_historical_avg_weather(
     month: int,
