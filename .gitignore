@@ -222,3 +222,9 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 .vscode/
+
+# Raw datasets
+/data/events/raw/
+
+/data/training/master_subway_weather_event.csv
+/data/training/master_subway_weather_event.tmp

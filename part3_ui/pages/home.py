@@ -6,6 +6,7 @@
 - 이전 예시 화면은 legacy/home_dashboard_v1.py 에 보관 (실행되지 않음)
 """
 import math
+from html import escape
 from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
@@ -18,32 +19,35 @@ import services.data as data_service
 from components import subway_map
 from components import linemap  # 홈 노선도 (SVG). 지리 지도(subway_map)는 행사 안내 화면용으로 유지  # [C2] 지하철 노선도 → area_map
 
-# [C2]: 새로운 혼잡 단계별 색상 매핑 불러오기 및 기존 혼잡도 계산 함수 제거
+# [C2]: 혼잡 단계별 색상 매핑 및 병합 과정에서 누락된 함수 import
 from components.charts import congestion_bar, CONGESTION_COLORS
-from services.data import (get_station_info, get_stations, get_today_event, get_weather,
-                           load_ridership, summarize)
-# [C2]: 새로운 혼잡 단계별 색상 매핑 불러오기 및 기존 혼잡도 계산 함수 제거
+from services.data import (
+    get_station_info,
+    get_stations,
+    get_today_event,
+    get_weather,
+    load_ridership,
+    summarize,
+    is_supported_station,
+    get_real_prediction
+)
+# [C2]: 혼잡 단계별 색상 매핑 및 병합 과정에서 누락된 함수 import
 
 from utils import chat_panel
 from utils.ui import shell
 
 main = shell()
 
-# 챗봇 열렸을 때 왼쪽 대시보드 영역 배치 (박스 + 영역 이름만)
-WIREFRAME = """
-<div class="fa-wf">
-  <div class="fa-wf-box wf-station">지하철역 정보</div>
-  <div class="fa-wf-box wf-weather">날씨 정보</div>
-  <div class="fa-wf-box wf-event">행사 정보</div>
-  <div class="fa-wf-box wf-map">지하철 노선도 영역</div>
-  <div class="fa-wf-box wf-chart">시간대별 혼잡도 예측</div>
-  <div class="fa-wf-box wf-arrive">추천 도착 시간</div>
-  <div class="fa-wf-box wf-return">추천 귀가 시간</div>
-  <div class="fa-wf-box wf-guide">FlōAI 안내 영역</div>
-</div>
-"""
-
 KST = ZoneInfo("Asia/Seoul")
+# [C1] 모델 반환 혼잡 단계의 표시 색상 (판정은 predictor에서 수행)
+MODEL_LEVEL_COLORS = {
+    "여유": "#22c55e",
+    "보통": "#facc15",
+    "약간 붐빔": "#fb923c",
+    "붐빔": "#ef4444",
+}
+# [C1] C2 노선도 신규 단계 지원 전까지 기존 색상 키로 변환
+MAP_LEVEL_ALIAS = {"약간 붐빔": "혼잡", "붐빔": "매우 혼잡"}
 STATION_INFO = Path(__file__).resolve().parent.parent / "data" / "station_info.csv"  # scripts/build_station_info.py
 
 
@@ -155,6 +159,24 @@ def on_linemap():
         ss.station_dialog = True
 
 
+# [C1] 홈 화면 조회 날짜 선택
+# 공통 날짜 상태와 위젯 키를 분리하여 페이지 이동 후에도 날짜 유지
+def on_home_date_change():
+    ss.target_date = ss.home_target_date
+
+
+ss.home_target_date = ss.target_date
+with main:
+    date_col, _ = st.columns([1, 3])
+    with date_col:
+        st.date_input(
+            "조회 날짜",
+            key="home_target_date",
+            format="YYYY-MM-DD",
+            on_change=on_home_date_change
+        )
+
+
 station, target_date = ss.sel_station, ss.target_date
 info = get_station_info(station)
 if ss.sel_pt is None or ss.get("sel_pt_name") != station:
@@ -163,40 +185,237 @@ if ss.sel_pt is None or ss.get("sel_pt_name") != station:
 ss.sel_pt_name = station
 sel_lat, sel_lon = ss.sel_pt
 basic = station_basic(station, sel_lat, sel_lon)  # 호선·환승·소재지: 선택 역사 좌표 기준
-now = station_now(station)
-event = get_today_event(station, target_date)
-df = load_ridership(station, target_date, event["start_hour"] if event else None)
-s = summarize(df, event)
-weather = get_weather(station)
+# [C1] 실제 평균 및 ML 예측 연결 (행사 피처 연동 전 기준 예측)
 now_hour = datetime.now(KST).hour
 is_today = target_date == datetime.now(KST).date()
+weather = get_weather(station)
+event = None  # A2/A3 실제 행사 연동 전: 더미 행사 사용 금지
+# [C1] Actual event display; ML and chatbot event integration remain pending.
+event_status = "ready"
+live_events = []
+try:
+    with st.spinner("실제 행사 데이터를 불러오는 중..."):
+        live_events = data_service.get_live_station_events(station, target_date)
+except Exception as exc:
+    event_status = "error"
+    print("[C1] Live event query failed:", type(exc).__name__)
+prediction_status = "ready"
+if not is_supported_station(station):
+    prediction_status = "unsupported"
+    df = pd.DataFrame(columns=["hour", "normal", "predicted"])
+else:
+    try:
+        with st.spinner("실제 혼잡도 예측 데이터를 불러오는 중..."):
+            df = get_real_prediction(station, target_date)
+    except Exception:
+        prediction_status = "error"
+        df = pd.DataFrame(columns=["hour", "normal", "predicted"])
 
-# [C2]: 현재 시간대의 ML 혼잡 단계 및 색상 적용
-now_level = "데이터 없음"
+if df.empty and prediction_status == "ready":
+    prediction_status = "empty"
 
-if "level" in df.columns:
-    now_row = df.loc[df["hour"] == now_hour, "level"]
+s = summarize(df, None) if not df.empty else {
+    "peak_hour": None, "ratio": None, "arrive_hour": None, "return_hour": None
+}
+# 기존 summarize의 임의 추천 시각 fallback은 실제 추천으로 사용하지 않는다.
+if not df.empty:
+    candidates = df[(df["hour"] >= 6) & (df["hour"] < s["peak_hour"])
+                    & df["level"].isin(["여유", "보통"])]
+    s["arrive_hour"] = int(candidates["hour"].max()) if not candidates.empty else None
 
-    if not now_row.empty:
-        level = now_row.iloc[0]
-
-        if pd.notna(level) and level in CONGESTION_COLORS:
-            now_level = level
-
-now_color = CONGESTION_COLORS[now_level]
-# [C2]: 현재 시간대의 ML 혼잡 단계 및 색상 적용
-
+now = {"level": None, "color": None, "count": None}
+row = df.loc[df["hour"] == now_hour]
+if is_today and not row.empty and "level" in row.columns:
+    value = float(row.iloc[0]["predicted"])
+    level = row.iloc[0]["level"]
+    if math.isfinite(value) and value >= 0 and level in MODEL_LEVEL_COLORS:
+        now = {"level": level, "color": MODEL_LEVEL_COLORS[level], "count": int(value)}
 
 @st.dialog("지하철역 정보")
 def station_dialog():
     """지도에서 선택 역 팝업을 누르면 열리는 창 (오른쪽 지하철역 정보와 같은 내용 + 주변 행사)"""
     html(station_card_html(station, basic, now))
-    ev = (f'<b>{event["start"]}</b> {event["title"]} · {event["venue"]}' if event
-          else "오늘 이 역 주변 예정된 행사가 없습니다")
-    html(f'<div class="sti-dlg-ev"><span>주변 행사</span>{ev}</div>')
+    html(live_event_html())
 
 
-ctx = {"station": station, "date": target_date, "event": event, "df": df, "summary": s}
+ctx = {"station": station, "date": target_date, "event": event, "df": df, "summary": s,
+       "prediction_status": prediction_status, "events_ready": False}
+
+
+def render_map():
+    with box("area_map", "지하철 노선도 영역"):
+        st.button("전체 노선 보기", key="map_show_all", icon=":material/zoom_out_map:",
+                  on_click=_redraw_map, args=("all",))
+        if ss.get("map_sel_name") == station and ss.get("map_sel_id"):
+            map_id = ss.map_sel_id  # 노선도에서 직접 누른 역사 (예: 신촌 2호선 / 경의선 구분)
+        else:
+            map_id = linemap.to_map_id(station, basic["lines"])
+        # [C2]: 실제 ML 혼잡 단계 기반 선택 역사 혼잡도 반영
+        # [C1] API 최적화 전: 선택 역사 실제 예측만 표시 (전체 역 더미 제거)
+        map_levels = {}
+
+        if map_id and now["level"] in MODEL_LEVEL_COLORS:
+            map_levels[map_id] = now["level"]
+
+        st.caption("전체 노선 혼잡도 연동 준비 중 · 선택 역의 당일 예측만 표시")
+        # [C2]: 실제 ML 혼잡 단계 기반 선택 역사 혼잡도 반영
+
+        # 노선도에 혼잡도 데이터 전달
+        linemap.render(
+            selected=map_id,
+            view=ss.map_view,
+            nonce=ss.map_nonce,
+            key="home_linemap",
+            on_change=on_linemap,
+            levels=map_levels
+        )
+        # [C2] 전체 지하철역 혼잡도 반영---
+
+        if ss.get("linemap_notice"):
+            st.toast(ss.pop("linemap_notice"), icon=":material/info:")
+
+def render_station():
+    with st.container(key="area_station"):
+        h1, h2 = st.columns([1, 1.25], vertical_alignment="center", gap="small")
+        h1.markdown('<div class="fa-box-title">지하철역 정보</div>', unsafe_allow_html=True)
+        h2.selectbox("역 선택", stations, key="station", label_visibility="collapsed",
+                     on_change=on_station_change)
+        html(station_card_html(station, basic, now))
+        if prediction_status == "unsupported":
+            st.caption("현재 예측 지원 대상이 아닌 역사입니다.")
+        elif not is_today:
+            st.caption("현재 시간대 카드는 당일 조회에서만 표시됩니다.")
+        elif now["count"] is None:
+            st.caption("현재 시간대 예측 데이터 없음")
+        else:
+            st.caption("현재 시간대 모델 예측 · 실측 혼잡도 아님")
+
+def render_weather():
+    with box("area_weather", "서울 현재 날씨"):
+        html(f'<div class="v-row"><span class="v-ic">{weather["icon"]}</span>'
+             f'<span class="v-big">{weather["temp"]}°C</span><span class="v-sub">{weather["desc"]}</span></div>')
+
+def live_event_html():
+    if event_status == "error":
+        return '<div class="v-event muted">행사 데이터를 불러오지 못했습니다.</div>'
+    if not live_events:
+        return '<div class="v-event muted">수집 데이터에서 선택 날짜·역에 표시할 행사가 확인되지 않았습니다.</div>'
+    items = []
+    for item in live_events:
+        if item.get("display_time"):
+            items.append(f'<div class="v-event"><b>{escape(item["title"])}</b>'
+                         f'<div class="v-sub">{escape(item["display_time"])} · {escape(item["venue"])}</div></div>')
+            continue
+        start = escape(item["start"][11:16])
+        end = escape(item["end"][11:16])
+        if item["start"][:10] != item["end"][:10]:
+            end = "익일 " + end
+        if item["end_time_estimated"]:
+            end += " (추정 포함)"
+        items.append(f'<div class="v-event"><b>{escape(item["title"])}</b>'
+                     f'<div class="v-sub">{start} ~ {end} · {escape(item["venue"])}</div></div>')
+    return "".join(items)
+
+
+def render_event():
+    with box("area_event", "주변 행사 정보"):
+        html(live_event_html())
+
+
+def render_chart():
+    with box("area_chart", "시간대별 혼잡도 예측"):
+        if prediction_status == "unsupported":
+            st.info("해당 역은 현재 예측 지원 대상이 아닙니다.")
+        elif prediction_status == "error":
+            st.warning("예측 데이터를 불러오지 못했습니다.")
+        else:
+            st.caption("승하차 합산 · 행사 미반영 · 01~04시 미수집 (00시: 24시 이후, 05시: 06시 이전)")
+            st.caption("그래프 색상은 C2 신규 기준 연동 전까지 기존 기준으로 표시됩니다.")
+        fig = congestion_bar(df, now_hour if is_today else None)
+        fig.update_layout(height=280, margin=dict(l=4, r=4, t=40, b=20))
+        st.plotly_chart(fig, height=280, config={"displayModeBar": False}, key="home_chart")
+
+
+def render_arrive():
+    with box("area_arrive", "추천 도착 시간"):
+        if s["arrive_hour"] is None:
+            html('<div class="v-big">-</div><div class="v-sub">추천 가능한 시간 없음</div>')
+        else:
+            html(f'<div class="v-big">{s["arrive_hour"]}시</div>'
+                 '<div class="v-sub">피크 이전 여유·보통 시간대</div>')
+
+
+def render_return():
+    with box("area_return", "추천 귀가 시간"):
+        html('<div class="v-big">-</div><div class="v-sub">행사 연동 후 제공 예정</div>')
+
+
+def render_guide():
+    with box("area_guide", "FlōAI AI 안내 영역"):
+        if df.empty:
+            msg = "현재 선택 역사에 표시할 예측 데이터가 없습니다."
+        else:
+            msg = (f'{target_date} {station}역의 기준 예측에서 가장 이용객이 많은 시간은 '
+                   f'<b>{s["peak_hour"]}시</b>입니다. 실제 행사 영향은 아직 반영되지 않았습니다.')
+        html(f'<div class="v-guide">{msg}</div>')
+
+
+def render_tip():
+    with box("area_tip", "오늘의 한마디"):
+        if now["level"] is None:
+            html('<div class="v-guide">현재 시간대 예측 데이터 없음</div>')
+        else:
+            html(f'<div class="v-guide">현재 시간대 모델 예측</div>'
+                 f'<div class="v-sub">{now_hour}시 · <span style="color:{now["color"]};font-weight:700">'
+                 f'{now["level"]}</span></div>')
+
+
+def render_levels():
+    # [C2]: 새로운 혼잡 단계 명칭 및 색상 기반 안내 범례 적용
+    with box("area_levels", "혼잡 단계 안내"):
+        dots = "".join(
+            f'<span><i style="background:{c}"></i>{n}</span>'
+            for n, c in CONGESTION_COLORS.items()
+        )
+        html(f'<div class="v-levels">{dots}</div>')
+    # [C2]: 새로운 혼잡 단계 명칭 및 색상 기반 안내 범례 적용
+
+
+def render_info_top():
+    c1, c2 = st.columns(2, gap="small")
+    with c1:
+        render_station()
+    with c2:
+        render_weather()
+
+
+def render_times():
+    c3, c4 = st.columns(2, gap="small")
+    with c3:
+        render_arrive()
+    with c4:
+        render_return()
+
+
+# 챗봇이 열린 화면에만 적용한다. 일반 대시보드의 CSS는 유지한다.
+CHAT_DASH_STYLE = """
+<style>
+.st-key-dash_chat [data-testid="stVerticalBlock"],
+.st-key-dash_chat [data-testid="stHorizontalBlock"] { gap: 12px; }
+.st-key-dash_chat .st-key-area_station,
+.st-key-dash_chat .st-key-area_weather { height: auto !important; min-height: 196px; }
+.st-key-dash_chat .st-key-area_event,
+.st-key-dash_chat .st-key-area_arrive,
+.st-key-dash_chat .st-key-area_return,
+.st-key-dash_chat .st-key-area_guide,
+.st-key-dash_chat .st-key-area_tip,
+.st-key-dash_chat .st-key-area_levels { height: auto !important; }
+.st-key-dash_chat .st-key-area_map { height: 420px !important; }
+.st-key-dash_chat .st-key-area_map iframe { height: 370px !important; }
+.st-key-dash_chat .st-key-area_chart { height: auto !important; min-height: 380px !important; }
+.st-key-dash_chat .st-key-area_levels { flex-wrap: wrap; gap: 12px !important; }
+</style>
+"""
 
 with main:
     chat_open = st.session_state.chat_open
@@ -205,155 +424,40 @@ with main:
     body, chat = st.columns([0.6, 0.4], gap="medium") if chat_open else (st.container(), None)
 
     if chat_open:
-        with body:
-            html(WIREFRAME)
+        with body, st.container(key="dash_chat"):
+            html(CHAT_DASH_STYLE)
+            render_info_top()
+            render_event()
+            render_map()
+            render_chart()
+            render_times()
+            render_guide()
+            render_tip()
+            render_levels()
     else:
-        with body, st.container(key="dash"):  # dash: 메인 대시보드 범위 (간격 CSS 적용 범위)
+        with body, st.container(key="dash"):
             map_col, info_col = st.columns([1, 1.6], gap="small")
-
-            # ---------- 노선도: 오른쪽에서 고른 역 중심으로 이동 / '전체 노선 보기'로 서울 전체 화면 ----------
             with map_col:
-                with box("area_map", "지하철 노선도 영역"):
-                    st.button("전체 노선 보기", key="map_show_all", icon=":material/zoom_out_map:",
-                              on_click=_redraw_map, args=("all",))
-                    if ss.get("map_sel_name") == station and ss.get("map_sel_id"):
-                        map_id = ss.map_sel_id  # 노선도에서 직접 누른 역사 (예: 신촌 2호선 / 경의선 구분)
-                    else:
-                        map_id = linemap.to_map_id(station, basic["lines"])
-
-                    # [C2] 전체 지하철역 혼잡도 반영---
-                    map_levels = {}
-
-                    # 데이터 조회가 가능한 역 목록
-                    available_stations = set(get_stations())
-
-                    # 노선도에 등록된 전체 역 반복
-                    for map_station in linemap.map_stations():
-
-                        # 노선도 역 이름을 데이터용 역 이름으로 변환
-                        name = linemap.to_floai(
-                            map_station["name"],
-                            available_stations
-                        )
-
-                        # 데이터에 없는 역 제외
-                        if name is None:
-                            continue
-
-                        # 해당 역의 행사 정보 조회
-                        station_event = get_today_event(name, target_date)
-
-                        # 해당 역의 시간대별 예측 데이터 조회
-                        station_df = load_ridership(
-                            name,
-                            target_date,
-                            station_event["start_hour"] if station_event else None
-                        )
-
-                        # [C2]: 역별 ML 예측 데이터의 level 컬럼 기반 노선도 혼잡도 적용
-                        # 혼잡 단계 컬럼이 없는 역 제외
-                        if "level" not in station_df.columns:
-                            continue
-
-                        # 현재 시간대의 혼잡 단계 추출
-                        row = station_df.loc[
-                            station_df["hour"] == now_hour,
-                            "level"
-                        ]
-
-                        # 해당 시간대 데이터가 없으면 제외
-                        if row.empty:
-                            continue
-
-                        level = row.iloc[0]
-
-                        # 유효하지 않은 혼잡 단계 처리
-                        if pd.isna(level) or level not in CONGESTION_COLORS:
-                            level = "데이터 없음"
-
-                        # 역 고유 ID별 혼잡도 저장
-                        map_levels[map_station["id"]] = level
-                        # [C2]: 역별 ML 예측 데이터의 level 컬럼 기반 노선도 혼잡도 적용
-
-                    # 노선도에 혼잡도 데이터 전달
-                    linemap.render(
-                        selected=map_id,
-                        view=ss.map_view,
-                        nonce=ss.map_nonce,
-                        key="home_linemap",
-                        on_change=on_linemap,
-                        levels=map_levels
-                    )
-                    # [C2] 전체 지하철역 혼잡도 반영---
-
-                    if ss.get("linemap_notice"):
-                        st.toast(ss.pop("linemap_notice"), icon=":material/info:")
-
+                render_map()
             with info_col:
-                c1, c2 = st.columns(2, gap="small")
-                with c1:
-                    with st.container(key="area_station"):
-                        h1, h2 = st.columns([1, 1.25], vertical_alignment="center", gap="small")
-                        h1.markdown('<div class="fa-box-title">지하철역 정보</div>', unsafe_allow_html=True)
-                        h2.selectbox("역 선택", stations, key="station", label_visibility="collapsed",
-                                     on_change=on_station_change)
-                        html(station_card_html(station, basic, now))
-                with c2:
-                    with box("area_weather", "날씨 정보"):
-                        html(f'<div class="v-row"><span class="v-ic">{weather["icon"]}</span>'
-                             f'<span class="v-big">{weather["temp"]}°C</span><span class="v-sub">{weather["desc"]}</span></div>')
-                with box("area_event", "주변 행사 정보"):
-                    if event:
-                        html(f'<div class="v-event"><b>{event["start"]}</b> {event["title"]}'
-                             f'<span>· {event["venue"]}</span></div>')
-                    else:
-                        html('<div class="v-event muted">오늘 이 역 주변 예정된 행사가 없습니다</div>')
-                with box("area_chart", "시간대별 혼잡도 예측"):
-                    fig = congestion_bar(df, now_hour if is_today else None)
-                    fig.update_layout(height=None, margin=dict(l=4, r=4, t=40, b=4))
-                    st.plotly_chart(fig, height="stretch", config={"displayModeBar": False}, key="home_chart")
-                c3, c4 = st.columns(2, gap="small")
-                with c3:
-                    with box("area_arrive", "추천 도착 시간"):
-                        html(f'<div class="v-big">{s["arrive_hour"]}시 이전</div>'
-                             f'<div class="v-sub">혼잡 시작 전에 여유롭게 이동하세요</div>')
-                with c4:
-                    with box("area_return", "추천 귀가 시간"):
-                        if s["return_hour"]:
-                            html(f'<div class="v-big">{s["return_hour"]}시 이후</div>'
-                                 f'<div class="v-sub">행사 종료 직후 승차 인파를 피하세요</div>')
-                        else:
-                            html('<div class="v-big">-</div><div class="v-sub">행사 영향 없음</div>')
-
-            # ---------- 2행: FlōAI AI 안내 | 오늘의 한마디 ----------
+                render_info_top()
+                render_event()
+                render_chart()
+                render_times()
             g1, g2 = st.columns([3, 1], gap="small")
             with g1:
-                with box("area_guide", "FlōAI AI 안내 영역"):
-                    if event:
-                        msg = (f'오늘 {event["start"]} {event["title"]}로 {s["peak_hour"]}시 전후 {station}역 하차 인원이 '
-                               f'평소보다 <b>약 {s["ratio"]:.1f}배</b> 많을 것으로 예상돼요. '
-                               f'<span class="g">{s["arrive_hour"]}시 이전 도착</span>을 추천해요.')
-                    else:
-                        msg = (f'오늘 {station}역은 평소와 비슷한 수준이에요. '
-                               f'가장 붐비는 시간은 <b>{s["peak_hour"]}시</b>예요.')
-                    html(f'<div class="v-guide">{msg}</div>')
+                render_guide()
             with g2:
-                with box("area_tip", "오늘의 한마디"):
-                    tip = "행사로 저녁 시간대 혼잡이 예상돼요!" if event else "오늘은 평소처럼 이용하셔도 좋아요!"
-                    html(f'<div class="v-guide">💡 {tip}</div>'
-                         f'<div class="v-sub">지금 {now_hour}시 · <span style="color:{now_color};font-weight:700">'
-                         f'{now_level}</span></div>')
-
-            # ---------- 3행: 혼잡 단계 안내 ----------
-            # [C2]: 새로운 혼잡 단계 명칭 및 색상 기반 안내 범례 적용
-            with box("area_levels", "혼잡 단계 안내"):
-                dots = "".join(
-                    f'<span><i style="background:{c}"></i>{n}</span>'
-                    for n, c in CONGESTION_COLORS.items()
-                )
-                html(f'<div class="v-levels">{dots}</div>')
-            # [C2]: 새로운 혼잡 단계 명칭 및 색상 기반 안내 범례 적용
+                render_tip()
+            render_levels()
 
     if chat_open:
         with chat:
-            chat_panel.render(ctx)
+            if df.empty:
+                st.info("선택 역사 예측 데이터가 없어 AI 분석을 제공할 수 없습니다.")
+                if st.button("챗봇 닫기", key="home_chat_no_data_close"):
+                    ss.chat_open = False
+                    st.rerun()
+            else:
+                st.caption("현재 예측은 행사 미반영 기준입니다. 챗봇 행사 안내는 연동 검증 전입니다.")
+                chat_panel.render(ctx, station_info=basic)
