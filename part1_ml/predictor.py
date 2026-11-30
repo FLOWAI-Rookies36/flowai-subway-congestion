@@ -7,6 +7,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from part1_ml.data_loader import get_forecast_weather
+
 MODEL_PATH = Path(__file__).resolve().parents[1] / "models" / "model.pkl"
 
 
@@ -30,8 +32,16 @@ def predict_congestion(station, date, hour, has_event=False, event_type="없음"
     if not 0 <= hour <= 23:
         raise ValueError("hour는 0~23이어야 합니다.")
     day = datetime.strptime(date, "%Y-%m-%d")
-    # TODO [기상청 예보 API] 역 위치·예측 시각 기준 예보로 교체한다.
-    weather = dict(temp=12.0, rain=0.0, wind=2.0, humidity=60.0, snow=0.0)
+
+    # 1. 날씨 예보 연동 (Open-Meteo 16일 예보 API + 범위 밖 날짜는 CSV 동월·동시간대 평균 자동 대체)
+    forecast = get_forecast_weather(date, hour)
+    weather = dict(
+        temp=forecast["temp"],
+        rain=forecast["rain"],
+        wind=forecast["wind"],
+        humidity=float(forecast["humidity"]),
+        snow=forecast["snow"],
+    )
 
     # TODO [행사 일정 API + 행사장↔역 매핑] 현재는 호출자가 넘긴 행사 여부·종류 사용.
     # has_event=True이면 해당 날짜의 18~21시 행사 1건을 가정한다.
