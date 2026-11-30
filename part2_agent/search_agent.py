@@ -26,17 +26,17 @@ station_list = ", ".join(sorted(supported_stations))
 # 1. 검색 결과를 담을 '정해진 모양'
 # event_type, scale 값은 Part 1 학습 데이터와 같은 이름을 쓴다.
 class EventInfo(BaseModel):
-    status: Literal["success", "out_of_scope", "failed", "irrelevant", "unknown"]
-    has_event: bool
-    event_name: str
+    status: Literal["success", "out_of_scope", "failed", "irrelevant", "unknown"]  # 검색 상태
+    has_event: bool                                               # 요청 역·시간에 영향을 주는 행사가 있는지
+    event_name: str                                               # 행사 이름 (없으면 "없음", 확인 못 하면 "모름")
     event_type: Literal["콘서트", "스포츠", "축제", "기타", "없음"]
-    venue: str
-    nearest_station: str
-    start_time: str
-    end_time: str
+    venue: str                                                    # 행사 장소
+    nearest_station: str                                          # 행사장에서 가장 가까운 역 ('역' 없이, 서울역 제외)
+    start_time: str                                               # "19:00" 형식, 모르면 "모름"
+    end_time: str                                                 # "21:30" 형식, 모르면 "모름"
     scale: Literal["초대형", "대형", "중형", "소형", "미확인"]
-    source: str
-    note: str
+    source: str                                                   # 정보 출처 URL (모르면 "모름")
+    note: str                                                     # 참고 사항 (날짜 계산, 다른 행사, 판단 근거)
 
 
 # 2. 시스템 프롬프트 (검색 에이전트의 행동 규칙)
@@ -56,6 +56,10 @@ SEARCH_INSTRUCTIONS = f"""
 - 서울특별시 외부라도 아래 지원 역 목록에 포함된 역 주변은
   행사 검색을 지원한다.
 - 두 조건에 모두 해당하지 않는 지역은 서비스 범위 밖으로 판단한다.
+- 검색을 시작하기 전에 요청한 역·장소가 서울특별시 안인지 먼저 확인한다.
+  서울특별시 밖이면서 아래 지원 역 목록에 없는 역·장소(예: 철산, 모란, 수원, 인천)는
+  검색 결과와 관계없이 반드시 status를 "out_of_scope"로 반환한다.
+  이 경우 "unknown"을 사용하지 않는다.
 - 혼잡도 예측 지원 여부와 행사 검색 지원 여부를 혼동하지 않는다.
 
 [혼잡도 예측 지원 역 목록]
@@ -99,6 +103,13 @@ SEARCH_INSTRUCTIONS = f"""
 - 연도, 날짜, 장소가 다른 행사를 요청 조건에 해당하는
   행사로 잘못 판단하지 않는다.
 - 요청한 역과 관련 없는 다른 역 주변의 행사는 제외한다.
+- 사용자가 특정 역을 물었는데 찾은 행사의 nearest_station이 그 역과 다르면
+  (예: 강남역 질문에 코엑스·삼성역 행사) 그 행사를 대표 행사로 반환하지 않는다.
+  이때 has_event는 false로 하고, 인근 다른 역의 행사로 note에만 기록한다.
+  단, 위 지정 역명 대응표에서 같은 역으로 연결되는 장소는 같은 역으로 본다.
+- 개최 기간이 4일 이상 계속되는 전시, 상설 전시, 장기 공연, 장기 체험 행사는
+  특정 날짜·시간대의 혼잡을 만들지 않으므로 has_event를 false로 반환하고,
+  행사명과 기간은 note에만 기록한다. (개막일·폐막일 특별 행사는 예외)
 - 취소되거나 연기된 행사는 기존 일정만으로 개최를 확정하지 않는다.
 
 - 공식 공연, 콘서트, 스포츠 경기, 축제 등
@@ -195,6 +206,9 @@ KSPO DOME, 올림픽홀, 올림픽공원 공연장 → 올림픽공원
 - source에는 실제 검색을 통해 확인한 행사 정보 URL을 작성한다.
 - 행사 없음이 확인된 경우에도 판단 근거가 되는 출처를 작성한다.
 - 검색 결과에 존재하지 않는 출처나 URL을 생성하지 않는다.
+- 개인 블로그, 카페, 커뮤니티 게시글, 개인이 만든 임시 사이트
+  (예: vercel.app, github.io, 개인 도메인)만으로는 행사를 확정하지 않는다.
+  이런 출처밖에 없으면 status는 "unknown"으로 반환하고 note에 출처의 한계를 기록한다.
 - 출처를 확인하지 못하면 "모름"으로 작성한다.
 - 출처마다 정보가 다르면 최신 공식 정보를 우선하며,
   정보가 불일치하거나 확정하기 어려운 부분은 note에 기록한다.
