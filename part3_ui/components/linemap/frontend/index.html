@@ -86,6 +86,11 @@
   // [C2] 혼잡도 레이어 관리-----
   let congestionLayer = null;
 
+  // [C2] 혼잡도 마크 크기 설정
+  const CONGESTION_RADIUS = 18;
+  const CONGESTION_MIN_PX = 4;
+  const CONGESTION_MAX_PX = 30;
+
   // 혼잡도별 색상 정의
   const CONGESTION_COLORS = {
       "여유": "#22c55e",
@@ -181,16 +186,50 @@
 
           circle.setAttribute("cx", s.x);
           circle.setAttribute("cy", s.y);
-          circle.setAttribute("r", s.r + 8);
+          circle.setAttribute("r", CONGESTION_RADIUS);
 
           circle.setAttribute("fill", color);
           circle.setAttribute("stroke", "#ffffff");
-          circle.setAttribute("stroke-width", "2");
+          circle.setAttribute("stroke-width", "1");
+          circle.setAttribute("vector-effect", "non-scaling-stroke");
 
           congestionLayer.appendChild(circle);
       }
+      // [C2] 최초 마크 생성 시 크기 적용
+      updateCongestionSize();
   }
   // ---------- [C2] 혼잡도 마커 생성 ----------
+
+  // [C2] 확대·축소에 따른 혼잡도 마크 크기 조절
+  function updateCongestionSize() {
+
+      if (!congestionLayer || !svg || !vb) return;
+
+      // 화면 1px에 해당하는 SVG 좌표 크기
+      const u = unitsPerPx();
+
+      if (!Number.isFinite(u) || u <= 0) return;
+
+      // 현재 화면 기준 마크 반지름 계산
+      const radiusPx = CONGESTION_RADIUS / u;
+
+      // 최소·최대 크기 제한
+      const limitedPx = clamp(
+          radiusPx,
+          CONGESTION_MIN_PX,
+          CONGESTION_MAX_PX
+      );
+
+      // SVG 좌표 단위로 다시 변환
+      const radius = limitedPx * u;
+
+      // 전체 혼잡도 마크 크기 변경
+      for (const circle of congestionLayer.children) {
+          circle.setAttribute("r", radius);
+      }
+  }
+  // [C2] 확대·축소에 따른 혼잡도 마크 크기 조절
+
 
   // ---------- 파이썬에서 받은 선택 역·시점 적용 ----------
   function apply(a) {
@@ -232,7 +271,22 @@
   function clearSel() { selected = null; fx.style.display = "none"; pop.classList.remove("on"); badges.classList.remove("on"); }
 
   // ---------- 시점 ----------
-  function setVB(v) { vb = v; svg.setAttribute("viewBox", `${v.x} ${v.y} ${v.w} ${v.h}`); updateOverlay(); }
+  // C2 지도 확대·축소 시 혼잡도 마크 크기 갱신 추가
+    function setVB(v) {
+      vb = v;
+
+      svg.setAttribute(
+          "viewBox",
+          `${v.x} ${v.y} ${v.w} ${v.h}`
+      );
+
+      updateOverlay();
+
+      // [C2] 지도 확대·축소 시 혼잡도 마크 크기 갱신
+      updateCongestionSize();
+  }
+  // C2 지도 확대·축소 시 혼잡도 마크 크기 갱신 추가
+
   function fitBox() {
     const r = svg.getBoundingClientRect(), ar = Math.max(r.width, 1) / Math.max(r.height, 1);
     let w = base.w * 1.02, h = base.h * 1.02;
