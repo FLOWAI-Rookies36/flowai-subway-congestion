@@ -31,8 +31,15 @@ import pandas as pd
 import numpy as np
 import plotly.graph_objects as go
 
-from services.data import congestion_level, LEVELS
-
+# [C2]: 새로운 혼잡도 4단계 기준에 따른 색상 매핑 정의
+CONGESTION_COLORS = {
+    "여유": "#22c55e",
+    "보통": "#facc15",
+    "약간 붐빔": "#fb923c",
+    "붐빔": "#ef4444",
+    "데이터 없음": "#d1d5db"
+}
+# [C2]: 새로운 혼잡도 4단계 기준에 따른 색상 매핑 정의
 
 # 그래프 공통 글꼴
 FONT = dict(
@@ -55,14 +62,19 @@ def congestion_bar(
     # 1. 데이터 확인 및 정리
     # ==========================================
 
+    # [C2]: ML 예측 데이터의 필수 컬럼 확인 및 혼잡 단계 누락 처리
     required_columns = ["hour", "normal", "predicted"]
 
     if df is None or not all(
         col in df.columns for col in required_columns
     ):
-        df = pd.DataFrame(columns=required_columns)
+        df = pd.DataFrame(columns=required_columns + ["level"])
     else:
         df = df.copy()
+
+    if "level" not in df.columns:
+        df["level"] = "데이터 없음"
+    # [C2]: ML 예측 데이터의 필수 컬럼 확인 및 혼잡 단계 누락 처리
 
     # 숫자형 데이터로 변환
     for col in required_columns:
@@ -115,16 +127,19 @@ def congestion_bar(
         return fig
 
     # ==========================================
-    # 2. 혼잡 단계 및 색상 계산
+    # 2. 혼잡 단계 및 색상 적용
     # ==========================================
 
-    df["level"] = df["predicted"].apply(
-        lambda v: congestion_level(v)[0]
+    # [C2]: ML 모델의 level 컬럼 기반 혼잡 단계 및 색상 적용
+    df["level"] = df["level"].where(
+        df["level"].isin(CONGESTION_COLORS),
+        "데이터 없음"
     )
 
-    df["color"] = df["predicted"].apply(
-        lambda v: congestion_level(v)[1]
+    df["color"] = df["level"].map(
+        CONGESTION_COLORS
     )
+    # [C2]: ML 모델의 level 컬럼 기반 혼잡 단계 및 색상 적용
 
     # ==========================================
     # 3. 평소 대비 증가량 및 증가율 계산
@@ -319,30 +334,11 @@ def congestion_bar(
     )
 
     # ==========================================
-    # 10. 혼잡 단계별 기준선 추가
+    # 10. 혼잡 단계별 기준선 제거
     # ==========================================
 
-    if not compact:
-
-        for i in range(len(LEVELS) - 1):
-
-            # 현재 혼잡 단계의 상한값
-            _, limit, _ = LEVELS[i]
-
-            # 다음 혼잡 단계의 이름과 색상
-            next_level, _, next_color = LEVELS[i + 1]
-
-            # 그래프 범위 안에 있는 기준선만 표시
-            if limit <= y_max:
-
-                fig.add_hline(
-                    y=limit,
-                    line_dash="dot",
-                    line_width=1.5,
-                    line_color=next_color,
-                    opacity=0.7,
-                    layer="below"
-                )
+    # [C2]: 역별 평소 중앙값 기반 혼잡도 기준 도입에 따른 기존 고정 수평 기준선 제거
+    # [C2]: 역별 평소 중앙값 기반 혼잡도 기준 도입에 따른 기존 고정 수평 기준선 제거
 
     # ==========================================
     # 11. 그래프 디자인 설정

@@ -11,9 +11,12 @@ from zoneinfo import ZoneInfo
 import plotly.graph_objects as go
 import streamlit as st
 
-from components.charts import FONT, congestion_bar
-from services.data import (congestion_level, get_lines, get_stations_by_line, get_today_event, load_ridership,
+# [C2]: 새로운 혼잡 단계별 색상 매핑 불러오기
+from components.charts import FONT, congestion_bar, CONGESTION_COLORS
+from services.data import (get_lines, get_stations_by_line, get_today_event, load_ridership,
                            summarize)
+# [C2]: 새로운 혼잡 단계별 색상 매핑 불러오기
+
 from utils.dialogs import log_usage
 from utils.ui import footer, mi, page_head, shell
 
@@ -40,14 +43,20 @@ def compare_chart(df):
     # 1. 데이터 복사
     df = df.copy()
 
-    # 2. 혼잡 단계 및 마커 색상 계산
-    df["level"] = df["predicted"].apply(
-        lambda v: congestion_level(v)[0]
+    # 2. 혼잡 단계 및 마커 색상 적용
+    # [C2]: ML 모델의 level 컬럼 기반 혼잡 단계 및 마커 색상 적용
+    if "level" not in df.columns:
+        df["level"] = "데이터 없음"
+
+    df["level"] = df["level"].where(
+        df["level"].isin(CONGESTION_COLORS),
+        "데이터 없음"
     )
 
-    df["color"] = df["predicted"].apply(
-        lambda v: congestion_level(v)[1]
+    df["color"] = df["level"].map(
+        CONGESTION_COLORS
     )
+    # [C2]: ML 모델의 level 컬럼 기반 혼잡 단계 및 마커 색상 적용
 
     # 3. 증가량 및 증가율 계산
     df["increase"] = df["predicted"] - df["normal"]
@@ -302,9 +311,43 @@ with main:
         part = df[(df["hour"] >= lo) & (df["hour"] <= hi) & (df["predicted"] > 0)]
         peak = part.loc[part["predicted"].idxmax()]
         low = part.loc[part["predicted"].idxmin()]
-        avg_level, avg_color = congestion_level(part["predicted"].mean())
-        warn = part[part["predicted"] >= 3000]["hour"].tolist()  # 혼잡 이상
-        ok = part[part["predicted"] < 1500]["hour"].tolist()      # 여유
+
+        # [C2]: ML 혼잡 단계 기반 대표 혼잡도 및 추천·주의 시간 산출
+        part = part.copy()
+
+        if "level" not in part.columns:
+            part["level"] = "데이터 없음"
+
+        part["level"] = part["level"].where(
+            part["level"].isin(CONGESTION_COLORS),
+            "데이터 없음"
+        )
+
+        # 선택 시간대에서 가장 많이 나타나는 혼잡 단계
+        valid_levels = part.loc[
+            part["level"] != "데이터 없음", "level"
+        ]
+
+        level_mode = valid_levels.mode()
+
+        avg_level = (
+            level_mode.iloc[0]
+            if not level_mode.empty
+            else "데이터 없음"
+        )
+
+        avg_color = CONGESTION_COLORS[avg_level]
+
+        # 혼잡 주의 시간
+        warn = part[
+            part["level"].isin(["약간 붐빔", "붐빔"])
+        ]["hour"].tolist()
+
+        # 추천 이동 시간
+        ok = part[
+            part["level"] == "여유"
+        ]["hour"].tolist()
+        # [C2]: ML 혼잡 단계 기반 대표 혼잡도 및 추천·주의 시간 산출
 
         st.markdown(f'<div class="pr-ctx">{mi("place")}<b>{res["station"]}역</b> · {res["date"]:%Y-%m-%d} · {res["slot"]}'
                     + (f' · <span class="pr-ev">{event["start"]} {event["title"]}</span>' if event else "") + "</div>",
@@ -312,7 +355,11 @@ with main:
 
         st.markdown('<div class="pr-kpis">'
                     + kpi("groups", "예상 이용객 수", f"{int(part['predicted'].sum()):,}명", "선택 시간대 하차 합계")
-                    + kpi("stacks", "예상 혼잡 단계", f'<span style="color:{avg_color}">{avg_level}</span>', "시간대 평균 기준")
+
+                    # [C2]: 대표 혼잡 단계 산출 방식에 따른 설명 문구 변경
+                    + kpi("stacks", "예상 혼잡 단계", f'<span style="color:{avg_color}">{avg_level}</span>', "시간대 최빈 혼잡 단계")
+                    # [C2]: 대표 혼잡 단계 산출 방식에 따른 설명 문구 변경
+
                     + kpi("schedule", "최대 혼잡 시간", f"{int(peak['hour'])}시", f"{int(peak['predicted']):,}명")
                     + kpi("schedule", "최소 혼잡 시간", f"{int(low['hour'])}시", f"{int(low['predicted']):,}명")
                     + "</div>", unsafe_allow_html=True)
@@ -348,8 +395,10 @@ with main:
             <div class="pr-val">{", ".join(f"{h}시" for h in ok[:4]) or "-"}</div>
             <div class="v-sub" style="text-align:center">선택 시간대 중 '여유' 단계</div></div>
           <div class="fl-card pr-warn">{title("warning", "혼잡 주의 시간")}
-            <div class="pr-val" style="color:#ef4444">{", ".join(f"{h}시" for h in warn[:4]) or "없음"}</div>
-            <div class="v-sub" style="text-align:center">'혼잡' 단계 이상</div></div>
+            <!-- [C2]: 새로운 혼잡 단계 명칭 및 데이터 누락 표시 적용 -->
+            <div class="pr-val" style="color:#ef4444">{", ".join(f"{h}시" for h in warn[:4]) or ("데이터 없음" if (part["level"] == "데이터 없음").any() else "없음")}</div>
+            <div class="v-sub" style="text-align:center">'약간 붐빔' 단계 이상</div></div>
+            <!-- [C2]: 새로운 혼잡 단계 명칭 및 데이터 누락 표시 적용 -->
         </div>
         <div class="fl-card pr-ai">
           <div class="pr-ai-l"><div class="pr-bot">🤖</div><b>FlōAI AI 예측 분석 및 안내</b></div>

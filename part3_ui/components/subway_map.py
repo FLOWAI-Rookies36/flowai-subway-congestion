@@ -49,15 +49,15 @@ LINE_COLORS = {
     "인천1호선": "#7CA8D5", "인천2호선": "#ED8B00",
 }
 
-# [C2] 혼잡도 등급별 색상---
+# [C2]: 새로운 혼잡 단계별 색상 매핑 적용
 CONGESTION_COLORS = {
     "여유": "#22c55e",
     "보통": "#facc15",
-    "혼잡": "#fb923c",
-    "매우 혼잡": "#ef4444",
+    "약간 붐빔": "#fb923c",
+    "붐빔": "#ef4444",
     "데이터 없음": "#d1d5db"
 }
-# [C2] 혼잡도 등급별 색상----
+# [C2]: 새로운 혼잡 단계별 색상 매핑 적용
 
 def _rgb(hex_color: str) -> list[int]:
     h = hex_color.lstrip("#")
@@ -300,9 +300,16 @@ def load_congestion_stations(
     levels = levels or {}
     counts = counts or {}
 
-    # 혼잡도 등급 및 색상 적용
+    # [C2]: 새로운 혼잡 단계 적용 및 유효하지 않은 혼잡 데이터 처리
     df["level"] = df["station"].map(levels).fillna("데이터 없음")
+
+    df["level"] = df["level"].where(
+        df["level"].isin(CONGESTION_COLORS),
+        "데이터 없음"
+    )
+
     df["color"] = df["level"].apply(congestion_color)
+    # [C2]: 새로운 혼잡 단계 적용 및 유효하지 않은 혼잡 데이터 처리
 
     # 역별 예측 인원 적용
     df["count"] = df["station"].map(counts)

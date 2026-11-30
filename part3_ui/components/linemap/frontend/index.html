@@ -116,17 +116,18 @@
       <span class="legend-item">
           <i class="legend-dot" style="background:#facc15"></i>
           보통
-      </span>
-
+          
+      <!-- [C2]: 새로운 혼잡 단계 명칭에 따른 노선도 범례 변경 -->
       <span class="legend-item">
           <i class="legend-dot" style="background:#fb923c"></i>
-          혼잡
+          약간 붐빔
       </span>
 
       <span class="legend-item">
           <i class="legend-dot" style="background:#ef4444"></i>
-          매우 혼잡
+          붐빔
       </span>
+      <!-- [C2]: 새로운 혼잡 단계 명칭에 따른 노선도 범례 변경 -->
 
       <span class="legend-item">
           <i class="legend-dot" style="background:#d1d5db"></i>
@@ -163,15 +164,15 @@
   const CONGESTION_MIN_PX = 4;
   const CONGESTION_MAX_PX = 30;
 
-  // 혼잡도별 색상 정의
+  // [C2]: 새로운 혼잡 단계별 색상 매핑 적용
   const CONGESTION_COLORS = {
     "여유": "#22c55e",
     "보통": "#facc15",
-    "혼잡": "#fb923c",
-    "매우 혼잡": "#ef4444",
+    "약간 붐빔": "#fb923c",
+    "붐빔": "#ef4444",
     "데이터 없음": "#d1d5db"
   };
-  // [C2] 혼잡도 레이어 관리-----
+  // [C2]: 새로운 혼잡 단계별 색상 매핑 적용
 
   // ---------- Streamlit 컴포넌트 메시지 ----------
   const send = (type, data) => window.parent.postMessage({ isStreamlitMessage: true, type, ...data }, "*");

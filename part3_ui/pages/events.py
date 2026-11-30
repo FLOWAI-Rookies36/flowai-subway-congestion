@@ -33,14 +33,13 @@ import streamlit as st
 
 from components import subway_map
 
-# [C2] 혼잡도 예측 데이터 연동---
+# [C2]: ML 혼잡 단계 직접 사용에 따른 기존 혼잡도 계산 함수 제거
 from services.data import (
     get_stations,
     get_today_event,
-    load_ridership,
-    congestion_level
+    load_ridership
 )
-# [C2] 혼잡도 예측 데이터 연동---
+# [C2]: ML 혼잡 단계 직접 사용에 따른 기존 혼잡도 계산 함수 제거
 
 from utils import event_feed as F
 from utils.dialogs import log_usage
@@ -479,23 +478,40 @@ with main:
                         event["start_hour"] if event else None
                     )
 
-                    # 현재 시간대의 예측 하차 인원 추출
-                    row = df.loc[df["hour"] == now_hour, "predicted"]
+                    # [C2]: ML 모델의 level 컬럼 기반 역별 혼잡도 및 예측 인원 적용
+
+                    # 현재 시간대의 예측 데이터 추출
+                    row = df.loc[df["hour"] == now_hour]
 
                     if row.empty:
                         continue
 
-                    value = float(row.iloc[0])
+                    # 예측 이용 인원 추출
+                    try:
+                        value = float(row["predicted"].iloc[0])
+                    except (KeyError, TypeError, ValueError):
+                        continue
 
                     # 비정상 데이터 제외
                     if not math.isfinite(value) or value < 0:
                         continue
 
-                    # 혼잡도 등급 계산
-                    level, color = congestion_level(value)
+                    # 혼잡 단계 추출
+                    level = (
+                        row["level"].iloc[0]
+                        if "level" in row.columns
+                        else "데이터 없음"
+                    )
 
+                    # 유효하지 않은 혼잡 단계 처리
+                    if not isinstance(level, str) or level not in subway_map.CONGESTION_COLORS:
+                        level = "데이터 없음"
+
+                    # 역별 혼잡 단계 및 예측 이용 인원 저장
                     map_levels[station] = level
                     map_counts[station] = value
+
+                    # [C2]: ML 모델의 level 컬럼 기반 역별 혼잡도 및 예측 인원 적용
 
                 # [C2] 행사 연관 지하철역 혼잡도 색상 및 툴팁 적용
                 for row in stn_rows:
@@ -559,6 +575,19 @@ with main:
                                  for n, (c, *_r) in CAT_STYLE.items() if n != "전체")
                 st.markdown(f'<div class="evx-legend">{legend}<span><i class="st"></i>연관 지하철역</span></div>',
                             unsafe_allow_html=True)
+
+                # [C2]: 새로운 혼잡 단계별 지도 범례 추가
+                congestion_legend = "".join(
+                    f'<span><i style="background:{color}"></i>{level}</span>'
+                    for level, color in subway_map.CONGESTION_COLORS.items()
+                )
+
+                st.markdown(
+                    f'<div class="evx-legend"><b>예상 혼잡도</b>{congestion_legend}</div>',
+                    unsafe_allow_html=True
+                )
+                # [C2]: 새로운 혼잡 단계별 지도 범례 추가
+                
                 if status == "pending":
                     st.markdown(f'<div class="evx-mapnote">{mi("cloud_sync")}행사 데이터 연동 예정 — 연결되면 행사 위치가 지도에 표시됩니다</div>',
                                 unsafe_allow_html=True)

@@ -17,9 +17,13 @@ import streamlit as st
 import services.data as data_service
 from components import subway_map
 from components import linemap  # 홈 노선도 (SVG). 지리 지도(subway_map)는 행사 안내 화면용으로 유지  # [C2] 지하철 노선도 → area_map
-from components.charts import congestion_bar  # [C2] 혼잡도 그래프 → area_chart
-from services.data import (LEVELS, congestion_level, get_station_info, get_stations, get_today_event, get_weather,
+
+# [C2]: 새로운 혼잡 단계별 색상 매핑 불러오기 및 기존 혼잡도 계산 함수 제거
+from components.charts import congestion_bar, CONGESTION_COLORS
+from services.data import (get_station_info, get_stations, get_today_event, get_weather,
                            load_ridership, summarize)
+# [C2]: 새로운 혼잡 단계별 색상 매핑 불러오기 및 기존 혼잡도 계산 함수 제거
+
 from utils import chat_panel
 from utils.ui import shell
 
@@ -166,8 +170,21 @@ s = summarize(df, event)
 weather = get_weather(station)
 now_hour = datetime.now(KST).hour
 is_today = target_date == datetime.now(KST).date()
-now_val = float(df.loc[df["hour"] == now_hour, "predicted"].iloc[0])
-now_level, now_color = congestion_level(now_val)
+
+# [C2]: 현재 시간대의 ML 혼잡 단계 및 색상 적용
+now_level = "데이터 없음"
+
+if "level" in df.columns:
+    now_row = df.loc[df["hour"] == now_hour, "level"]
+
+    if not now_row.empty:
+        level = now_row.iloc[0]
+
+        if pd.notna(level) and level in CONGESTION_COLORS:
+            now_level = level
+
+now_color = CONGESTION_COLORS[now_level]
+# [C2]: 현재 시간대의 ML 혼잡 단계 및 색상 적용
 
 
 @st.dialog("지하철역 정보")
@@ -233,27 +250,30 @@ with main:
                             station_event["start_hour"] if station_event else None
                         )
 
-                        # 현재 시간대의 예측 이용객 수 추출
+                        # [C2]: 역별 ML 예측 데이터의 level 컬럼 기반 노선도 혼잡도 적용
+                        # 혼잡 단계 컬럼이 없는 역 제외
+                        if "level" not in station_df.columns:
+                            continue
+
+                        # 현재 시간대의 혼잡 단계 추출
                         row = station_df.loc[
                             station_df["hour"] == now_hour,
-                            "predicted"
+                            "level"
                         ]
 
                         # 해당 시간대 데이터가 없으면 제외
                         if row.empty:
                             continue
 
-                        value = float(row.iloc[0])
+                        level = row.iloc[0]
 
-                        # 유효하지 않은 데이터 제외
-                        if not math.isfinite(value) or value < 0:
-                            continue
-
-                        # 예측 이용객 수를 혼잡도 등급으로 변환
-                        level, color = congestion_level(value)
+                        # 유효하지 않은 혼잡 단계 처리
+                        if pd.isna(level) or level not in CONGESTION_COLORS:
+                            level = "데이터 없음"
 
                         # 역 고유 ID별 혼잡도 저장
                         map_levels[map_station["id"]] = level
+                        # [C2]: 역별 ML 예측 데이터의 level 컬럼 기반 노선도 혼잡도 적용
 
                     # 노선도에 혼잡도 데이터 전달
                     linemap.render(
@@ -325,9 +345,14 @@ with main:
                          f'{now_level}</span></div>')
 
             # ---------- 3행: 혼잡 단계 안내 ----------
+            # [C2]: 새로운 혼잡 단계 명칭 및 색상 기반 안내 범례 적용
             with box("area_levels", "혼잡 단계 안내"):
-                dots = "".join(f'<span><i style="background:{c}"></i>{n}</span>' for n, _, c in LEVELS)
+                dots = "".join(
+                    f'<span><i style="background:{c}"></i>{n}</span>'
+                    for n, c in CONGESTION_COLORS.items()
+                )
                 html(f'<div class="v-levels">{dots}</div>')
+            # [C2]: 새로운 혼잡 단계 명칭 및 색상 기반 안내 범례 적용
 
     if chat_open:
         with chat:
