@@ -4,6 +4,10 @@ Part 1: 실서비스용 서울시설공단 행사 데이터 수집
 """
 
 import time
+from collections import OrderedDict
+from concurrent.futures import Future
+from copy import deepcopy
+from threading import Lock
 import requests
 import pandas as pd
 
@@ -12,9 +16,9 @@ from urllib.parse import urljoin
 
 
 if __package__:
-    from ._live_event_collection import date_bounds
+    from ._live_event_collection import _CACHE_TTL, date_bounds
 else:
-    from _live_event_collection import date_bounds
+    from _live_event_collection import _CACHE_TTL, date_bounds
 
 
 BASE_URL = "https://www.sisul.or.kr"
@@ -25,6 +29,12 @@ DETAIL_URL = (
 
 USER_AGENT = "FLOWAI-Educational-Research/1.0"
 REQUEST_DELAY = 2
+_MAX_CACHE_ENTRIES = 512
+_raw_cache = OrderedDict()
+_in_flight = {}
+_cache_lock = Lock()
+_request_lock = Lock()
+_last_request_end = None
 
 VENUES = {
     "skydome": "고척스카이돔",
@@ -44,17 +54,30 @@ COLUMNS = [
 ]
 
 
+class SisulCollectionError(RuntimeError):
+    def __init__(self, failed_requests):
+        super().__init__(f"서울시설공단 수집 실패: {len(failed_requests)}개 날짜·시설")
+        self.failed_requests = failed_requests
+
+
 def fetch_page(session, params):
     """행사 상세 페이지 요청"""
 
-    time.sleep(REQUEST_DELAY)
-
-    response = session.get(
-        DETAIL_URL,
-        params=params,
-        timeout=20,
-        allow_redirects=False
-    )
+    global _last_request_end
+    with _request_lock:
+        if _last_request_end is not None:
+            delay = REQUEST_DELAY - (time.monotonic() - _last_request_end)
+            if delay > 0:
+                time.sleep(delay)
+        try:
+            response = session.get(
+                DETAIL_URL,
+                params=params,
+                timeout=20,
+                allow_redirects=False
+            )
+        finally:
+            _last_request_end = time.monotonic()
 
     if response.status_code in [403, 429]:
         raise RuntimeError(
@@ -92,7 +115,16 @@ def get_event_details(
         "html.parser"
     )
 
-    sections = soup.select("#event_list .con")
+    event_list = soup.select_one("#event_list")
+    if event_list is None:
+        raise ValueError("서울시설공단 응답에 일정 목록이 없습니다.")
+
+    sections = event_list.select(".con")
+    if not sections:
+        message = event_list.get_text(" ", strip=True)
+        if "일정이 없습니다" in message or (not message and event_list.find() is None):
+            return []
+        raise ValueError("서울시설공단 일정 목록 형식이 올바르지 않습니다.")
 
     results = []
 
@@ -105,8 +137,9 @@ def get_event_details(
             if title_tag else ""
         )
 
-        # 행사 없음 안내 문구 제외
-        if not title or "일정이 없습니다" in title:
+        if not title:
+            raise ValueError("서울시설공단 일정 제목이 없습니다.")
+        if "일정이 없습니다" in title:
             continue
 
         body_tag = section.find(
@@ -147,8 +180,42 @@ def get_event_details(
     return results
 
 
-def collect_sisul_events(start_date, end_date=None):
-    """지정 기간의 서울시설공단 행사 후보 수집"""
+def _cached_event_details(session, venue_code, venue_name, date):
+    key = (date.date(), venue_code)
+    with _cache_lock:
+        now = time.monotonic()
+        while _raw_cache and now - next(iter(_raw_cache.values()))[0] >= _CACHE_TTL:
+            _raw_cache.popitem(last=False)
+        if key in _raw_cache:
+            return deepcopy(_raw_cache[key][1])
+        pending = _in_flight.get(key)
+        if pending is None:
+            pending = _in_flight[key] = Future()
+            collect = True
+        else:
+            collect = False
+
+    if not collect:
+        return deepcopy(pending.result())
+
+    try:
+        events = get_event_details(session, venue_code, venue_name, date)
+        with _cache_lock:
+            _raw_cache[key] = (time.monotonic(), events)
+            if len(_raw_cache) > _MAX_CACHE_ENTRIES:
+                _raw_cache.popitem(last=False)
+        pending.set_result(events)
+    except BaseException as error:
+        pending.set_exception(error)
+        raise
+    finally:
+        with _cache_lock:
+            del _in_flight[key]
+    return deepcopy(events)
+
+
+def collect_sisul_events(start_date, end_date=None, *, allow_partial=False):
+    """수집 실패 시 예외를 발생시킨다. 부분 허용 시 누락 키는 attrs에 담는다."""
 
     start_date, end_date = date_bounds(start_date, end_date)
 
@@ -156,6 +223,8 @@ def collect_sisul_events(start_date, end_date=None):
     print(f"요청 날짜 범위: {start_date:%Y-%m-%d} ~ {end_date:%Y-%m-%d}")
     print(f"실제 수집 범위: {start_date:%Y-%m-%d} ~ {end_date:%Y-%m-%d} (일별·시설별 조회)")
     all_events = []
+    failed_requests = []
+    first_error = None
 
     dates = pd.date_range(
         start_date,
@@ -174,16 +243,26 @@ def collect_sisul_events(start_date, end_date=None):
 
             for venue_code, venue_name in VENUES.items():
 
-                events = get_event_details(
-                    session,
-                    venue_code,
-                    venue_name,
-                    date
-                )
+                try:
+                    events = _cached_event_details(session, venue_code, venue_name, date)
+                except Exception as error:
+                    if not allow_partial:
+                        raise
+                    failed_requests.append({
+                        "query_date": date.strftime("%Y-%m-%d"),
+                        "venue_code": venue_code,
+                        "error": type(error).__name__,
+                    })
+                    if first_error is None:
+                        first_error = error
+                    continue
 
                 print(f"    {venue_name}: {len(events)}건")
 
                 all_events.extend(events)
+
+    if failed_requests and len(failed_requests) == len(dates) * len(VENUES):
+        raise SisulCollectionError(failed_requests) from first_error
 
     df = pd.DataFrame(
         all_events,
@@ -202,7 +281,10 @@ def collect_sisul_events(start_date, end_date=None):
     )
 
     print(f"중복 제거 후: {len(df)}건")
-    return df.reset_index(drop=True)
+    result = df.reset_index(drop=True)
+    if failed_requests:
+        result.attrs["failed_requests"] = failed_requests
+    return result
 
 
 # 단독 실행 테스트
