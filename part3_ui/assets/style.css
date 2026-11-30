@@ -190,7 +190,7 @@ header[data-testid="stHeader"], [data-testid="stSidebar"], [data-testid="stSideb
 .st-key-area_station, .st-key-area_weather { height: 196px !important; }
 .st-key-area_weather { justify-content: flex-start; }
 .st-key-area_event  { height: 84px !important; }
-.st-key-area_chart  { height: calc(max(610px, calc(100vh - 344px)) - 426px) !important; }
+.st-key-area_chart { height: auto !important; min-height: 380px !important; }
 .st-key-area_arrive, .st-key-area_return { height: 110px !important; }
 .st-key-area_map    { height: max(610px, calc(100vh - 344px)) !important; }  /* = 오른쪽 합계 (196+84+혼잡도+110+간격36) */
 .st-key-area_guide, .st-key-area_tip { height: 140px !important; }
@@ -199,7 +199,8 @@ header[data-testid="stHeader"], [data-testid="stSidebar"], [data-testid="stSideb
 /* 작은 화면(컬럼이 세로로 쌓일 때): 높이 고정 해제 */
 @media (max-width: 640px) {
   [class*="st-key-area_"] { height: auto !important; min-height: 90px !important; }
-  .st-key-area_map, .st-key-area_chart { min-height: 260px !important; }
+  .st-key-area_map { min-height: 260px !important; }
+  .st-key-area_chart { min-height: 380px !important; }
 }
 
 /* ---------- 행사 정보 화면 ---------- */
