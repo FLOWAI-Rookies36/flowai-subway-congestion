@@ -5,9 +5,10 @@ from collections import Counter
 
 import pandas as pd
 
+# 행사 전 도착·종료 후 귀가 영향의 가정값 (시간)
 BEFORE_HOURS = 1
 AFTER_HOURS = 1
-# 실제 소요시간이 아니라 종료시간 결측 시 사용하는 초기 가정 (분)
+# 종료 시각이 없을 때 적용할 유형별 소요시간 가정값 (분)
 DEFAULT_MINUTES = {'스포츠': 180, '콘서트': 150, '축제': 180, '기타': 120}
 # 같은 시간대에 유형이 겹칠 때 사용하는 임시 우선순위
 TYPE_PRIORITY = ['스포츠', '콘서트', '축제', '기타']
@@ -66,6 +67,7 @@ def weekly_schedule(raw):
 
 
 def estimated_minutes(row):
+    """종료 시각이 없을 때 행사 유형과 이름으로 소요시간을 추정한다."""
     kind = row['event_type']
     name = text(row['event_name'])
     if kind == '스포츠' and re.search(r'축구|K리그|WK리그|코리아컵|FC서울|월드컵|배구|V리그|EOU컵|아이콘 매치|토트넘', name, re.I):
@@ -148,6 +150,7 @@ def generate_live_features(events, start_date, end_date=None):
             begin, finish, estimated = _session_bounds(row, date, start, end, overnight)
             if finish <= begin or finish - begin > pd.Timedelta(days=1):
                 continue
+            # 전·후 영향 시간까지 확장하되 조회 범위로 제한
             # 시간 구간 [시작, 종료): 종료가 정각이면 해당 정각부터는 제외
             left = max(begin - pd.Timedelta(hours=BEFORE_HOURS), window_start)
             right = min(finish + pd.Timedelta(hours=AFTER_HOURS), window_end)
@@ -192,7 +195,7 @@ def generate_live_features(events, start_date, end_date=None):
     if expanded.empty:
         result = pd.DataFrame(columns=cols)
     else:
-        # 여러 행사/회차가 겹쳐도 동일 역·날짜·시간은 한 행만 생성
+        # 역·날짜·시간대별 대표 유형은 TYPE_PRIORITY의 첫 일치 유형으로 결정
         expanded['priority'] = expanded['event_type'].map({v: i for i, v in enumerate(TYPE_PRIORITY)})
         result = expanded.sort_values(keys + ['priority']).drop_duplicates(keys).copy()
         result['has_event'] = 1
@@ -228,7 +231,7 @@ def generate_live_features(events, start_date, end_date=None):
             target: (source, lambda v: json.dumps(v.tolist(), ensure_ascii=False))
             for target, source in trace_map.items()
         }).reset_index()
-        # 단계별 여부는 모든 회차를 대상으로 하나라도 해당하면 1.
+        # 지속시간은 최댓값, 영향 단계·종료 추정 여부는 한 회차라도 해당하면 1
         phases = expanded.groupby(keys)[phase_cols].max().reset_index()
         result = result.drop(columns=phase_cols).merge(
             details, on=keys, how='left', validate='one_to_one'
@@ -249,7 +252,12 @@ def generate_live_features(events, start_date, end_date=None):
 
 
 def load_live_features(start_date, end_date=None, *, data_dir=None):
-    """Collect live events and generate features for the requested dates."""
+    """요청 기간(양 끝 포함, 종료일 생략 시 하루)의 행사를 수집·전처리한다.
+
+    성공한 출처를 통합·역 매핑해 24개 컬럼의 피처 DataFrame을 반환한다.
+    attrs["source_statuses"]에 출처별 상태와 성공 시 행사 건수·만료 캐시 사용 여부를 담는다.
+    전체 실패 시 LiveEventCollectionError가 발생한다.
+    """
     if __package__:
         from ._live_event_collection import date_bounds
         from .live_event_integration import load_live_events
@@ -258,15 +266,15 @@ def load_live_features(start_date, end_date=None, *, data_dir=None):
         from live_event_integration import load_live_events
 
     start, end = date_bounds(start_date, end_date)
-    # Include overnight sessions and the next day's pre-event hours.
-    day = pd.Timedelta(days=1)
-    events = load_live_events(start - day, end + day, data_dir=data_dir)
+    events = load_live_events(start, end, data_dir=data_dir)
     features = generate_live_features(events, start, end)
     features.attrs["source_statuses"] = events.attrs["source_statuses"]
     return features
 
 
 if __name__ == '__main__':
-    target = input('조회 날짜(YYYY-MM-DD): ').strip()
-    features = load_live_features(target)
+    target = input('조회 날짜 또는 기간(YYYY-MM-DD 또는 YYYY-MM-DD~YYYY-MM-DD): ')
+    # 단일 날짜 입력은 종료일 생략
+    start, separator, end = target.partition('~')
+    features = load_live_features(start.strip(), end.strip() if separator else None)
     print(features.to_string(index=False))
