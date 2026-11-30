@@ -60,7 +60,17 @@ def to_map_id(name: str, lines: list[str] | None = None) -> str | None:
     return cands[0]["id"]
 
 
-def render(selected: str | None, view: str, nonce: int, key: str, on_change=None):
+def render(selected: str | None, view: str, nonce: int, key: str, on_change=None, levels=None):
     """selected: 노선도 역 ID · view: "all"|"station" · nonce: 바뀔 때만 시점 이동
+    levels: 역 ID별 혼잡도 데이터
     반환값(= st.session_state[key]): {type: "select"|"info", id, name, lines, seq} 또는 None"""
-    return _component(selected=selected, view=view, nonce=nonce, key=key, default=None, on_change=on_change)
+
+    return _component(
+        selected=selected,
+        view=view,
+        nonce=nonce,
+        key=key,
+        default=None,
+        on_change=on_change,
+        levels=levels or {}
+    )

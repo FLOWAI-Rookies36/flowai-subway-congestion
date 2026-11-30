@@ -33,13 +33,236 @@ def title(icon: str, text: str) -> str:
 
 
 def compare_chart(df):
-    """평소 vs 예측 선 그래프 (C2가 교체 가능)"""
+    """평소 대비 예측 혼잡도 비교 그래프"""
+
     fig = go.Figure()
-    fig.add_scatter(x=df["hour"], y=df["normal"], name="평소", mode="lines", line=dict(color="#9aa8a2", dash="dash"))
-    fig.add_scatter(x=df["hour"], y=df["predicted"], name="예측", mode="lines+markers", line=dict(color="#27ae6a"))
-    fig.update_layout(height=None, margin=dict(l=4, r=4, t=4, b=4), paper_bgcolor="rgba(0,0,0,0)",
-                      plot_bgcolor="rgba(0,0,0,0)", font=FONT, legend=dict(orientation="h", y=1.15, x=0),
-                      xaxis=dict(ticksuffix="시", showgrid=False), yaxis=dict(gridcolor="#edf1ef"))
+
+    # 1. 데이터 복사
+    df = df.copy()
+
+    # 2. 혼잡 단계 및 마커 색상 계산
+    df["level"] = df["predicted"].apply(
+        lambda v: congestion_level(v)[0]
+    )
+
+    df["color"] = df["predicted"].apply(
+        lambda v: congestion_level(v)[1]
+    )
+
+    # 3. 증가량 및 증가율 계산
+    df["increase"] = df["predicted"] - df["normal"]
+
+    df["rate_text"] = [
+        f"{(predicted - normal) / normal * 100:+.1f}%"
+        if normal > 0
+        else "계산 불가"
+
+        for normal, predicted in zip(
+            df["normal"],
+            df["predicted"]
+        )
+    ]
+
+    # 4. 평소 이용객 선 그래프
+    fig.add_scatter(
+        x=df["hour"],
+        y=df["normal"],
+        name="평소",
+        mode="lines",
+
+        line=dict(
+            color="#94a3b8",
+            width=2,
+            dash="dash"
+        ),
+
+        hoverinfo="skip"
+    )
+
+    # 5. 예측 이용객 선 그래프
+    fig.add_scatter(
+        x=df["hour"],
+        y=df["predicted"],
+        name="예측",
+        mode="lines+markers",
+
+        line=dict(
+            color="#27ae6a",
+            width=3
+        ),
+
+        marker=dict(
+            size=8,
+            color=df["color"].tolist(),
+
+            line=dict(
+                color="white",
+                width=1
+            )
+        ),
+
+        # 평소와 예측 사이 음영
+        fill="tonexty",
+        fillcolor="rgba(39,174,106,0.15)",
+
+        # 마커 기준 정보창 표시
+        hoveron="points",
+
+        customdata=df[
+            [
+                "level",
+                "normal",
+                "increase",
+                "rate_text"
+            ]
+        ].to_numpy(),
+
+        hovertemplate=(
+            "<b>%{x}시 · %{customdata[0]}</b><br>"
+            "평소 이용객: %{customdata[1]:,.0f}명<br>"
+            "예측 이용객: %{y:,.0f}명<br>"
+            "증감: %{customdata[2]:+,.0f}명 "
+            "(%{customdata[3]})"
+            "<extra></extra>"
+        )
+    )
+
+    # 6. 최대 혼잡 시간 계산
+    peak = df.loc[df["predicted"].idxmax()]
+
+    peak_hour = int(peak["hour"])
+    peak_value = float(peak["predicted"])
+
+    # 말풍선 좌우 위치 조절
+    if peak_hour >= 18:
+        peak_ax = -65
+    elif peak_hour <= 5:
+        peak_ax = 65
+    else:
+        peak_ax = 0
+
+    # 7. 최대 혼잡 시간 말풍선 추가
+    fig.add_annotation(
+        x=peak_hour,
+        y=peak_value,
+
+        text=(
+            f"<b>최대 혼잡 {peak_hour}시</b>"
+            f"<br>{peak_value:,.0f}명"
+        ),
+
+        showarrow=True,
+        arrowhead=2,
+        arrowsize=1,
+        arrowwidth=1.5,
+        arrowcolor="#ef4444",
+
+        ax=peak_ax,
+        ay=-35,
+
+        # 빨간색 말풍선
+        bgcolor="#ef4444",
+        bordercolor="#ef4444",
+        borderwidth=1,
+        borderpad=5,
+
+        # 흰색 글씨
+        font=dict(
+            color="white",
+            size=15
+        ),
+
+        align="center",
+
+        # 마우스 오버 방해 방지
+        captureevents=False
+    )
+
+    # 8. Y축 여유 공간 계산
+    max_value = max(
+        df["normal"].max(),
+        df["predicted"].max(),
+        1
+    )
+
+    # 기존 하단 여유 공간 유지
+    y_min = -max_value * 0.25
+
+    # 최대 혼잡 말풍선을 위한 상단 공간 확대
+    y_max = max_value * 1.8
+
+    # Y축 눈금 간격 자동 설정
+    tick_step = max(
+        500,
+        int(max_value / 4 / 500) * 500
+    )
+
+    # 0 이상의 눈금만 표시
+    y_ticks = list(
+        range(0, int(y_max) + 1, tick_step)
+    )
+
+    # 9. 그래프 디자인 설정
+    fig.update_layout(
+        height=None,
+
+        margin=dict(
+            l=4,
+            r=4,
+            t=4,
+            b=25
+        ),
+
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+
+        font=FONT,
+
+        legend=dict(
+            orientation="h",
+            y=1.15,
+            x=0
+        ),
+
+        # 마커 기준 정보창 표시
+        hovermode="closest",
+        hoverdistance=5,
+
+        hoverlabel=dict(
+            bgcolor="#1f2937",
+            bordercolor="#1f2937",
+            align="left",
+
+            font=dict(
+                color="white",
+                size=12
+            )
+        ),
+
+        xaxis=dict(
+            ticksuffix="시",
+            dtick=3,
+            showgrid=False,
+            showspikes=False
+        ),
+
+        yaxis=dict(
+            gridcolor="#edf1ef",
+            tickformat=",.0f",
+
+            range=[y_min, y_max],
+
+            tickmode="array",
+            tickvals=y_ticks,
+
+            showspikes=False,
+
+            zeroline=True,
+            zerolinecolor="#d1d5db",
+            zerolinewidth=1
+        )
+    )
+
     return fig
 
 

@@ -43,11 +43,29 @@ LINE_COLORS = {
     "인천1호선": "#7CA8D5", "인천2호선": "#ED8B00",
 }
 
+# [C2] 혼잡도 등급별 색상---
+CONGESTION_COLORS = {
+    "여유": "#22c55e",
+    "보통": "#facc15",
+    "혼잡": "#fb923c",
+    "매우 혼잡": "#ef4444",
+    "데이터 없음": "#d1d5db"
+}
+# [C2] 혼잡도 등급별 색상----
 
 def _rgb(hex_color: str) -> list[int]:
     h = hex_color.lstrip("#")
     return [int(h[i:i + 2], 16) for i in (0, 2, 4)]
 
+# [C2] 혼잡도 등급을 Pydeck 색상으로 변환----
+def congestion_color(level: str | None) -> list[int]:
+    hex_color = CONGESTION_COLORS.get(
+        level,
+        CONGESTION_COLORS["데이터 없음"]
+    )
+
+    return _rgb(hex_color) + [255]
+# [C2] 혼잡도 등급을 Pydeck 색상으로 변환----
 
 @st.cache_data
 def load_network() -> pd.DataFrame:
@@ -92,6 +110,23 @@ def load_stations() -> pd.DataFrame:
     raw["pos"] = raw.apply(lambda r: [float(r["lon"]), float(r["lat"])], axis=1)
     return raw[["name", "sub", "pos", "station", "lat", "lon"]]
 
+# [C2] 지하철역별 혼잡도 데이터 및 색상 적용-----
+def load_congestion_stations(levels: dict | None = None) -> pd.DataFrame:
+
+    # 기존 지하철역 데이터 불러오기
+    df = load_stations().copy()
+
+    # 혼잡도 데이터가 없으면 빈 딕셔너리 사용
+    levels = levels or {}
+
+    # 역별 혼잡도 등급 추가
+    df["level"] = df["station"].map(levels).fillna("데이터 없음")
+
+    # 혼잡도 등급에 따른 RGBA 색상 추가
+    df["color"] = df["level"].apply(congestion_color)
+
+    return df
+# [C2] 지하철역별 혼잡도 데이터 및 색상 적용-----
 
 @st.cache_data
 def _station_points() -> pd.DataFrame:
@@ -209,8 +244,14 @@ def selected_layers(sel: dict) -> list[pdk.Layer]:
                                 pickable=False))
     return layers
 
-
-def subway_deck(focus: tuple[float, float] | None = None, selected: dict | None = None) -> pdk.Deck:
+# C2 levels 인자 추가---
+def subway_deck(
+    focus: tuple[float, float] | None = None,
+    selected: dict | None = None,
+    levels: dict | None = None
+) -> pdk.Deck:
+# C2 levels 인자 추가---
+    
     layer = pdk.Layer(
         "PathLayer", load_network(), id="subway_lines",
         # 주의: pydeck 은 문자열 값을 '컬럼 표현식(@@=)'으로 바꾸므로 width_units="pixels" 같은 문자열 옵션을 쓰지 않는다
@@ -219,13 +260,22 @@ def subway_deck(focus: tuple[float, float] | None = None, selected: dict | None 
         get_path="path", get_color="color", get_width=1, width_min_pixels=3, width_max_pixels=3,
         opacity=0.9, cap_rounded=True, joint_rounded=True, pickable=True, auto_highlight=True,
     )
+    
     # 역 위치 점: 흰 바탕 + 회색 테두리의 작은 점. 반지름을 미터로 주어 축소하면 작게(2.5px), 확대하면 크게(최대 6px)
+    # [C2] 역별 혼잡도 데이터 불러오기----
+    station_df = load_congestion_stations(levels)
+
+    # [C2] 혼잡도 등급별 역 위치 점 표시
     dots = pdk.Layer(
-        "ScatterplotLayer", load_stations(), id="station_dots",
-        get_position="pos", get_radius=90, radius_min_pixels=2.5, radius_max_pixels=6,
-        get_fill_color=[255, 255, 255, 255], stroked=True, get_line_color=[90, 100, 98, 255],
+        "ScatterplotLayer", station_df, id="station_dots",
+        get_position="pos", get_radius=90,
+        radius_min_pixels=2.5, radius_max_pixels=6,
+        get_fill_color="color" if levels is not None else [255, 255, 255, 255],
+        stroked=True, get_line_color=[90, 100, 98, 255],
         line_width_min_pixels=1, pickable=False,
     )
+    # [C2] 혼잡도 등급별 역 위치 점 표시----
+
     # 역 이름 안내: 점보다 넓은 보이지 않는 감지 영역(알파 1/255) → 마우스를 올리면 역 이름·노선 툴팁
     hit = pdk.Layer(
         "ScatterplotLayer", load_stations(), id="station_hit",
@@ -252,10 +302,14 @@ def render(levels: dict | None = None, highlight: str | None = None, height: int
     key 가 바뀌면 지도를 새로 그려 시점을 다시 적용 (같은 key 면 사용자가 옮긴 시점 유지)
     selected={"name","lat","lon","lines"} → 선택 역 핀·팝업·배지 표시
     on_select=콜백 → 역 점(station_hit) · 팝업(sel_popup) 클릭을 받는다. 없으면 클릭 무시(기존 동작)
-    levels 는 추후 기능용(현재 미사용)."""
+    levels: 역 이름별 혼잡도 등급 데이터."""
     if not DATA.exists():
         st.caption("노선 경로 파일(data/subway_routes.geojson)이 없습니다. scripts/build_subway_geojson.py 를 실행하세요.")
-    deck = subway_deck(focus, selected)
+    
+    # C2 levels 인자 추가-------
+    deck = subway_deck(focus, selected, levels=levels)
+    # C2 levels 인자 추가------
+
     if on_select is None:
         st.pydeck_chart(deck, height=height, key=key)
     else:
