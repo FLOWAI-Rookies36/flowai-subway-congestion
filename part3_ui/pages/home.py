@@ -25,20 +25,6 @@ from utils.ui import shell
 
 main = shell()
 
-# 챗봇 열렸을 때 왼쪽 대시보드 영역 배치 (박스 + 영역 이름만)
-WIREFRAME = """
-<div class="fa-wf">
-  <div class="fa-wf-box wf-station">지하철역 정보</div>
-  <div class="fa-wf-box wf-weather">날씨 정보</div>
-  <div class="fa-wf-box wf-event">행사 정보</div>
-  <div class="fa-wf-box wf-map">지하철 노선도 영역</div>
-  <div class="fa-wf-box wf-chart">시간대별 혼잡도 예측</div>
-  <div class="fa-wf-box wf-arrive">추천 도착 시간</div>
-  <div class="fa-wf-box wf-return">추천 귀가 시간</div>
-  <div class="fa-wf-box wf-guide">FlōAI 안내 영역</div>
-</div>
-"""
-
 KST = ZoneInfo("Asia/Seoul")
 STATION_INFO = Path(__file__).resolve().parent.parent / "data" / "station_info.csv"  # scripts/build_station_info.py
 
@@ -181,6 +167,120 @@ def station_dialog():
 
 ctx = {"station": station, "date": target_date, "event": event, "df": df, "summary": s}
 
+
+def render_map():
+    with box("area_map", "지하철 노선도 영역"):
+        st.button("전체 노선 보기", key="map_show_all", icon=":material/zoom_out_map:",
+                  on_click=_redraw_map, args=("all",))
+        if ss.get("map_sel_name") == station and ss.get("map_sel_id"):
+            map_id = ss.map_sel_id  # 노선도에서 직접 누른 역사 (예: 신촌 2호선 / 경의선 구분)
+        else:
+            map_id = linemap.to_map_id(station, basic["lines"])
+        linemap.render(selected=map_id, view=ss.map_view, nonce=ss.map_nonce,
+                       key="home_linemap", on_change=on_linemap)
+        if ss.get("linemap_notice"):
+            st.toast(ss.pop("linemap_notice"), icon=":material/info:")
+
+def render_station():
+    with st.container(key="area_station"):
+        h1, h2 = st.columns([1, 1.25], vertical_alignment="center", gap="small")
+        h1.markdown('<div class="fa-box-title">지하철역 정보</div>', unsafe_allow_html=True)
+        h2.selectbox("역 선택", stations, key="station", label_visibility="collapsed",
+                     on_change=on_station_change)
+        html(station_card_html(station, basic, now))
+
+def render_weather():
+    with box("area_weather", "날씨 정보"):
+        html(f'<div class="v-row"><span class="v-ic">{weather["icon"]}</span>'
+             f'<span class="v-big">{weather["temp"]}°C</span><span class="v-sub">{weather["desc"]}</span></div>')
+
+def render_event():
+    with box("area_event", "주변 행사 정보"):
+        if event:
+            html(f'<div class="v-event"><b>{event["start"]}</b> {event["title"]}'
+                 f'<span>· {event["venue"]}</span></div>')
+        else:
+            html('<div class="v-event muted">오늘 이 역 주변 예정된 행사가 없습니다</div>')
+
+def render_chart():
+    with box("area_chart", "시간대별 혼잡도 예측"):
+        fig = congestion_bar(df, now_hour if is_today else None)
+        fig.update_layout(height=None, margin=dict(l=4, r=4, t=40, b=4))
+        st.plotly_chart(fig, height="stretch", config={"displayModeBar": False}, key="home_chart")
+
+def render_arrive():
+    with box("area_arrive", "추천 도착 시간"):
+        html(f'<div class="v-big">{s["arrive_hour"]}시 이전</div>'
+             f'<div class="v-sub">혼잡 시작 전에 여유롭게 이동하세요</div>')
+
+def render_return():
+    with box("area_return", "추천 귀가 시간"):
+        if s["return_hour"]:
+            html(f'<div class="v-big">{s["return_hour"]}시 이후</div>'
+                 f'<div class="v-sub">행사 종료 직후 승차 인파를 피하세요</div>')
+        else:
+            html('<div class="v-big">-</div><div class="v-sub">행사 영향 없음</div>')
+
+def render_guide():
+    with box("area_guide", "FlōAI AI 안내 영역"):
+        if event:
+            msg = (f'오늘 {event["start"]} {event["title"]}로 {s["peak_hour"]}시 전후 {station}역 하차 인원이 '
+                   f'평소보다 <b>약 {s["ratio"]:.1f}배</b> 많을 것으로 예상돼요. '
+                   f'<span class="g">{s["arrive_hour"]}시 이전 도착</span>을 추천해요.')
+        else:
+            msg = (f'오늘 {station}역은 평소와 비슷한 수준이에요. '
+                   f'가장 붐비는 시간은 <b>{s["peak_hour"]}시</b>예요.')
+        html(f'<div class="v-guide">{msg}</div>')
+
+def render_tip():
+    with box("area_tip", "오늘의 한마디"):
+        tip = "행사로 저녁 시간대 혼잡이 예상돼요!" if event else "오늘은 평소처럼 이용하셔도 좋아요!"
+        html(f'<div class="v-guide">💡 {tip}</div>'
+             f'<div class="v-sub">지금 {now_hour}시 · <span style="color:{now_color};font-weight:700">'
+             f'{now_level}</span></div>')
+
+def render_levels():
+    with box("area_levels", "혼잡 단계 안내"):
+        dots = "".join(f'<span><i style="background:{c}"></i>{n}</span>' for n, _, c in LEVELS)
+        html(f'<div class="v-levels">{dots}</div>')
+
+
+def render_info_top():
+    c1, c2 = st.columns(2, gap="small")
+    with c1:
+        render_station()
+    with c2:
+        render_weather()
+
+
+def render_times():
+    c3, c4 = st.columns(2, gap="small")
+    with c3:
+        render_arrive()
+    with c4:
+        render_return()
+
+
+# 챗봇이 열린 화면에만 적용한다. 일반 대시보드의 CSS는 유지한다.
+CHAT_DASH_STYLE = """
+<style>
+.st-key-dash_chat [data-testid="stVerticalBlock"],
+.st-key-dash_chat [data-testid="stHorizontalBlock"] { gap: 12px; }
+.st-key-dash_chat .st-key-area_station,
+.st-key-dash_chat .st-key-area_weather { height: auto !important; min-height: 196px; }
+.st-key-dash_chat .st-key-area_event,
+.st-key-dash_chat .st-key-area_arrive,
+.st-key-dash_chat .st-key-area_return,
+.st-key-dash_chat .st-key-area_guide,
+.st-key-dash_chat .st-key-area_tip,
+.st-key-dash_chat .st-key-area_levels { height: auto !important; }
+.st-key-dash_chat .st-key-area_map { height: 420px !important; }
+.st-key-dash_chat .st-key-area_map iframe { height: 370px !important; }
+.st-key-dash_chat .st-key-area_chart { height: 300px !important; }
+.st-key-dash_chat .st-key-area_levels { flex-wrap: wrap; gap: 12px !important; }
+</style>
+"""
+
 with main:
     chat_open = st.session_state.chat_open
     if ss.pop("station_dialog", False):
@@ -188,86 +288,33 @@ with main:
     body, chat = st.columns([0.6, 0.4], gap="medium") if chat_open else (st.container(), None)
 
     if chat_open:
-        with body:
-            html(WIREFRAME)
+        with body, st.container(key="dash_chat"):
+            html(CHAT_DASH_STYLE)
+            render_info_top()
+            render_event()
+            render_map()
+            render_chart()
+            render_times()
+            render_guide()
+            render_tip()
+            render_levels()
     else:
-        with body, st.container(key="dash"):  # dash: 메인 대시보드 범위 (간격 CSS 적용 범위)
+        with body, st.container(key="dash"):
             map_col, info_col = st.columns([1, 1.6], gap="small")
-
-            # ---------- 노선도: 오른쪽에서 고른 역 중심으로 이동 / '전체 노선 보기'로 서울 전체 화면 ----------
             with map_col:
-                with box("area_map", "지하철 노선도 영역"):
-                    st.button("전체 노선 보기", key="map_show_all", icon=":material/zoom_out_map:",
-                              on_click=_redraw_map, args=("all",))
-                    if ss.get("map_sel_name") == station and ss.get("map_sel_id"):
-                        map_id = ss.map_sel_id  # 노선도에서 직접 누른 역사 (예: 신촌 2호선 / 경의선 구분)
-                    else:
-                        map_id = linemap.to_map_id(station, basic["lines"])
-                    linemap.render(selected=map_id, view=ss.map_view, nonce=ss.map_nonce,
-                                   key="home_linemap", on_change=on_linemap)
-                    if ss.get("linemap_notice"):
-                        st.toast(ss.pop("linemap_notice"), icon=":material/info:")
-
+                render_map()
             with info_col:
-                c1, c2 = st.columns(2, gap="small")
-                with c1:
-                    with st.container(key="area_station"):
-                        h1, h2 = st.columns([1, 1.25], vertical_alignment="center", gap="small")
-                        h1.markdown('<div class="fa-box-title">지하철역 정보</div>', unsafe_allow_html=True)
-                        h2.selectbox("역 선택", stations, key="station", label_visibility="collapsed",
-                                     on_change=on_station_change)
-                        html(station_card_html(station, basic, now))
-                with c2:
-                    with box("area_weather", "날씨 정보"):
-                        html(f'<div class="v-row"><span class="v-ic">{weather["icon"]}</span>'
-                             f'<span class="v-big">{weather["temp"]}°C</span><span class="v-sub">{weather["desc"]}</span></div>')
-                with box("area_event", "주변 행사 정보"):
-                    if event:
-                        html(f'<div class="v-event"><b>{event["start"]}</b> {event["title"]}'
-                             f'<span>· {event["venue"]}</span></div>')
-                    else:
-                        html('<div class="v-event muted">오늘 이 역 주변 예정된 행사가 없습니다</div>')
-                with box("area_chart", "시간대별 혼잡도 예측"):
-                    fig = congestion_bar(df, now_hour if is_today else None)
-                    fig.update_layout(height=None, margin=dict(l=4, r=4, t=40, b=4))
-                    st.plotly_chart(fig, height="stretch", config={"displayModeBar": False}, key="home_chart")
-                c3, c4 = st.columns(2, gap="small")
-                with c3:
-                    with box("area_arrive", "추천 도착 시간"):
-                        html(f'<div class="v-big">{s["arrive_hour"]}시 이전</div>'
-                             f'<div class="v-sub">혼잡 시작 전에 여유롭게 이동하세요</div>')
-                with c4:
-                    with box("area_return", "추천 귀가 시간"):
-                        if s["return_hour"]:
-                            html(f'<div class="v-big">{s["return_hour"]}시 이후</div>'
-                                 f'<div class="v-sub">행사 종료 직후 승차 인파를 피하세요</div>')
-                        else:
-                            html('<div class="v-big">-</div><div class="v-sub">행사 영향 없음</div>')
-
-            # ---------- 2행: FlōAI AI 안내 | 오늘의 한마디 ----------
+                render_info_top()
+                render_event()
+                render_chart()
+                render_times()
             g1, g2 = st.columns([3, 1], gap="small")
             with g1:
-                with box("area_guide", "FlōAI AI 안내 영역"):
-                    if event:
-                        msg = (f'오늘 {event["start"]} {event["title"]}로 {s["peak_hour"]}시 전후 {station}역 하차 인원이 '
-                               f'평소보다 <b>약 {s["ratio"]:.1f}배</b> 많을 것으로 예상돼요. '
-                               f'<span class="g">{s["arrive_hour"]}시 이전 도착</span>을 추천해요.')
-                    else:
-                        msg = (f'오늘 {station}역은 평소와 비슷한 수준이에요. '
-                               f'가장 붐비는 시간은 <b>{s["peak_hour"]}시</b>예요.')
-                    html(f'<div class="v-guide">{msg}</div>')
+                render_guide()
             with g2:
-                with box("area_tip", "오늘의 한마디"):
-                    tip = "행사로 저녁 시간대 혼잡이 예상돼요!" if event else "오늘은 평소처럼 이용하셔도 좋아요!"
-                    html(f'<div class="v-guide">💡 {tip}</div>'
-                         f'<div class="v-sub">지금 {now_hour}시 · <span style="color:{now_color};font-weight:700">'
-                         f'{now_level}</span></div>')
-
-            # ---------- 3행: 혼잡 단계 안내 ----------
-            with box("area_levels", "혼잡 단계 안내"):
-                dots = "".join(f'<span><i style="background:{c}"></i>{n}</span>' for n, _, c in LEVELS)
-                html(f'<div class="v-levels">{dots}</div>')
+                render_tip()
+            render_levels()
 
     if chat_open:
         with chat:
-            chat_panel.render(ctx)
+            chat_panel.render(ctx, station_info=basic)

@@ -578,3 +578,295 @@ button[kind="primary"] p, button[kind="primary"] [data-testid="stIconMaterial"] 
 .sti-dlg-ev { margin-top:12px; padding:10px 12px; border:1px solid var(--line); border-radius:12px; font-size:13.5px;
   color:var(--text); }
 .sti-dlg-ev span { display:block; font-size:12.5px; color:var(--sub); margin-bottom:2px; }
+
+/* =========================================
+   C1 - FLOWAI AI CHATBOT DESIGN
+   ========================================= */
+.st-key-chatpanel .flow-chat-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #294C46;
+    padding: 15px;
+    border-radius: 12px;
+    color: #FFFFFF;
+}
+.flow-chat-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    font-size: 25px;
+    flex-shrink: 0;
+}
+.flow-chat-brand {
+    color: #FFFFFF;
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+.flow-chat-subtitle {
+    color: #C7DFD1;
+    font-size: 12px;
+    margin-top: 3px;
+}
+/* 환영 화면 */
+.flow-chat-welcome {
+    background: #EAF2EC;
+    border: 1px solid #DCE9DF;
+    border-radius: 15px;
+    padding: 22px 15px;
+    text-align: center;
+    margin: 8px 0 12px;
+}
+.flow-chat-mascot {
+    font-size: 68px;
+    line-height: 1.4;
+    margin-bottom: 5px;
+}
+.flow-chat-greeting {
+    font-size: 23px;
+    font-weight: 800;
+    color: #294C46;
+    margin-bottom: 6px;
+}
+.flow-chat-description {
+    color: #61796B;
+    font-size: 13px;
+    line-height: 1.7;
+}
+/* 현재 선택 역사 */
+.flow-chat-station {
+    background: #FFFFFF;
+    border: 1px solid #B7D3C0;
+    border-left: 5px solid #5FA76D;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+}
+.flow-chat-station-label {
+    color: #71857A;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+.flow-chat-station-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #294C46;
+    font-size: 21px;
+    font-weight: 800;
+}
+.flow-chat-station-dot {
+    width: 14px;
+    height: 14px;
+    border: 4px solid #5FA76D;
+    border-radius: 50%;
+    background: #FFFFFF;
+    display: inline-block;
+}
+.flow-chat-station-date {
+    color: #71857A;
+    font-size: 11px;
+    margin-top: 7px;
+}
+/* 빠른 질문 버튼 */
+.flow-chat-question-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #294C46;
+    margin: 10px 0 6px;
+}
+.st-key-flow_quick_prediction button,
+.st-key-flow_quick_event button,
+.st-key-flow_quick_time button,
+.st-key-flow_quick_route button {
+    min-height: 64px !important;
+    background: #F3F7F4 !important;
+    border: 1px solid #D8E5DB !important;
+    border-radius: 10px !important;
+    color: #294C46 !important;
+    font-weight: 600 !important;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+.st-key-flow_quick_prediction button:hover,
+.st-key-flow_quick_event button:hover,
+.st-key-flow_quick_time button:hover,
+.st-key-flow_quick_route button:hover {
+    background: #E4F0E7 !important;
+    border-color: #5FA76D !important;
+}
+/* AI 메시지 */
+.flow-chat-first-message {
+    background: #EAF2EC;
+    border-radius: 12px;
+    padding: 13px 15px;
+    color: #294C46;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-top: 10px;
+}
+.flow-chat-answer { flex: 1; min-width: 0; }
+.flow-chat-answer-name {
+    color: #39765A;
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+.st-key-chatpanel .fa-msg-bot .bub {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.flow-chat-time {
+    color: #83948B;
+    font-size: 10px;
+    margin-top: 5px;
+}
+.flow-chat-user-time {
+    color: #83948B;
+    font-size: 10px;
+    text-align: right;
+    margin-bottom: 8px;
+}
+/* 하단 안내 */
+.flow-chat-footer {
+    font-size: 10px;
+    text-align: center;
+    color: #84978B;
+    padding: 7px 0;
+}
+
+/* ---------- C1: FLOWAI 챗봇 캐릭터·역사 안내판·헤더 보정 ---------- */
+.st-key-chatpanel .st-key-flow_chat_head {
+    background: #294C46;
+    border-radius: 12px;
+    padding: 8px 10px;
+}
+.st-key-chatpanel .flow-chat-header {
+    background: transparent;
+    padding: 4px;
+    gap: 10px;
+}
+.st-key-chatpanel .flow-chat-header-img {
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
+    border-radius: 10px;
+    background: #fff;
+    flex-shrink: 0;
+}
+.st-key-chatpanel .st-key-flow_chat_head button {
+    background: rgba(255,255,255,.10) !important;
+    border: 1px solid rgba(255,255,255,.25) !important;
+    color: #fff !important;
+    min-height: 36px !important;
+    padding: 4px !important;
+    border-radius: 9px !important;
+}
+.st-key-chatpanel .st-key-flow_chat_head button span { color: #fff !important; }
+.st-key-chatpanel .st-key-flow_chat_head button:hover { background: rgba(255,255,255,.22) !important; }
+.st-key-chatpanel .flow-chat-welcome { padding: 14px 12px; margin: 0 0 8px; }
+.st-key-chatpanel .flow-chat-mascot-img {
+    display: block;
+    width: 120px;
+    height: 110px;
+    object-fit: contain;
+    margin: 0 auto 5px;
+    border-radius: 14px;
+}
+.st-key-chatpanel .flow-chat-station { padding: 12px 14px; margin-bottom: 4px; }
+.st-key-chatpanel .flow-chat-station-name { font-size: 22px; overflow-wrap: anywhere; }
+.st-key-chatpanel .flow-line-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.st-key-chatpanel .flow-line-badge {
+    display: inline-flex; align-items: center;
+    color: #fff; font-size: 12px; font-weight: 700;
+    border-radius: 999px; padding: 5px 10px;
+    text-shadow: 0 1px 2px rgba(0,0,0,.45);
+}
+.st-key-chatpanel .flow-chat-station-date:empty { display: none; }
+.st-key-chatpanel .flow-chat-station-date { margin-top: 5px; }
+.st-key-chatpanel [class*="st-key-flow_quick_"] button {
+    flex-direction: column !important;
+    gap: 4px;
+    min-height: 58px !important;
+    padding: 6px !important;
+}
+.st-key-chatpanel [class*="st-key-flow_quick_"] button [data-testid="stIconMaterial"] { font-size: 21px; }
+.st-key-chatpanel .flow-chat-avatar { width: 34px; height: 34px; object-fit: contain; border-radius: 9px; }
+.st-key-chatpanel .flow-chat-first-message { margin-top: 3px; }
+.st-key-chatpanel .flow-chat-footer { padding: 4px 0; }
+
+/* ---------- C1: FLOWAI 챗봇 최종 UI 보정 (v3) ---------- */
+/* 챗봇 범위만 변경하고 일반 대시보드 및 다른 페이지는 유지한다. */
+.st-key-chatpanel {
+    padding: 16px 18px !important;
+    gap: 10px !important;
+}
+.st-key-chatpanel .st-key-flow_chat_head {
+    padding: 10px 12px;
+    min-height: 76px;
+    justify-content: center;
+}
+.st-key-chatpanel .flow-chat-header-img {
+    background: transparent;
+    border-radius: 0;
+    width: 48px;
+    height: 48px;
+}
+.st-key-chatpanel .flow-chat-brand { font-size: 23px; line-height: 1.25; }
+.st-key-chatpanel .flow-chat-subtitle { font-size: 14px; line-height: 1.4; }
+.st-key-chatpanel .st-key-flow_chat_head button { min-height: 42px !important; }
+/* 스크롤 영역만 화면 높이에 맞춰 확장. 입력창과 하단 안내는 영역 밖에 유지. */
+.st-key-chatpanel .st-key-flow_chat_body,
+.st-key-chatpanel [data-testid="stVerticalBlockBorderWrapper"]:has(> .st-key-flow_chat_body) {
+    height: clamp(430px, calc(100dvh - 330px), 1000px) !important;
+    min-height: 0 !important;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+}
+.st-key-chatpanel .flow-chat-welcome { padding: 15px 12px; }
+.st-key-chatpanel .flow-chat-mascot-img {
+    width: 170px;
+    height: 148px;
+    border-radius: 0;
+    background: transparent;
+    margin: 0 auto 4px;
+}
+.st-key-chatpanel .flow-chat-greeting { font-size: 25px; }
+.st-key-chatpanel .flow-chat-description { font-size: 15px; }
+.st-key-chatpanel .flow-chat-station-label { font-size: 14px; }
+.st-key-chatpanel .flow-chat-station-name { font-size: 24px; }
+.st-key-chatpanel .flow-chat-station-date { font-size: 13px; }
+.st-key-chatpanel .flow-line-badge { font-size: 13px; }
+.st-key-chatpanel .flow-chat-question-title { font-size: 16px; }
+/* Streamlit 버전에 따라 버튼 내부의 아이콘/라벨 래퍼가 다를 수 있다. */
+.st-key-chatpanel [class*="st-key-flow_quick_"] button,
+.st-key-chatpanel [class*="st-key-flow_quick_"] button > div,
+.st-key-chatpanel [class*="st-key-flow_quick_"] button > div > span:has([data-testid="stIconMaterial"]) {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 5px !important;
+}
+.st-key-chatpanel [class*="st-key-flow_quick_"] button { min-height: 78px !important; }
+.st-key-chatpanel [class*="st-key-flow_quick_"] button [data-testid="stIconMaterial"] {
+    font-size: 28px !important;
+    line-height: 1.1 !important;
+    color: #39765A !important;
+}
+.st-key-chatpanel [class*="st-key-flow_quick_"] button p { font-size: 15px !important; }
+.st-key-chatpanel .flow-chat-first-message { font-size: 15px; }
+.st-key-chatpanel .flow-chat-answer-name { font-size: 13px; }
+.st-key-chatpanel .flow-chat-avatar { background: transparent; width: 40px; height: 40px; }
+.st-key-chatpanel .flow-chat-footer { font-size: 12px; }
+.st-key-chatpanel [data-testid="stChatInput"] textarea { font-size: 15px !important; }
+@media (max-width: 700px) {
+    .st-key-chatpanel .st-key-flow_chat_body,
+    .st-key-chatpanel [data-testid="stVerticalBlockBorderWrapper"]:has(> .st-key-flow_chat_body) { height: 650px !important; }
+}
