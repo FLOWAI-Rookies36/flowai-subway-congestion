@@ -33,7 +33,7 @@ get_events(station=None)             -> DataFrame
 load_ridership(station, date, event)  -> DataFrame[hour, normal, predicted]
 summarize(df, event)                 -> dict(peak_hour, ratio, arrive_hour, return_hour)
 get_weather(station)                 -> dict(temp, desc, icon)
-get_real_prediction(station, date)   -> DataFrame[hour, normal, predicted, usual_people, ratio, level]
+get_real_prediction(station, date)   -> DataFrame[hour, normal, predicted, usual_people, ratio, level, event_status]
 """
 
 import hashlib
@@ -602,45 +602,77 @@ def get_real_hourly_traffic(
     )
 
 
+# [A2/A3/C1] Shared event inputs for prediction
+def get_prediction_event_inputs(
+    target_date: date,
+    station: str | None = None
+):
+    from copy import deepcopy
+
+    week_start = target_date - timedelta(days=target_date.weekday())
+    status, snapshot, _ = _weekly_event_jobs().poll(week_start)
+
+    # Do not block UI while collecting event data.
+    if status != "ready":
+        return {}, {}
+
+    _, features = snapshot
+    source_statuses = deepcopy(features.attrs.get("source_statuses", {}))
+    matches = features.loc[
+        (features["date"] == target_date.isoformat())
+        & (features["has_event"] == 1)
+    ]
+
+    if station is not None:
+        selected = to_data_station(station)
+        matches = matches.loc[
+            matches["station"].map(to_data_station) == selected
+        ]
+
+    event_rows = {}
+    for row in matches.to_dict("records"):
+        key = (to_data_station(row["station"]), int(row["hour"]))
+        if key in event_rows:
+            raise ValueError(f"Duplicate event feature: {key}")
+        event_rows[key] = row
+
+    return event_rows, source_statuses
+
+
 # [A3/C1] Actual ML prediction
-# [A1/C1] 역별 평소 중앙값 및 새로운 혼잡 단계 반환
-@st.cache_data(
-    ttl=1800,
-    max_entries=2048,
-    show_spinner=False
-)
 def get_real_prediction(
     station: str,
     target_date: date
 ) -> pd.DataFrame:
-
-    from part1_ml.predictor import predict_congestion
-
-    normal = get_real_hourly_traffic(
-        station,
-        target_date
+    event_rows, source_statuses = get_prediction_event_inputs(
+        target_date, station
+    )
+    return _get_real_prediction_cached(
+        station, target_date, event_rows, source_statuses
     )
 
+
+@st.cache_data(ttl=1800, max_entries=2048, show_spinner=False)
+def _get_real_prediction_cached(
+    station: str,
+    target_date: date,
+    event_rows: dict,
+    source_statuses: dict
+) -> pd.DataFrame:
+    from part1_ml.predictor import predict_congestion
+
+    normal = get_real_hourly_traffic(station, target_date)
     if normal.empty:
-        return pd.DataFrame(
-            columns=[
-                "hour",
-                "normal",
-                "predicted",
-                "usual_people",
-                "ratio",
-                "level"
-            ]
-        )
+        return pd.DataFrame(columns=[
+            "hour", "normal", "predicted", "usual_people",
+            "ratio", "level", "event_status"
+        ])
 
     data_station = to_data_station(station)
-
     records = []
 
     for hour in normal["hour"]:
-
         hour = int(hour)
-
         if 1 <= hour <= 4:
             continue
 
@@ -648,35 +680,23 @@ def get_real_prediction(
             station=data_station,
             date=target_date.isoformat(),
             hour=hour,
-            has_event=False,
-            event_type="없음"
+            event_features=event_rows.get((data_station, hour)),
+            source_statuses=source_statuses
         )
 
-        records.append(
-            {
-                "hour": hour,
-                "predicted": result["expected_people"],
-                "usual_people": result["usual_people"],
-                "ratio": result["ratio"],
-                "level": result["level"]
-            }
-        )
+        records.append({
+            "hour": hour,
+            "predicted": result["expected_people"],
+            "usual_people": result["usual_people"],
+            "ratio": result["ratio"],
+            "level": result["level"],
+            "event_status": result["event_status"]
+        })
 
-    predicted = pd.DataFrame(
-        records,
-        columns=[
-            "hour",
-            "predicted",
-            "usual_people",
-            "ratio",
-            "level"
-        ]
-    )
-
-    return normal.merge(
-        predicted,
-        on="hour"
-    )
+    predicted = pd.DataFrame(records, columns=[
+        "hour", "predicted", "usual_people", "ratio", "level", "event_status"
+    ])
+    return normal.merge(predicted, on="hour")
 
 
 @st.cache_data
