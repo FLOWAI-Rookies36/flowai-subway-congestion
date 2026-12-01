@@ -4,6 +4,7 @@ FLOWAI Assistant 챗봇 패널 UI (C1) — 홈 화면 오른쪽에 열림
 """
 import base64
 import html
+import re
 import time
 from datetime import datetime
 from pathlib import Path
@@ -49,6 +50,34 @@ def find_stations(text: str, limit: int = 2) -> list[str]:
     return ordered[:limit]
 
 
+def md_html(text: str) -> str:
+    """[C1] 에이전트 답변의 기본 마크다운(굵게·목록·링크·줄바꿈)만 안전하게 HTML로 변환 (원문은 먼저 escape)"""
+    out, items = [], []
+
+    def inline(line: str) -> str:
+        line = html.escape(line)
+        line = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", line)
+        return re.sub(r"\[([^\]]+)\]\((https?://[^\s)]+)\)",
+                      r'<a href="\2" target="_blank" rel="noopener noreferrer">\1</a>', line)
+
+    def flush():
+        if items:
+            out.append('<ul class="flow-md-ul">' + "".join(f"<li>{i}</li>" for i in items) + "</ul>")
+            items.clear()
+
+    for raw in str(text or "").strip().splitlines():
+        line = raw.strip()
+        bullet = re.match(r"^[*\-•]\s+(.*)", line)
+        if bullet:
+            items.append(inline(bullet.group(1)))
+            continue
+        flush()
+        if line:
+            out.append(f"<div>{inline(line)}</div>")
+    flush()
+    return "".join(out)
+
+
 def _add(prompt: str, ctx: dict):
     ss = st.session_state
     now = datetime.now().strftime("%H:%M")
@@ -84,6 +113,25 @@ def render_welcome():
         f'<div class="flow-chat-welcome">{_mascot("flow-chat-mascot-img")}'
         '<div class="flow-chat-greeting">안녕하세요!</div>'
         '<div class="flow-chat-description">오늘도 편리한 지하철 이동을 도와드릴게요.</div></div>',
+        unsafe_allow_html=True,
+    )
+
+
+def render_station_bar(ctx: dict, station_info: dict):
+    """[C1] 대화 중에는 선택 역을 한 줄 띠로 작게 표시 (대화 영역 확보)"""
+    station = html.escape(str(ctx["station"]))
+    badges = "".join(
+        f'<span class="flow-line-badge" style="background:{LINE_COLORS.get(line, "#7a8580")};'
+        f'padding:1px 7px;font-size:11px">{html.escape(str(line))}</span>'
+        for line in (station_info.get("lines") or [])
+    )
+    date = html.escape(str(ctx["date"]))
+    st.markdown(
+        '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px 12px;'
+        'margin-bottom:6px;border:1px solid #d9e4dd;border-left:4px solid #5a9e63;border-radius:10px;'
+        'background:#f6faf7;font-size:13px">'
+        f'<b style="font-size:14px">{station}역</b>{badges}'
+        f'<span style="color:#7a8580;margin-left:auto">조회 {date}</span></div>',
         unsafe_allow_html=True,
     )
 
@@ -160,12 +208,13 @@ def render_actions(m: dict, i: int):
 
 def render_messages():
     for i, m in enumerate(st.session_state.messages):
-        content = html.escape(str(m.get("content", "")))
         time = html.escape(str(m.get("time", "")))
         if m["role"] == "user":
+            content = html.escape(str(m.get("content", "")))
             st.markdown(f'<div class="fa-msg-user"><div>{content}</div></div>'
                         f'<div class="flow-chat-user-time">{time}</div>', unsafe_allow_html=True)
         else:
+            content = md_html(m.get("content", ""))
             reco = f'<div class="fa-ok">{html.escape(str(m["reco"]))}</div>' if m.get("reco") else ""
             st.markdown(f'<div class="fa-msg-bot"><div class="av">{_mascot("flow-chat-avatar")}</div>'
                         '<div class="flow-chat-answer"><div class="flow-chat-answer-name">FLOWAI Assistant</div>'
@@ -205,7 +254,9 @@ def render(ctx: dict, station_info: dict | None = None):
                 st.markdown('<div class="flow-chat-first-message"><div class="flow-chat-answer-name">FLOWAI Assistant</div>'
                             f'{station}역을 선택하셨네요! 어떤 교통 정보가 궁금하신가요?</div>', unsafe_allow_html=True)
             else:
-                render_station(ctx, station_info)
+                render_station_bar(ctx, station_info)
+                st.markdown('<style>.flow-md-ul{margin:4px 0 4px 18px;padding:0}'
+                            '.flow-md-ul li{margin:2px 0}</style>', unsafe_allow_html=True)
                 render_messages()
         if prompt := st.chat_input("궁금한 교통 정보를 입력하세요.", key="chat_in"):
             _add(prompt, ctx)
