@@ -20,9 +20,9 @@ from pathlib import Path
 import pandas as pd
 
 if __package__:
-    from .data_loader import get_forecast_weather
+    from .data_loader import get_forecast_weather, get_usual_people
 else:
-    from data_loader import get_forecast_weather
+    from data_loader import get_forecast_weather, get_usual_people
 
 MODEL_PATH = Path(__file__).resolve().parents[1] / "models" / "model.pkl"
 EVENT_SOURCES = ("culture", "stadium", "olympic", "sisul")
@@ -43,14 +43,25 @@ def _model():
 
 
 def level_from_people(expected_people: int, usual_people: int | None = None) -> str:
-    """예상 인원으로 혼잡도를 판정한다. usual_people은 기존 호출 호환용이다."""
-    if expected_people < 2000:
+    """예측 인원과 비행사일 동시간대 중앙값 비율·상하한선을 결합해 4단계 혼잡도를 반환합니다."""
+    if usual_people is None:
+        ratio = 1.0  # 인자 1개만 넘겨 호출해도 에러 없이 절대 상·하한선으로 판정
+    elif usual_people <= 0:
+        ratio = float("inf") if expected_people > 0 else 0.0  # 0으로 나누기 방지
+    else:
+        ratio = expected_people / usual_people
+
+    # 1. 붐빔: 평소 대비 1.6배 이상(최소 3,000명) 또는 절대 상한 15,000명 이상
+    if (ratio >= 1.6 and expected_people >= 3000) or expected_people >= 15000:
+        return "붐빔"
+    # 2. 약간 붐빔: 평소 대비 1.25배 이상(최소 1,800명) 또는 절대 상한 9,000명 이상
+    if (ratio >= 1.25 and expected_people >= 1800) or expected_people >= 9000:
+         return "약간 붐빔"
+    # 3. 여유: 평소 대비 0.85배 미만 또는 절대 하한 1,200명 미만
+    if ratio < 0.85 or expected_people < 1200:
         return "여유"
-    if expected_people < 5000:
-        return "보통"
-    if expected_people < 9000:
-        return "약간 붐빔"
-    return "붐빔"
+    # 4. 보통: 평소 대비 0.85배 ~ 1.25배 미만 (일상적 변동 범위)
+    return "보통"
 
 
 def prepare_event_inputs(event_features, source_statuses):
@@ -102,9 +113,17 @@ def predict_congestion(station, date, hour, has_event=False, event_type="없음"
     }
     predicted = _model().predict(pd.DataFrame([row]))[0]
     people = max(0, round(float(predicted)))
-    return {
-        "station": station, "date": date, "hour": hour,
-        "expected_people": people,
-        "level": level_from_people(people), "is_dummy": False,
-        "event_status": status,
-    }
+    usual_people = get_usual_people(station, date, hour)
+    ratio = round(people / usual_people, 2) if usual_people > 0 else 1.0
+
+    return dict(
+        station=station,
+        date=date,
+        hour=hour,
+        expected_people=people,
+        usual_people=usual_people,
+        ratio=ratio,
+        level=level_from_people(people, usual_people),
+        is_dummy=False,
+        event_status=status,
+    )
