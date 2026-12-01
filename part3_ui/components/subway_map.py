@@ -540,7 +540,11 @@ def subway_deck(
                 "<div><b>{name}</b></div>"
                 "<div style='color:#6b7a76'>{sub}</div>"
                 "<div>{tooltip_level}</div>"
-                "<div>{tooltip_count}</div>"
+
+                # [C2] : 행사 툴팁 일정 줄바꿈 적용
+                "<div style='white-space:pre-line; line-height:1.5;'>"
+                "{tooltip_count}</div>"
+                # [C2] : 행사 툴팁 일정 줄바꿈 적용
             ),
             "style": {
                 "backgroundColor": "#ffffff",

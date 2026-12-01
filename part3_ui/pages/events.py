@@ -196,7 +196,37 @@ with main:
     today = date.today()
 
     @st.dialog("행사 상세 정보", width="large")
-    def detail_dialog(eid: str):
+    def detail_dialog(eid: str | list):
+
+        # [C2] : 통합 행사의 회차별 일정 선택
+        if isinstance(eid, list):
+            options = ALL[ALL["event_id"].isin(eid)].sort_values(
+                ["date", "start"]
+            )
+
+            if options.empty:
+                st.warning("행사 정보를 찾을 수 없습니다.")
+                return
+
+            if len(options) > 1:
+                labels = {
+                    r.event_id: (
+                        f"{r.date:%Y-%m-%d} · "
+                        f"{r.start or '시간 미정'}"
+                    )
+                    for r in options.itertuples()
+                }
+
+                eid = st.selectbox(
+                    "행사 일정 선택",
+                    options["event_id"].tolist(),
+                    format_func=lambda x: labels[x],
+                    key="ev_detail_schedule",
+                )
+            else:
+                eid = options.iloc[0]["event_id"]
+        # [C2] : 통합 행사의 회차별 일정 선택
+
         hit = ALL[ALL["event_id"] == eid]
         if hit.empty:
             st.markdown('<div class="evx-state">행사 정보를 찾을 수 없습니다.</div>', unsafe_allow_html=True)
@@ -372,12 +402,141 @@ with main:
 
             if view == "지도 보기":
                 # ---- 지도 보기: 현재 조건의 전체 행사 (페이지 제한 없음) ----
-                pts = shown[shown["venue_lat"].notna() & shown["venue_lon"].notna()] if not shown.empty else shown
-                venue_rows = [{"pos": [float(r.venue_lon), float(r.venue_lat)], "name": esc(r.event_name),
-                               "sub": f"{esc(r.venue)} · {r.date:%m/%d} {r.start or ''}", "event_id": r.event_id,
-                               "color": subway_map._rgb(cat_style(r.category)[0]) + [235],
-                               "tooltip_level": "", "tooltip_count": ""}
-                              for r in pts.itertuples()] if len(pts) else []
+                # [C2]: 행사 좌표 누락 시 연관 지하철역 좌표 활용
+                pts = shown[
+                    shown["venue_lat"].notna() &
+                    shown["venue_lon"].notna()
+                ] if not shown.empty else shown
+
+                venue_rows = []
+                fallback_count = 0
+
+                for r in shown.itertuples():
+
+                    # 실제 행사 장소 좌표 확인
+                    try:
+                        lat = float(r.venue_lat)
+                        lon = float(r.venue_lon)
+                        valid = (
+                            math.isfinite(lat)
+                            and math.isfinite(lon)
+                            and -90 <= lat <= 90
+                            and -180 <= lon <= 180
+                        )
+                    except (TypeError, ValueError):
+                        valid = False
+
+                    if valid:
+                        position_text = "실제 행사 장소"
+
+                    # 행사 좌표가 없으면 연관 역 좌표 활용
+                    elif r.group_id in G.index:
+                        lat = float(G.at[r.group_id, "lat"])
+                        lon = float(G.at[r.group_id, "lon"])
+
+                        if not math.isfinite(lat) or not math.isfinite(lon):
+                            continue
+
+                        station_name = G.at[r.group_id, "name"]
+                        position_text = f"{station_name}역 기준 표시 (실제 행사 위치 아님)"
+                        fallback_count += 1
+
+                    else:
+                        continue
+
+                    venue_rows.append({
+                        # [C2]: 행사 마커 위치 유형 구분
+                        "pos": [lon, lat],
+                        "is_fallback": not valid,
+                        # [C2]: 행사 마커 위치 유형 구분
+                        
+                        # [C2]: 지도 위 행사명 표시 데이터 추가
+                        "name": esc(r.event_name),
+                        "label": (
+                            str(r.event_name)[:12] + "…"
+                            if len(str(r.event_name)) > 12
+                            else str(r.event_name)
+                        ),
+                        # [C2]: 지도 위 행사명 표시 데이터 추가
+                        "sub": (
+                            f"{esc(r.venue)} · "
+                            f"{r.date:%m/%d} {r.start or ''}"
+                        ),
+                        "event_id": r.event_id,
+
+                        # [C2] : 동일 행사 그룹화에 필요한 데이터 추가
+                        "event_name": str(r.event_name).strip(),
+                        "venue": esc(r.venue).strip(),
+                        "venue_key": str(r.venue).strip(),
+                        "group_id": str(r.group_id),
+                        "event_date": r.date.strftime("%Y-%m-%d"),
+                        "event_time": str(r.start or ""),
+                        # [C2] : 동일 행사 그룹화에 필요한 데이터 추가
+
+                        "color": subway_map._rgb(
+                            cat_style(r.category)[0]
+                        ) + [235],
+                        "tooltip_level": esc(position_text),
+                        "tooltip_count": ""
+                    })
+                # [C2]: 행사 좌표 누락 시 연관 지하철역 좌표 활용
+
+                # [C2] : 동일 행사 마커 그룹화
+                mapped_event_count = len(venue_rows)
+                grouped_events = {}
+
+                for row in venue_rows:
+                    key = (
+                        row["event_name"],
+                        row["venue_key"],
+                        row["group_id"],
+                    )
+
+                    # 장소 정보가 없으면 잘못 통합되지 않도록 개별 유지
+                    if row["venue_key"].lower() in ("", "none", "nan"):
+                        key = (row["event_id"],)
+
+                    if key not in grouped_events:
+                        grouped_events[key] = {
+                            **row,
+                            "event_ids": [],
+                            "schedules": [],
+                        }
+
+                    group = grouped_events[key]
+
+                    if row["event_id"] not in group["event_ids"]:
+                        group["event_ids"].append(row["event_id"])
+                        group["schedules"].append(
+                            f'{row["event_date"]} {row["event_time"]}'
+                        )
+
+                    # 실제 행사 좌표가 존재하면 우선 사용
+                    if group["is_fallback"] and not row["is_fallback"]:
+                        group["pos"] = row["pos"]
+                        group["is_fallback"] = False
+                        group["tooltip_level"] = row["tooltip_level"]
+
+                venue_rows = list(grouped_events.values())
+
+                for row in venue_rows:
+                    row["event_count"] = len(row["event_ids"])
+                    row["schedules"].sort()
+
+                    if row["event_count"] > 1:
+                        row["label"] += f' ({row["event_count"]}회)'
+                        row["sub"] = (
+                            f'{row["venue"]} · '
+                            f'{row["event_count"]}회 일정'
+                        )
+                        # [C2] : 행사 툴팁 회차별 일정 줄바꿈
+                        row["tooltip_count"] = (
+                            "행사 일정\n"
+                            + "\n".join(row["schedules"])
+                        )
+                        # [C2] : 행사 툴팁 회차별 일정 줄바꿈
+                # [C2] : 동일 행사 마커 그룹화
+
                 gids = {g for g in (shown["group_id"].dropna() if not shown.empty else [])}
                 if gsel:
                     gids.add(gsel["group_id"])
@@ -462,6 +621,32 @@ with main:
                     row["tooltip_level"] = f"예상 혼잡도: {level}"
                     row["tooltip_count"] = f"예측 이용 인원: {row['count_text']}"
 
+                # [C2]: 행사 마커와 혼잡도 마커 겹침 방지
+                event_offsets = {}
+
+                for row in venue_rows:
+                    if not row["is_fallback"]:
+                        continue
+
+                    lon, lat = row["pos"]
+                    key = (lon, lat)
+
+                    index = event_offsets.get(key, 0)
+                    event_offsets[key] = index + 1
+
+                    # 같은 역의 여러 행사를 좌우로 분산
+                    offset_lon = (
+                        ((index + 1) // 2)
+                        * 0.0015
+                        * (1 if index % 2 else -1)
+                    )
+
+                    row["pos"] = [
+                        lon + offset_lon,
+                        lat + 0.002
+                    ]
+                # [C2]: 행사 마커와 혼잡도 마커 겹침 방지
+
                 deck = subway_map.subway_deck(focus, levels=map_levels, counts=map_counts)
 
                 # C2 행사 연관 역 레이어 수정-----
@@ -474,14 +659,75 @@ with main:
                                              get_radius=160, radius_min_pixels=7, radius_max_pixels=12,
                                              get_fill_color="color", stroked=True, get_line_color=[255, 255, 255, 255],
                                              line_width_min_pixels=2, pickable=True))
+                
+                # [C2]: 행사명 겹침 방지를 위한 위치 분산 (추가)
+                for idx, row in enumerate(venue_rows):
+                    offsets = [
+                        [0, -20],   # 위쪽
+                        [0, 25],    # 아래쪽
+                        [0, -40],   # 위쪽 두 번째
+                        [0, 45],    # 아래쪽 두 번째
+                    ]
+
+                    row["label_offset"] = offsets[idx % 4]
+
+                # [C2]: 행사 마커 주변에 행사명 표시
+                if venue_rows:
+                    deck.layers.append(
+                        pdk.Layer(
+                            "TextLayer",
+                            data=venue_rows,
+                            id="ev_label",
+                            get_position="pos",
+                            get_text="label",
+
+                            # [C2] : 지도 확대·축소에 따른 행사명 크기 조절
+                            get_size=150,
+                            size_units="'meters'",
+                            size_min_pixels=0,
+                            size_max_pixels=14,
+                            # [C2] : 지도 확대·축소에 따른 행사명 크기 조절
+
+                            get_color=[0, 0, 0, 255],
+                            get_angle=0,
+                            get_text_anchor="'middle'",
+
+                            # 수정: 텍스트 중앙 정렬
+                            get_alignment_baseline="'center'",
+
+                            # 수정: 행사명 위치 분산
+                            get_pixel_offset="label_offset",
+
+                            font_family="'Malgun Gothic'",
+                            character_set="'auto'",
+
+                            # 추가: 행사명 흰색 배경
+                            background=True,
+                            get_background_color=[255, 255, 255, 230],
+                            background_padding=[5, 3, 5, 3],
+
+                            billboard=True,
+                            pickable=False,
+                        )
+                    )
+
                 ss.setdefault("ev_map_n", 0)
                 mkey = f"ev_map_{ss.ev_map_n}"
 
+                # [C2] : 통합 행사 마커 클릭 처리
                 def on_map(k=mkey):
                     objs = ((ss.get(k) or {}).get("selection") or {}).get("objects") or {}
+
                     if objs.get("ev_venue"):
-                        ss.ev_detail = objs["ev_venue"][0]["event_id"]
-                        ss.ev_map_n += 1  # 선택 강조(회색 처리)를 지우기 위해 새로 그림
+                        selected = objs["ev_venue"][0]
+
+                        ss.ev_detail = selected.get(
+                            "event_ids",
+                            [selected["event_id"]]
+                        )
+
+                        ss.ev_map_n += 1
+                # [C2] : 통합 행사 마커 클릭 처리
 
                 # [C2] 혼잡도 예측 기준 안내
                 st.caption(
@@ -504,8 +750,36 @@ with main:
                     f'<span><i style="background:{color}"></i>{level}</span>'
                     for level, color in subway_map.CONGESTION_COLORS.items()
                 )
-                st.markdown(f'<div class="evx-legend"><b>예상 혼잡도</b>{congestion_legend}</div>',
-                            unsafe_allow_html=True)
+                st.markdown(
+                    f'<div class="evx-legend"><b>예상 혼잡도</b>{congestion_legend}</div>',
+                    unsafe_allow_html=True
+                )
+
+                # [C2] : 행사 지도 이용 안내 줄 간격 개선
+                if venue_rows:
+                    notes = [
+                        "행사 마커를 클릭하면 상세 일정과 행사 정보를 확인할 수 있습니다."
+                    ]
+
+                    if any(row["event_count"] > 1 for row in venue_rows):
+                        notes.append(
+                            "행사명 옆 (N회)는 현재 검색 조건에 포함된 동일 행사의 일정 수입니다."
+                        )
+
+                    if any(row["is_fallback"] for row in venue_rows):
+                        notes.append(
+                            "※ 실제 장소 좌표가 없는 행사는 연관 지하철역 주변에 표시됩니다."
+                        )
+
+                    st.markdown(
+                        '<div style="font-size:13px; color:#808080; '
+                        'line-height:1.4; margin:0; padding:0;">'
+                        + "<br>".join(notes)
+                        + "</div>",
+                        unsafe_allow_html=True
+                    )
+                # [C2] : 행사 지도 이용 안내 줄 간격 개선
+
                 if status == "pending":
                     st.markdown(f'<div class="evx-mapnote">{mi("cloud_sync")}행사 데이터 수집 중 — 완료 후 행사 위치가 표시됩니다</div>',
                                 unsafe_allow_html=True)
@@ -515,10 +789,25 @@ with main:
                     st.markdown(f'<div class="evx-mapnote">{mi("search_off")}수집 자료에서 조건에 맞는 행사가 확인되지 않습니다</div>',
                                 unsafe_allow_html=True)
                 else:
-                    miss = len(shown) - len(pts)
-                    st.markdown(f'<div class="evx-mapnote">{mi("place")}행사 {len(pts)}건 표시 · 마커를 누르면 상세 정보'
-                                + (f' · 위치 정보 없는 행사 {miss}건 제외' if miss else "") + "</div>",
-                                unsafe_allow_html=True)
+                    # [C2] : 통합 행사 마커 표시 건수 안내
+                    miss = len(shown) - mapped_event_count
+
+                    fallback_markers = sum(
+                        row["is_fallback"] for row in venue_rows
+                    )
+
+                    st.markdown(
+                        f'<div class="evx-mapnote">{mi("place")}'
+                        f'행사 일정 {mapped_event_count}건'
+                        f' · 통합 마커 {len(venue_rows)}개'
+                        f' · 실제 행사 위치 {len(venue_rows) - fallback_markers}개'
+                        f' · 연관 역 기준 {fallback_markers}개'
+                        + (f' · 위치 정보 없는 행사 {miss}건 제외' if miss else "")
+                        + "</div>",
+                        unsafe_allow_html=True
+                    )
+                    # [C2] : 통합 행사 마커 표시 건수 안내
+                    
             else:
                 # ---- 목록 보기 + 페이지네이션 ----
                 per = ss.ev_per
