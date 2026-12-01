@@ -19,6 +19,11 @@ from __future__ import annotations
 import ast
 import calendar
 import html
+
+# [C2] : SVG 행사 마커 이미지 변환
+import base64
+# [C2] : SVG 행사 마커 이미지 변환
+
 # C2 라이브러리 및 함수 추가-----
 import math
 from datetime import date, timedelta, datetime
@@ -38,6 +43,17 @@ from services.data import to_data_station
 from services.map_prediction import get_map_prediction
 # [C2] 혼잡도 예측 데이터 연동---
 
+# [C2] : 행사 상세 정보 ML 혼잡도 예측 함수 연동
+from services.data import (
+    get_real_prediction,
+    is_supported_station
+)
+# [C2] : 행사 상세 정보 ML 혼잡도 예측 함수 연동
+
+# [C2] : 행사 상세 창 혼잡도 그래프 연동
+from components.charts import congestion_bar
+# [C2] : 행사 상세 창 혼잡도 그래프 연동
+
 from utils import event_feed as F
 from utils.dialogs import log_usage
 from utils.ui import footer, mi, shell
@@ -53,6 +69,48 @@ CAT_STYLE = {  # 분류별 (메인 색 · 아이콘(Material Symbols) · 카드 
     "축제": ("#AD8848", "celebration", "#F4EDDF"),
     "전시·문화": ("#397BA5", "museum", "#E5EFF7"),
 }
+# [C2] : 행사 분류별 지도 마커 아이콘 설정
+EVENT_MAP_ICONS = {
+    "스포츠": '<circle cx="12" cy="12" r="9"/><path d="M6 5 Q15 12 6 19 M18 5 Q9 12 18 19"/>',
+
+    "공연": '<path d="M9 18V5L20 3V16 M9 8L20 6"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="17" cy="16" rx="3" ry="2"/>',
+
+    "축제": '<path d="M3 21L8 8L16 16Z M13 3L12 7 M21 5L17 9 M21 13L18 13"/>',
+
+    "전시·문화": '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="2"/><path d="M3 17L10 11L15 16L18 13L21 16"/>',
+
+    "기타": '<rect x="4" y="6" width="16" height="15" rx="2"/><path d="M8 3V9 M16 3V9 M4 11H20"/>',
+}
+# [C2] : 행사 분류별 지도 마커 아이콘 설정
+
+
+# [C2] : SVG 아이콘을 Pydeck 이미지 데이터로 변환
+def make_event_icon(category):
+    shape = EVENT_MAP_ICONS.get(
+        category, EVENT_MAP_ICONS["기타"]
+    )
+
+    svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg" '
+        'width="48" height="48" viewBox="0 0 24 24" '
+        'fill="none" stroke="white" stroke-width="1.8" '
+        'stroke-linecap="round" stroke-linejoin="round">'
+        f'{shape}</svg>'
+    )
+
+    encoded = base64.b64encode(
+        svg.encode("utf-8")
+    ).decode("ascii")
+
+    return {
+        "url": f"data:image/svg+xml;base64,{encoded}",
+        "width": 48,
+        "height": 48,
+        "anchorX": 24,
+        "anchorY": 24,
+    }
+# [C2] : SVG 아이콘을 Pydeck 이미지 데이터로 변환
+
 NO_CAT = ("#7a8580", "event", "#EEF1F0")
 PER_PAGE = [3, 5, 10]
 # 헤더 그래픽: 도시 스카이라인 · 노선 · 지하철 (직접 그린 단순 도형)
@@ -196,17 +254,629 @@ with main:
     today = date.today()
 
     @st.dialog("행사 상세 정보", width="large")
-    def detail_dialog(eid: str):
+    def detail_dialog(eid: str | list):
+
+        # [C2] : 통합 행사의 회차별 일정 선택
+        if isinstance(eid, list):
+            options = ALL[ALL["event_id"].isin(eid)].sort_values(
+                ["date", "start"]
+            )
+
+            if options.empty:
+                st.warning("행사 정보를 찾을 수 없습니다.")
+                return
+
+            if len(options) > 1:
+                labels = {
+                    r.event_id: (
+                        f"{r.date:%Y-%m-%d} · "
+                        f"{r.start or '시간 미정'}"
+                    )
+                    for r in options.itertuples()
+                }
+
+                eid = st.selectbox(
+                    "행사 일정 선택",
+                    options["event_id"].tolist(),
+                    format_func=lambda x: labels[x],
+                    key="ev_detail_schedule",
+                )
+            else:
+                eid = options.iloc[0]["event_id"]
+        # [C2] : 통합 행사의 회차별 일정 선택
+
         hit = ALL[ALL["event_id"] == eid]
         if hit.empty:
             st.markdown('<div class="evx-state">행사 정보를 찾을 수 없습니다.</div>', unsafe_allow_html=True)
             return
         r = hit.iloc[0]
-        st.markdown(card_html(r, detail=True), unsafe_allow_html=True)
-        if r["description"] and str(r["description"]) != "nan":
-            st.markdown(f'<div class="evx-desc">{esc(r["description"])}</div>', unsafe_allow_html=True)
-        if isinstance(r["detail_url"], str) and r["detail_url"].startswith(("http://", "https://")):
-            st.link_button("행사 출처 페이지", r["detail_url"], icon=":material/open_in_new:")
+
+        # [C2] : 행사 상세 정보 및 혼잡도 그래프 2열 배치
+        detail_left, detail_right = st.columns(
+            [1, 1],
+            gap="large"
+        )
+
+        # 좌측: 기존 행사 상세 정보
+        with detail_left:
+            st.markdown(
+                card_html(r, detail=True),
+                unsafe_allow_html=True
+            )
+
+            if r["description"] and str(r["description"]) != "nan":
+                st.markdown(
+                    f'<div class="evx-desc">{esc(r["description"])}</div>',
+                    unsafe_allow_html=True
+                )
+
+            if isinstance(r["detail_url"], str) and r["detail_url"].startswith(("http://", "https://")):
+                st.link_button(
+                    "행사 출처 페이지",
+                    r["detail_url"],
+                    icon=":material/open_in_new:"
+                )
+
+            # [C2] : 행사 방문 추천 시간 출력 영역 생성
+            recommendation_slot = st.empty()
+            # [C2] : 행사 방문 추천 시간 출력 영역 생성
+
+        # 우측: 행사 시간대별 예상 혼잡도
+        with detail_right:
+            st.markdown("**시간대별 예상 혼잡도**")
+
+            # [C2] : 행사 혼잡도 예측에 필요한 데이터 추출
+
+            # 행사 날짜 및 시간
+            event_date = r["date"]
+            event_start = r["start"]
+            event_end = r["end"]
+
+            # 연관 지하철역 정보 조회
+            station_group = F.group_row(r["group_id"])
+
+            if station_group:
+                station_name = station_group["name"]
+                station_lines = station_group["lines"]
+
+                # ML 예측 모델에서 사용하는 역 이름으로 변환
+                model_station = to_data_station(station_name)
+                
+                # [C2] : 행사 개최일 기준 실제 ML 혼잡도 예측
+
+                # 모델 지원 역사 확인
+                if not is_supported_station(station_name):
+                    st.warning(
+                        "현재 ML 모델이 지원하지 않는 지하철역입니다."
+                    )
+
+                else:
+                    try:
+                        # 행사 개최일의 시간대별 예측 데이터 조회
+                        with st.spinner("혼잡도 예측 데이터를 불러오는 중..."):
+                            prediction_df = get_real_prediction(
+                                station_name,
+                                event_date
+                            )
+
+                        # 기존 모델 혼잡도 등급 기준 유지
+                        valid_levels = [
+                            "여유",
+                            "보통",
+                            "약간 붐빔",
+                            "붐빔"
+                        ]
+
+                        # 유효한 예측 데이터만 추출
+                        prediction_df = prediction_df.loc[
+                            prediction_df["hour"].between(0, 23)
+                            & prediction_df["level"].isin(valid_levels)
+                            & prediction_df["predicted"].map(
+                                lambda v: math.isfinite(v) and v >= 0
+                            )
+                            & prediction_df["normal"].map(
+                                lambda v: math.isfinite(v) and v >= 0
+                            )
+                        ].copy()
+
+                        # 시간대 기준 정렬
+                        prediction_df = prediction_df.sort_values(
+                            "hour"
+                        ).reset_index(drop=True)
+
+                        if prediction_df.empty:
+                            st.info("유효한 혼잡도 예측 데이터가 없습니다.")
+
+                        else:
+                            # [C2] : 행사 상세 창 Plotly 혼잡도 그래프
+
+                            # ML 예측 데이터 연동 확인용
+                            # 기존 데이터프레임 출력에서 그래프 출력으로 변경
+
+                            # [C2] : 행사 전후 2시간 혼잡도 데이터 필터링
+
+                            # 행사 시간을 그래프 시간 좌표로 변환
+                            def to_hour(value):
+                                if not value:
+                                    return None
+
+                                try:
+                                    h, m = map(
+                                        int,
+                                        str(value).split(":")[:2]
+                                    )
+
+                                    if h == 24 and m == 0:
+                                        return 24.0
+
+                                    if not (0 <= h <= 23 and 0 <= m <= 59):
+                                        return None
+
+                                    return h + m / 60
+
+                                except (ValueError, TypeError):
+                                    return None
+
+                            start_hour = to_hour(event_start)
+                            end_hour = to_hour(event_end)
+
+                            # [C2] : 행사 중심 및 전체 시간대 전환 기능
+
+                            # 행사 시간 정보 유효성 확인
+                            has_event_time = (
+                                start_hour is not None
+                                and end_hour is not None
+                                and start_hour < end_hour
+                            )
+
+                            # [C2] : 행사 시간 정보에 따른 그래프 선택 버튼 제어
+
+                            # 그래프 표시 범위 선택
+                            chart_mode = st.segmented_control(
+                                "그래프 표시 범위",
+                                options=(
+                                    [
+                                        "전체 시간대",
+                                        "행사 전후 2시간"
+                                    ]
+                                    if has_event_time
+                                    else ["전체 시간대"]
+                                ),
+                                default=(
+                                    "행사 전후 2시간"
+                                    if has_event_time
+                                    else "전체 시간대"
+                                ),
+                                required=True,
+                                label_visibility="collapsed",
+                                key=f"ev_detail_chart_mode_{eid}"
+                            )
+
+                            # [C2] : 행사 시간 정보에 따른 그래프 선택 버튼 제어
+
+                            # 기본값: 전체 시간대
+                            lo = 0
+                            hi = 23
+
+                            # 행사 시작 2시간 전 ~ 종료 2시간 후
+                            if (
+                                chart_mode == "행사 전후 2시간"
+                                and has_event_time
+                            ):
+                                lo = max(
+                                    0,
+                                    math.floor(start_hour - 2)
+                                )
+
+                                hi = min(
+                                    23,
+                                    math.ceil(end_hour + 2)
+                                )
+
+                            # 선택된 시간대의 예측 데이터 추출
+                            chart_df = prediction_df[
+                                prediction_df["hour"].between(lo, hi)
+                            ].copy()
+
+                            # [C2] : 행사 중심 및 전체 시간대 전환 기능
+
+                            # 해당 시간대 데이터가 없으면 전체 시간대 사용
+                            if chart_df.empty:
+                                chart_df = prediction_df.copy()
+                                lo = 0
+                                hi = 23
+
+                            # [C2] : 행사 전후 2시간 혼잡도 데이터 필터링
+
+                            # 기존 공통 혼잡도 그래프 함수 재사용
+                            fig = congestion_bar(
+                                chart_df,
+                                now_hour=None,
+                                height=300,
+                                compact=False
+                            )
+
+                            # 예측 범례 이름 변경
+                            for trace in fig.data:
+                                if (
+                                    trace.type == "bar"
+                                    and "예측" in str(trace.name)
+                                ):
+                                    trace.name = "기준 예측"
+
+                            # 상세 창 그래프 크기 및 여백 설정
+                            fig.update_layout(
+                                height=300,
+                                margin=dict(
+                                    l=4,
+                                    r=4,
+                                    t=40,
+                                    b=35
+                                ),
+                                paper_bgcolor="rgba(0,0,0,0)",
+                                plot_bgcolor="rgba(0,0,0,0)"
+                            )
+
+                            # [C2] : 행사 시간대 기준 X축 범위 조절
+
+                            # X축 시간대 표시 설정
+                            fig.update_xaxes(
+                                range=[lo - 0.5, hi + 0.5],
+                                tickmode="linear",
+                                tick0=lo,
+                                dtick=1 if hi - lo <= 10 else 3,
+                                ticksuffix="시",
+                                showticklabels=True,
+                                automargin=True
+                            )
+
+                            # [C2] : 행사 시간대 기준 X축 범위 조절
+
+                            # Y축 이용 인원 표시 설정
+                            fig.update_yaxes(
+                                tickformat=",.0f",
+                                automargin=True
+                            )
+
+                            # [C2] : 그래프 내 행사 시작 및 종료 시간 강조
+
+                            # [C2] : 행사 진행 시간 통합 표시
+
+                            # 행사 시간을 그래프 시간 좌표로 변환
+                            # 상단 데이터 필터링 영역에서 변환 완료
+
+                            # 행사 분류별 색상 적용
+                            event_color = cat_style(
+                                r["category"]
+                            )[0]
+
+                            # 행사 진행 시간대 배경 음영 표시
+                            if (
+                                start_hour is not None
+                                and end_hour is not None
+                                and start_hour < end_hour
+                            ):
+                                fig.add_vrect(
+                                    x0=start_hour,
+                                    x1=end_hour,
+                                    fillcolor=event_color,
+                                    opacity=0.15,
+                                    layer="below",
+                                    line_width=0
+                                )
+
+                                # 행사 진행 시간 중앙 텍스트 표시
+                                fig.add_annotation(
+                                    x=(start_hour + end_hour) / 2,
+                                    y=1.02,
+                                    xref="x",
+                                    yref="paper",
+                                    text="<b>행사 진행 시간</b>",
+                                    showarrow=False,
+                                    font=dict(
+                                        size=11,
+                                        color=event_color
+                                    ),
+                                    bgcolor="rgba(255,255,255,0.9)",
+                                    borderpad=3,
+                                    xanchor="center",
+                                    yanchor="bottom"
+                                )
+
+                            # 행사 시작 시간 표시
+                            if start_hour is not None:
+                                fig.add_vline(
+                                    x=start_hour,
+                                    line_width=1.5,
+                                    line_dash="dash",
+                                    line_color=event_color
+                                )
+
+                            # 행사 종료 시간 표시
+                            if (
+                                end_hour is not None
+                                and (
+                                    start_hour is None
+                                    or end_hour > start_hour
+                                )
+                            ):
+                                fig.add_vline(
+                                    x=end_hour,
+                                    line_width=1.5,
+                                    line_dash="dash",
+                                    line_color=event_color
+                                )
+                            
+                            # [C2] : 행사 진행 시간 통합 표시
+
+                            # [C2] : 그래프 내 행사 시작 및 종료 시간 강조
+
+                            # 행사 시간을 그래프 시간 좌표로 변환
+                            def to_hour(value):
+                                if not value:
+                                    return None
+
+                                try:
+                                    h, m = map(
+                                        int,
+                                        str(value).split(":")[:2]
+                                    )
+
+                                    if h == 24 and m == 0:
+                                        return 24.0
+
+                                    if not (0 <= h <= 23 and 0 <= m <= 59):
+                                        return None
+
+                                    return h + m / 60
+
+                                except (ValueError, TypeError):
+                                    return None
+
+                            start_hour = to_hour(event_start)
+                            end_hour = to_hour(event_end)
+
+                            # 행사 분류별 색상 적용
+                            event_color = cat_style(
+                                r["category"]
+                            )[0]
+
+                            # 행사 진행 시간대 배경 음영 표시
+                            if (
+                                start_hour is not None
+                                and end_hour is not None
+                                and start_hour < end_hour
+                            ):
+                                fig.add_vrect(
+                                    x0=start_hour,
+                                    x1=end_hour,
+                                    fillcolor=event_color,
+                                    opacity=0.15,
+                                    layer="below",
+                                    line_width=0
+                                )
+
+                            # [C2] : 행사 시간 텍스트 겹침 방지
+
+                                                        # [C2] : 행사 시작 및 종료 문구 제거
+
+                            # 행사 시작 시간 표시
+                            if start_hour is not None:
+                                fig.add_vline(
+                                    x=start_hour,
+                                    line_width=1.5,
+                                    line_dash="dash",
+                                    line_color=event_color
+                                )
+
+                            # 행사 종료 시간 표시
+                            if (
+                                end_hour is not None
+                                and (
+                                    start_hour is None
+                                    or end_hour > start_hour
+                                )
+                            ):
+                                fig.add_vline(
+                                    x=end_hour,
+                                    line_width=1.5,
+                                    line_dash="dash",
+                                    line_color=event_color
+                                )
+
+                            
+                            # [C2] : 행사 시간 텍스트 겹침 방지
+                            
+                            # [C2] : 그래프 내 행사 시작 및 종료 시간 강조
+
+                            # Plotly 혼잡도 그래프 출력
+                            st.plotly_chart(
+                                fig,
+                                use_container_width=True,
+                                config={
+                                    "displayModeBar": False
+                                },
+                                key="ev_detail_chart"
+                            )
+
+                            # [C2] : 혼잡도 예측 안내 문구 하단 배치
+                            st.caption(
+                                "승하차 합산 · 행사 영향 미반영 · "
+                                "01~04시 미수집"
+                            )
+                            # [C2] : 혼잡도 예측 안내 문구 하단 배치
+
+                            # [C2] : ML 예측 기반 행사 도착 및 귀가 시간 추천
+
+                            # 행사 시작 및 종료 시간이 모두 있는 경우
+                            if has_event_time:
+
+                                # 추천 시간 계산용 데이터 추출
+                                # 미수집 및 특수 집계 시간대 제외
+                                recommend_df = prediction_df[
+                                    prediction_df["hour"].between(6, 23)
+                                ].copy()
+
+                                # 행사 시작 전 2시간 이내 도착 후보
+                                arrival_df = recommend_df[
+                                    (recommend_df["hour"] >= start_hour - 2)
+                                    & (recommend_df["hour"] + 1 <= start_hour)
+                                ]
+
+                                # 행사 종료 후 2시간 이내 귀가 후보
+                                departure_df = recommend_df[
+                                    (recommend_df["hour"] >= end_hour)
+                                    & (recommend_df["hour"] + 1 <= end_hour + 2)
+                                ]
+
+                                # 좌측 행사 상세 정보 아래 추천 시간 출력
+                                with recommendation_slot.container():
+
+                                    st.divider()
+
+                                    st.markdown(
+                                        "**행사 방문 추천 시간**"
+                                    )
+
+                                    # [C2] : 추천 시간 카드 디자인 및 가로 배치 개선
+
+                                    # 혼잡도 등급별 색상 설정
+                                    level_colors = {
+                                        "여유": "#22c55e",
+                                        "보통": "#facc15",
+                                        "약간 붐빔": "#fb923c",
+                                        "붐빔": "#ef4444"
+                                    }
+
+                                    # 추천 카드 가로 2열 배치
+                                    arrival_col, departure_col = st.columns(
+                                        2,
+                                        gap="small"
+                                    )
+
+                                    # 추천 도착 및 귀가 시간 출력
+                                    for col, title, icon, candidates in [
+                                        (
+                                            arrival_col,
+                                            "추천 도착",
+                                            "login",
+                                            arrival_df
+                                        ),
+                                        (
+                                            departure_col,
+                                            "추천 귀가",
+                                            "logout",
+                                            departure_df
+                                        )
+                                    ]:
+
+                                        with col:
+                                            with st.container(border=True):
+
+                                                st.markdown(
+                                                    f"**:material/{icon}: {title}**"
+                                                )
+
+                                                if not candidates.empty:
+
+                                                    best = candidates.loc[
+                                                        candidates["predicted"].idxmin()
+                                                    ]
+
+                                                    hour = int(best["hour"])
+                                                    level = best["level"]
+
+                                                    # 기존 혼잡도 등급에 따른 색상 적용
+                                                    color = level_colors.get(
+                                                        level,
+                                                        "#808080"
+                                                    )
+
+                                                    # 추천 시간 및 이용 인원 표시
+                                                    st.markdown(
+                                                        f"""
+                                                        <div style="
+                                                            font-size:19px;
+                                                            font-weight:700;
+                                                            color:#39765A;
+                                                            margin:4px 0 12px;
+                                                        ">
+                                                            {hour:02d}:00 ~ {hour + 1:02d}:00
+                                                        </div>
+
+                                                        <div style="
+                                                            font-size:12px;
+                                                            color:#808080;
+                                                        ">
+                                                            예상 이용 인원
+                                                        </div>
+
+                                                        <div style="
+                                                            font-size:22px;
+                                                            font-weight:700;
+                                                            margin:2px 0 8px;
+                                                        ">
+                                                            {best['predicted']:,.0f}명
+                                                        </div>
+
+                                                        <div style="
+                                                            display:flex;
+                                                            align-items:center;
+                                                            gap:6px;
+                                                            font-size:13px;
+                                                            font-weight:600;
+                                                        ">
+                                                            <span style="
+                                                                width:9px;
+                                                                height:9px;
+                                                                border-radius:50%;
+                                                                background:{color};
+                                                            "></span>
+                                                            {level}
+                                                        </div>
+                                                        """,
+                                                        unsafe_allow_html=True
+                                                    )
+
+                                                else:
+                                                    st.caption(
+                                                        "추천 가능한 시간대의 "
+                                                        "예측 데이터가 없습니다."
+                                                    )
+
+                                    # [C2] : 추천 시간 카드 디자인 및 가로 배치 개선
+
+                                    st.caption(
+                                        "※ 행사 영향이 반영되지 않은 "
+                                        "ML 기준 예측에 따른 추천입니다."
+                                    )
+
+                            # [C2] : ML 예측 기반 행사 도착 및 귀가 시간 추천
+
+                            # [C2] : 행사 상세 창 Plotly 혼잡도 그래프
+
+                    except Exception as exc:
+                        print(
+                            "[C2] Event prediction failed:",
+                            type(exc).__name__,
+                            str(exc)
+                        )
+
+                        st.error(
+                            "혼잡도 예측 데이터를 불러오지 못했습니다."
+                        )
+
+                # [C2] : 행사 개최일 기준 실제 ML 혼잡도 예측
+
+            else:
+                st.warning(
+                    "연관 지하철역 정보가 없어 "
+                    "혼잡도를 예측할 수 없습니다."
+                )
+
+            # [C2] : 행사 혼잡도 예측에 필요한 데이터 추출
+
+        # [C2] : 행사 상세 정보 및 혼잡도 그래프 2열 배치
 
     def time_text(r) -> str:
         if r["start"] and r["end"]:
@@ -372,12 +1042,151 @@ with main:
 
             if view == "지도 보기":
                 # ---- 지도 보기: 현재 조건의 전체 행사 (페이지 제한 없음) ----
-                pts = shown[shown["venue_lat"].notna() & shown["venue_lon"].notna()] if not shown.empty else shown
-                venue_rows = [{"pos": [float(r.venue_lon), float(r.venue_lat)], "name": esc(r.event_name),
-                               "sub": f"{esc(r.venue)} · {r.date:%m/%d} {r.start or ''}", "event_id": r.event_id,
-                               "color": subway_map._rgb(cat_style(r.category)[0]) + [235],
-                               "tooltip_level": "", "tooltip_count": ""}
-                              for r in pts.itertuples()] if len(pts) else []
+                # [C2]: 행사 좌표 누락 시 연관 지하철역 좌표 활용
+                pts = shown[
+                    shown["venue_lat"].notna() &
+                    shown["venue_lon"].notna()
+                ] if not shown.empty else shown
+
+                venue_rows = []
+                fallback_count = 0
+
+                for r in shown.itertuples():
+
+                    # 실제 행사 장소 좌표 확인
+                    try:
+                        lat = float(r.venue_lat)
+                        lon = float(r.venue_lon)
+                        valid = (
+                            math.isfinite(lat)
+                            and math.isfinite(lon)
+                            and -90 <= lat <= 90
+                            and -180 <= lon <= 180
+                        )
+                    except (TypeError, ValueError):
+                        valid = False
+
+                    if valid:
+                        position_text = "실제 행사 장소"
+
+                    # 행사 좌표가 없으면 연관 역 좌표 활용
+                    elif r.group_id in G.index:
+                        lat = float(G.at[r.group_id, "lat"])
+                        lon = float(G.at[r.group_id, "lon"])
+
+                        if not math.isfinite(lat) or not math.isfinite(lon):
+                            continue
+
+                        station_name = G.at[r.group_id, "name"]
+                        position_text = f"{station_name}역 기준 표시 (실제 행사 위치 아님)"
+                        fallback_count += 1
+
+                    else:
+                        continue
+
+                    venue_rows.append({
+                        # [C2]: 행사 마커 위치 유형 구분
+                        "pos": [lon, lat],
+                        "is_fallback": not valid,
+                        # [C2]: 행사 마커 위치 유형 구분
+                        
+                        # [C2]: 지도 위 행사명 표시 데이터 추가
+                        "name": esc(r.event_name),
+                        "label": (
+                            str(r.event_name)[:12] + "…"
+                            if len(str(r.event_name)) > 12
+                            else str(r.event_name)
+                        ),
+                        # [C2]: 지도 위 행사명 표시 데이터 추가
+                        "sub": (
+                            f"{esc(r.venue)} · "
+                            f"{r.date:%m/%d} {r.start or ''}"
+                        ),
+                        "event_id": r.event_id,
+
+                        # [C2] : 동일 행사 그룹화에 필요한 데이터 추가
+                        "event_name": str(r.event_name).strip(),
+                        "venue": esc(r.venue).strip(),
+                        "venue_key": str(r.venue).strip(),
+                        "group_id": str(r.group_id),
+                        "event_date": r.date.strftime("%Y-%m-%d"),
+                        "event_time": str(r.start or ""),
+                        # [C2] : 동일 행사 그룹화에 필요한 데이터 추가
+
+                        "color": subway_map._rgb(cat_style(r.category)[0]) + [235],
+
+                        # [C2] : 행사 분류별 아이콘 데이터 추가
+                        "map_icon": make_event_icon(r.category),
+                        # [C2] : 행사 분류별 아이콘 데이터 추가
+
+                        "tooltip_level": esc(position_text),
+                        "tooltip_count": ""
+                    })
+                # [C2]: 행사 좌표 누락 시 연관 지하철역 좌표 활용
+
+                # [C2] : 동일 행사 마커 그룹화
+                mapped_event_count = len(venue_rows)
+                grouped_events = {}
+
+                for row in venue_rows:
+                    key = (
+                        row["event_name"],
+                        row["venue_key"],
+                        row["group_id"],
+                    )
+
+                    # 장소 정보가 없으면 잘못 통합되지 않도록 개별 유지
+                    if row["venue_key"].lower() in ("", "none", "nan"):
+                        key = (row["event_id"],)
+
+                    if key not in grouped_events:
+                        grouped_events[key] = {
+                            **row,
+                            "event_ids": [],
+                            "schedules": [],
+                        }
+
+                    group = grouped_events[key]
+
+                    if row["event_id"] not in group["event_ids"]:
+                        group["event_ids"].append(row["event_id"])
+                        group["schedules"].append(
+                            f'{row["event_date"]} {row["event_time"]}'
+                        )
+
+                    # 실제 행사 좌표가 존재하면 우선 사용
+                    if group["is_fallback"] and not row["is_fallback"]:
+                        group["pos"] = row["pos"]
+                        group["is_fallback"] = False
+                        group["tooltip_level"] = row["tooltip_level"]
+
+                venue_rows = list(grouped_events.values())
+
+                for row in venue_rows:
+                    row["event_count"] = len(row["event_ids"])
+                    row["schedules"].sort()
+
+                    if row["event_count"] > 1:
+                        row["label"] += f' ({row["event_count"]}회)'
+                        row["sub"] = (
+                            f'{row["venue"]} · '
+                            f'{row["event_count"]}회 일정'
+                        )
+
+                    # [C2] : 단일 행사 일정 표시 형식 통일
+                    else:
+                        row["sub"] = row["venue"]
+
+                    # [C2] : 행사 툴팁 회차별 일정 줄바꿈
+                    row["tooltip_count"] = (
+                        "행사 일정\n"
+                        + "\n".join(row["schedules"])
+                    )
+                    # [C2] : 행사 툴팁 회차별 일정 줄바꿈
+                    # [C2] : 단일 행사 일정 표시 형식 통일
+
+                # [C2] : 동일 행사 마커 그룹화
+
                 gids = {g for g in (shown["group_id"].dropna() if not shown.empty else [])}
                 if gsel:
                     gids.add(gsel["group_id"])
@@ -462,6 +1271,59 @@ with main:
                     row["tooltip_level"] = f"예상 혼잡도: {level}"
                     row["tooltip_count"] = f"예측 이용 인원: {row['count_text']}"
 
+                # [C2]: 행사 마커와 혼잡도 마커 겹침 방지
+
+                # [C2] : 동일 역 주변 행사 마커 원형 분산
+                event_offsets = {}
+
+                # 연관 지하철역 좌표별 행사 그룹화
+                for row in venue_rows:
+                    if not row["is_fallback"]:
+                        continue
+
+                    lon, lat = row["pos"]
+                    key = (lon, lat)
+
+                    event_offsets.setdefault(key, []).append(row)
+
+                # 같은 역의 여러 행사를 좌우로 분산
+                # 기존 좌우 분산 방식에서 원형 분산 방식으로 개선
+                for (lon, lat), rows in event_offsets.items():
+
+                    count = len(rows)
+
+                    # 행사 수에 따라 분산 반경 조절
+                    radius = min(
+                        650,
+                        max(250, count * 100)
+                    )
+
+                    for index, row in enumerate(rows):
+
+                        # 행사 수에 따라 각도 균등 분배
+                        angle = (
+                            math.pi / 2
+                            + 2 * math.pi * index / count
+                        )
+
+                        # 미터 단위 거리를 위도·경도로 변환
+                        offset_lat = (
+                            radius * math.sin(angle) / 111320
+                        )
+
+                        offset_lon = (
+                            radius * math.cos(angle)
+                            / (111320 * math.cos(math.radians(lat)))
+                        )
+
+                        row["pos"] = [
+                            lon + offset_lon,
+                            lat + offset_lat
+                        ]
+
+                # [C2] : 동일 역 주변 행사 마커 원형 분산
+                # [C2]: 행사 마커와 혼잡도 마커 겹침 방지
+
                 deck = subway_map.subway_deck(focus, levels=map_levels, counts=map_counts)
 
                 # C2 행사 연관 역 레이어 수정-----
@@ -470,18 +1332,120 @@ with main:
                                              get_fill_color="color", stroked=True,
                                              get_line_color=[41, 76, 70, 255], line_width_min_pixels=3, pickable=True))
                 # C2 행사 연관 역 레이어 수정-----
-                deck.layers.append(pdk.Layer("ScatterplotLayer", venue_rows, id="ev_venue", get_position="pos",
-                                             get_radius=160, radius_min_pixels=7, radius_max_pixels=12,
-                                             get_fill_color="color", stroked=True, get_line_color=[255, 255, 255, 255],
-                                             line_width_min_pixels=2, pickable=True))
+                # [C2] : 행사 마커 배경 디자인 개선
+                deck.layers.append(
+                    pdk.Layer(
+                        "ScatterplotLayer",
+                        venue_rows,
+                        id="ev_venue",
+                        get_position="pos",
+                        # [C2] : 행사 마커 배경 크기 확대
+                        get_radius=160,
+                        radius_min_pixels=16,
+                        radius_max_pixels=18,
+                        # [C2] : 행사 마커 배경 크기 확대
+                        get_fill_color="color",
+                        stroked=True,
+                        get_line_color=[255, 255, 255, 255],
+                        line_width_min_pixels=2,
+                        pickable=True,
+                    )
+                )
+                # [C2] : 행사 마커 배경 디자인 개선
+
+                # [C2] : 행사 마커 중앙에 분류별 아이콘 표시
+                if venue_rows:
+                    deck.layers.append(
+                        pdk.Layer(
+                            "IconLayer",
+                            venue_rows,
+                            id="ev_icon",
+                            get_position="pos",
+                            get_icon="map_icon",
+
+                            # 아이콘 크기
+                            # [C2] : 행사 아이콘 크기 확대
+                            get_size=24,
+                            size_units="'pixels'",
+                            # [C2] : 행사 아이콘 크기 확대
+
+                            # 아이콘 중앙 정렬
+                            get_pixel_offset=[0, 0],
+
+                            billboard=True,
+                            pickable=False,
+                        )
+                    )
+                # [C2] : 행사 마커 중앙에 분류별 아이콘 표시
+
+                # [C2]: 행사명 겹침 방지를 위한 위치 분산 (추가)
+                for idx, row in enumerate(venue_rows):
+                    offsets = [
+                        [0, -20],   # 위쪽
+                        [0, 25],    # 아래쪽
+                        [0, -40],   # 위쪽 두 번째
+                        [0, 45],    # 아래쪽 두 번째
+                    ]
+
+                    row["label_offset"] = offsets[idx % 4]
+
+                # [C2]: 행사 마커 주변에 행사명 표시
+                if venue_rows:
+                    deck.layers.append(
+                        pdk.Layer(
+                            "TextLayer",
+                            data=venue_rows,
+                            id="ev_label",
+                            get_position="pos",
+                            get_text="label",
+
+                            # [C2] : 행사명 가독성 개선
+                            get_size=12,
+                            size_units="'pixels'",
+                            size_min_pixels=12,
+                            size_max_pixels=12,
+                            # [C2] : 행사명 가독성 개선
+
+                            get_color=[0, 0, 0, 255],
+                            get_angle=0,
+                            get_text_anchor="'middle'",
+
+                            # 수정: 텍스트 중앙 정렬
+                            get_alignment_baseline="'center'",
+
+                            # 수정: 행사명 위치 분산
+                            get_pixel_offset="label_offset",
+
+                            font_family="'Malgun Gothic'",
+                            character_set="'auto'",
+
+                            # 추가: 행사명 흰색 배경
+                            background=True,
+                            get_background_color=[255, 255, 255, 230],
+                            background_padding=[5, 3, 5, 3],
+
+                            billboard=True,
+                            pickable=False,
+                        )
+                    )
+
                 ss.setdefault("ev_map_n", 0)
                 mkey = f"ev_map_{ss.ev_map_n}"
 
+                # [C2] : 통합 행사 마커 클릭 처리
                 def on_map(k=mkey):
                     objs = ((ss.get(k) or {}).get("selection") or {}).get("objects") or {}
+
                     if objs.get("ev_venue"):
-                        ss.ev_detail = objs["ev_venue"][0]["event_id"]
-                        ss.ev_map_n += 1  # 선택 강조(회색 처리)를 지우기 위해 새로 그림
+                        selected = objs["ev_venue"][0]
+
+                        ss.ev_detail = selected.get(
+                            "event_ids",
+                            [selected["event_id"]]
+                        )
+
+                        ss.ev_map_n += 1
+                # [C2] : 통합 행사 마커 클릭 처리
 
                 # [C2] 혼잡도 예측 기준 안내
                 st.caption(
@@ -494,18 +1458,348 @@ with main:
                 if failures:
                     st.caption(f"예측 실패 또는 무효 결과 {failures}개 제외")
 
-                with st.container(key="evx_mapbox"):
-                    st.pydeck_chart(deck, height=470, key=mkey, on_select=on_map, selection_mode="single-object")
-                legend = "".join(f'<span><i style="background:{c}"></i>{n}</span>'
-                                 for n, (c, *_r) in CAT_STYLE.items() if n != "전체")
-                st.markdown(f'<div class="evx-legend">{legend}<span><i class="st"></i>연관 지하철역</span></div>',
-                            unsafe_allow_html=True)
-                congestion_legend = "".join(
-                    f'<span><i style="background:{color}"></i>{level}</span>'
-                    for level, color in subway_map.CONGESTION_COLORS.items()
-                )
-                st.markdown(f'<div class="evx-legend"><b>예상 혼잡도</b>{congestion_legend}</div>',
-                            unsafe_allow_html=True)
+                # [C2] : 지도 내부 표시 설정 패널 CSS
+                st.markdown("""
+                <style>
+
+                /* 지도 전체 컨테이너 */
+                .st-key-evx_map_overlay {
+                    position: relative;
+                }
+
+                /* [C2] : 지도 표시 설정 패널 반투명 디자인 개선 */
+
+                /* 지도 내부 표시 설정 패널 */
+                .st-key-evx_map_controls {
+                    position: absolute !important;
+                    top: 12px;
+                    right: 48px;
+                    width: 175px !important;
+                    z-index: 20;
+
+                    background: rgba(255, 255, 255, 0.85);
+                    backdrop-filter: blur(8px);
+                    -webkit-backdrop-filter: blur(8px);
+
+                    border: 1px solid rgba(255, 255, 255, 0.9);
+                    border-radius: 12px;
+                    box-shadow: 0 4px 16px rgba(41, 76, 70, 0.12);
+
+                    overflow: hidden;
+                }
+
+                /* [C2] : 지도 표시 설정 패널 반투명 디자인 개선 */
+                /* 설정 패널 테두리 정리 */
+                .st-key-evx_map_controls [data-testid="stExpander"] {
+                    border: none;
+                    background: transparent;
+                }
+
+                /* 체크박스 글자 크기 */
+                .st-key-evx_map_controls label p {
+                    font-size: 12px !important;
+                    color: #294C46;
+                }
+
+                /* 지도 영역 */
+                .st-key-evx_mapbox {
+                    position: relative;
+                    z-index: 1;
+                }
+
+                /* [C2] : 지도 내부 범례 패널 디자인 */
+
+                /* [C2] : 지도 내부 범례 여백 최적화 */
+
+                /* [C2] : 지도 범례 하단 위치 보정 */
+
+                /* 범례 패널 위치 */
+                .st-key-evx_map_legend {
+                    position: absolute !important;
+                    bottom: 32px;
+                    left: 12px;
+                    width: 220px !important;
+                    max-width: calc(100% - 24px);
+                    z-index: 20;
+                }
+
+                /* [C2] : 지도 범례 하단 위치 보정 */
+
+                /* [C2] : 지도 내부 범례 여백 최적화 */
+
+                /* [C2] : 지도 범례 패널 반투명 디자인 개선 */
+
+                /* 범례 패널 배경 */
+                .evx-overlay-legend {
+                    background: rgba(255, 255, 255, 0.85);
+                    backdrop-filter: blur(8px);
+                    -webkit-backdrop-filter: blur(8px);
+
+                    border: 1px solid rgba(255, 255, 255, 0.9);
+                    border-radius: 12px;
+                    padding: 12px;
+
+                    box-shadow: 0 4px 16px rgba(41, 76, 70, 0.12);
+
+                    color: #294C46;
+                    font-size: 11px;
+                }
+
+                /* [C2] : 지도 범례 패널 반투명 디자인 개선 */
+
+                /* 범례 제목 */
+                .evx-legend-title {
+                    font-size: 12px;
+                    font-weight: 700;
+                    margin-bottom: 8px;
+                }
+
+                /* 범례 2열 배치 */
+                .evx-legend-grid {
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    gap: 7px;
+                }
+
+                /* 범례 개별 항목 */
+                .evx-legend-item {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 5px;
+                    white-space: nowrap;
+                }
+
+                /* 행사 분류와 혼잡도 구분선 */
+                .evx-legend-divider {
+                    border-top: 1px solid #e2e8e5;
+                    margin: 10px 0;
+                }
+
+                /* [C2] : 지도 내부 범례 패널 디자인 */
+
+                /* [C2] : 지도 범례 접기 및 펼치기 디자인 */
+
+                /* 범례 제목 클릭 영역 */
+                .evx-legend-summary {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    font-size: 13px;
+                    font-weight: 700;
+                    cursor: pointer;
+                    list-style: none;
+                    user-select: none;
+                }
+
+                /* 기본 화살표 제거 */
+                .evx-legend-summary::-webkit-details-marker {
+                    display: none;
+                }
+
+                /* [C2] : 지도 범례 화살표 방향 반전 */
+
+                /* 접힌 상태 화살표 */
+                .evx-legend-summary::after {
+                    content: "";
+                    width: 7px;
+                    height: 7px;
+                    border-right: 2px solid #294C46;
+                    border-bottom: 2px solid #294C46;
+                    transform: rotate(225deg);
+                    margin-right: 3px;
+                }
+
+                /* 펼쳐진 상태 화살표 */
+                .evx-overlay-legend[open] > .evx-legend-summary::after {
+                    transform: rotate(45deg);
+                }
+
+                /* [C2] : 지도 범례 화살표 방향 반전 */
+
+                /* 범례 내부 콘텐츠 */
+                .evx-legend-content {
+                    border-top: 1px solid #e2e8e5;
+                    margin-top: 10px;
+                    padding-top: 10px;
+                }
+
+                /* 접힌 상태의 범례 패널 크기 */
+                .evx-overlay-legend:not([open]) {
+                    padding: 10px 12px;
+                }
+
+                /* [C2] : 지도 범례 접기 및 펼치기 디자인 */
+
+                </style>
+                """, unsafe_allow_html=True)
+                # [C2] : 지도 내부 표시 설정 패널 CSS
+
+                # [C2] : 지도 내부 표시 설정 패널 구현
+                with st.container(key="evx_map_overlay"):
+
+                    # [C2] : 지도 레이어 표시 설정
+                    with st.container(key="evx_map_controls"):
+                        # [C2] : 지도 표시 설정 기본 접힘 적용
+                        with st.expander("지도 표시 설정", expanded=False):
+                            # [C2] : 지도 표시 설정 기본 접힘 적용
+
+                            show_lines = st.checkbox(
+                                "지하철 노선",
+                                value=True,
+                                key="ev_show_lines"
+                            )
+
+                            show_congestion = st.checkbox(
+                                "역별 혼잡도",
+                                value=True,
+                                key="ev_show_congestion"
+                            )
+
+                            show_events = st.checkbox(
+                                "행사 마커",
+                                value=True,
+                                key="ev_show_events"
+                            )
+
+                            # [C2] : 행사명 기본 표시 비활성화
+
+                            # [C2] : 행사명 체크박스 세션 상태 초기화
+                            if "ev_show_labels_v2" not in st.session_state:
+                                st.session_state["ev_show_labels_v2"] = False
+
+                            show_labels = st.checkbox(
+                                "행사명",
+                                key="ev_show_labels_v2",
+                                disabled=not show_events
+                            )
+                            # [C2] : 행사명 체크박스 세션 상태 초기화
+
+                            # [C2] : 행사명 기본 표시 비활성화
+                    # [C2] : 지도 레이어 표시 설정
+
+                    # [C2] : 체크박스 선택에 따른 지도 레이어 ON/OFF
+                    layer_visibility = {
+                        "subway_lines": show_lines,
+                        "station_dots": show_congestion,
+                        "station_hit": show_congestion,
+                        "ev_station": show_congestion,
+                        "ev_venue": show_events,
+                        "ev_icon": show_events,
+                        "ev_label": show_events and show_labels,
+                    }
+
+                    for layer in deck.layers:
+                        layer.visible = layer_visibility.get(
+                            layer.id, True
+                        )
+                    # [C2] : 체크박스 선택에 따른 지도 레이어 ON/OFF
+
+                    with st.container(key="evx_mapbox"):
+                        st.pydeck_chart(
+                            deck,
+                            height=600,
+                            key=mkey,
+                            on_select=on_map,
+                            selection_mode="single-object"
+                        )
+
+                    # [C2] : 지도 내부 범례 패널 구현
+                    with st.container(key="evx_map_legend"):
+
+                        # [C2] : 행사 및 혼잡도 지도 범례 디자인 통일
+
+                        # 행사 분류별 아이콘 범례
+                        legend = "".join(
+                            f'<span class="evx-legend-item">'
+                            f'<span style="display:inline-flex; '
+                            f'align-items:center; justify-content:center; '
+                            f'width:22px; height:22px; '
+                            f'background:{c}; border-radius:50%;">'
+                            f'<img src="{make_event_icon(n)["url"]}" '
+                            f'width="15" height="15">'
+                            f'</span>{n}</span>'
+                            for n, (c, *_r) in CAT_STYLE.items()
+                            if n != "전체"
+                        )
+
+                        # 혼잡도 등급별 색상 범례
+                        congestion_legend = "".join(
+                            f'<span class="evx-legend-item">'
+                            f'<span style="width:10px; height:10px; '
+                            f'background:{color}; border-radius:50%;"></span>'
+                            f'{level}</span>'
+                            for level, color in subway_map.CONGESTION_COLORS.items()
+                        )
+
+                        # 행사 및 혼잡도 범례 통합 출력
+                        # [C2] : 지도 범례 접기 및 펼치기 기능 추가
+                        st.markdown(
+                            # [C2] : 지도 범례 기본 접힘 상태 적용
+                            '<details class="evx-overlay-legend">'
+                            # [C2] : 지도 범례 기본 접힘 상태 적용
+
+                            '<summary class="evx-legend-summary">'
+                            '지도 범례</summary>'
+
+                            '<div class="evx-legend-content">'
+
+                            '<div class="evx-legend-title">'
+                            '행사 분류</div>'
+
+                            '<div class="evx-legend-grid">'
+                            + legend +
+                            '</div>'
+
+                            '<div class="evx-legend-item" '
+                            'style="margin-top:6px;">'
+                            '<span style="width:12px; height:12px; '
+                            'border:2px solid #294C46; '
+                            'border-radius:50%;"></span>'
+                            '연관 지하철역</div>'
+
+                            '<div class="evx-legend-divider"></div>'
+
+                            '<div class="evx-legend-title">'
+                            '예상 혼잡도</div>'
+
+                            '<div class="evx-legend-grid">'
+                            + congestion_legend +
+                            '</div></div></details>',
+
+                            unsafe_allow_html=True
+                        )
+                        # [C2] : 지도 범례 접기 및 펼치기 기능 추가
+
+                        # [C2] : 행사 및 혼잡도 지도 범례 디자인 통일
+
+                    # [C2] : 지도 내부 범례 패널 구현
+
+                # [C2] : 지도 내부 표시 설정 패널 구현
+                # [C2] : 행사 지도 이용 안내 줄 간격 개선
+                if venue_rows:
+                    notes = [
+                        "행사 마커를 클릭하면 상세 일정과 행사 정보를 확인할 수 있습니다."
+                    ]
+
+                    if any(row["event_count"] > 1 for row in venue_rows):
+                        notes.append(
+                            "행사명 옆 (N회)는 현재 검색 조건에 포함된 동일 행사의 일정 수입니다."
+                        )
+
+                    if any(row["is_fallback"] for row in venue_rows):
+                        notes.append(
+                            "※ 실제 장소 좌표가 없는 행사는 연관 지하철역 주변에 표시됩니다."
+                        )
+
+                    st.markdown(
+                        '<div style="font-size:13px; color:#808080; '
+                        'line-height:1.4; margin:0; padding:0;">'
+                        + "<br>".join(notes)
+                        + "</div>",
+                        unsafe_allow_html=True
+                    )
+                # [C2] : 행사 지도 이용 안내 줄 간격 개선
+
                 if status == "pending":
                     st.markdown(f'<div class="evx-mapnote">{mi("cloud_sync")}행사 데이터 수집 중 — 완료 후 행사 위치가 표시됩니다</div>',
                                 unsafe_allow_html=True)
@@ -515,10 +1809,25 @@ with main:
                     st.markdown(f'<div class="evx-mapnote">{mi("search_off")}수집 자료에서 조건에 맞는 행사가 확인되지 않습니다</div>',
                                 unsafe_allow_html=True)
                 else:
-                    miss = len(shown) - len(pts)
-                    st.markdown(f'<div class="evx-mapnote">{mi("place")}행사 {len(pts)}건 표시 · 마커를 누르면 상세 정보'
-                                + (f' · 위치 정보 없는 행사 {miss}건 제외' if miss else "") + "</div>",
-                                unsafe_allow_html=True)
+                    # [C2] : 통합 행사 마커 표시 건수 안내
+                    miss = len(shown) - mapped_event_count
+
+                    fallback_markers = sum(
+                        row["is_fallback"] for row in venue_rows
+                    )
+
+                    st.markdown(
+                        f'<div class="evx-mapnote">{mi("place")}'
+                        f'행사 일정 {mapped_event_count}건'
+                        f' · 통합 마커 {len(venue_rows)}개'
+                        f' · 실제 행사 위치 {len(venue_rows) - fallback_markers}개'
+                        f' · 연관 역 기준 {fallback_markers}개'
+                        + (f' · 위치 정보 없는 행사 {miss}건 제외' if miss else "")
+                        + "</div>",
+                        unsafe_allow_html=True
+                    )
+                    # [C2] : 통합 행사 마커 표시 건수 안내
+                    
             else:
                 # ---- 목록 보기 + 페이지네이션 ----
                 per = ss.ev_per
