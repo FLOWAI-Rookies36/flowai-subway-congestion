@@ -67,6 +67,14 @@ def md_html(text: str) -> str:
 
     for raw in str(text or "").strip().splitlines():
         line = raw.strip()
+        heading = re.match(r"^#{1,6}\s+(.*)", line)
+        if heading:  # ### 제목 → 굵은 소제목
+            flush()
+            out.append(f'<div class="flow-md-h">{inline(heading.group(1))}</div>')
+            continue
+        if re.fullmatch(r"[-*_]{3,}", line):  # --- 구분선은 생략
+            flush()
+            continue
         bullet = re.match(r"^[*\-•]\s+(.*)", line)
         if bullet:
             items.append(inline(bullet.group(1)))
@@ -256,7 +264,8 @@ def render(ctx: dict, station_info: dict | None = None):
             else:
                 render_station_bar(ctx, station_info)
                 st.markdown('<style>.flow-md-ul{margin:4px 0 4px 18px;padding:0}'
-                            '.flow-md-ul li{margin:2px 0}</style>', unsafe_allow_html=True)
+                            '.flow-md-ul li{margin:2px 0}'
+                            '.flow-md-h{font-weight:700;margin:10px 0 2px}</style>', unsafe_allow_html=True)
                 render_messages()
         if prompt := st.chat_input("궁금한 교통 정보를 입력하세요.", key="chat_in"):
             _add(prompt, ctx)
