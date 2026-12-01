@@ -1,7 +1,7 @@
 # agent_core.py
 import os
 import json
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import pandas as pd
 from functools import lru_cache
@@ -25,17 +25,17 @@ client = OpenAI(api_key=OPENAI_API_KEY)
 model = "gpt-4o-mini"
 
 # 날짜별 실서비스 행사 데이터 수집
+# 날짜 및 기간별 실서비스 행사 데이터 수집
 @lru_cache(maxsize=10)
-def load_live_events(date):
+def load_live_events(date, end_date=None):
 
-    print(f"[새로운 행사 데이터 수집] {date}")
+    print(f"[새로운 행사 데이터 수집] {date} ~ {end_date or date}")
 
-    features = load_live_features(date)
+    features = load_live_features(date, end_date)
 
     source_statuses = features.attrs.get("source_statuses", {})
 
     return features, source_statuses
-
 # 역명, 날짜, 시간대별 실제 행사 피처 조회
 def get_matched_event_features(station, date, hour):
 
@@ -123,15 +123,128 @@ def get_event_data(station, date, hour):
             "error": str(error)
         }
 
+# 역명 및 기간별 행사 정보 조회
+def get_events_by_period(station, start_date, end_date):
+
+    station = normalize_station(station)
+
+    try:
+        # 조회 기간 검증
+        start = datetime.strptime(start_date, "%Y-%m-%d")
+        end = datetime.strptime(end_date, "%Y-%m-%d")
+
+        if start > end:
+            return {
+                "found": False,
+                "status": "invalid_period",
+                "error": "시작일은 종료일보다 늦을 수 없습니다."
+            }
+
+        # 기간별 행사 데이터 수집
+        features, source_statuses = load_live_events(
+            start_date, end_date
+        )
+
+        # 역명 및 기간에 해당하는 행사 조회
+        matched = features[
+            (features["station"] == station)
+            & (features["date"] >= start_date)
+            & (features["date"] <= end_date)
+            & (features["has_event"] == 1)
+        ]
+
+        # 조회된 행사가 없는 경우
+        if matched.empty:
+            return {
+                "found": False,
+                "station": station,
+                "start_date": start_date,
+                "end_date": end_date,
+                "events": [],
+                "source_statuses": source_statuses,
+                "status": "not_found"
+            }
+
+        # 행사 정보에 필요한 컬럼 선택
+        columns = [
+            "date",
+            "event_ids",
+            "event_names",
+            "event_type",
+            "venue_names",
+            "event_scale",
+            "event_capacity",
+            "expected_visitors_daily",
+            "event_start_times",
+            "event_end_times",
+            "end_time_estimated"
+        ]
+
+        columns = [
+            col for col in columns
+            if col in matched.columns
+        ]
+
+        # 시간대별로 반복되는 행사 정보 제거
+        events = matched[columns].drop_duplicates()
+
+        # JSON 호환 형태로 변환
+        events = json.loads(
+            events.to_json(
+                orient="records",
+                force_ascii=False
+            )
+        )
+
+        return {
+            "found": True,
+            "station": station,
+            "start_date": start_date,
+            "end_date": end_date,
+            "events": events,
+            "source_statuses": source_statuses,
+            "source": "행사 API 및 크롤링 데이터",
+            "status": "success"
+        }
+
+    except LiveEventCollectionError as error:
+        return {
+            "found": False,
+            "status": "error",
+            "source_statuses": error.source_statuses,
+            "error": str(error)
+        }
+
+    except Exception as error:
+        return {
+            "found": False,
+            "status": "error",
+            "error": str(error)
+        }
 
 # 시스템 프롬프트
 def get_instructions():
 
-    today = datetime.now().strftime("%Y-%m-%d")
+    now = datetime.now()
+    today = now.strftime("%Y-%m-%d")
+
+    # 이번 주 월요일과 일요일
+    week_start = now - timedelta(days=now.weekday())
+    week_end = week_start + timedelta(days=6)
+
+    # 다음 주 월요일과 일요일
+    next_week_start = week_start + timedelta(days=7)
+    next_week_end = next_week_start + timedelta(days=6)
 
     return f"""
     너는 FLOWAI 지하철 혼잡도 예측 AI 에이전트다.
     오늘 날짜는 {today}이다.
+
+    [날짜 기준]
+    이번 주 시작일: {week_start:%Y-%m-%d}
+    이번 주 종료일: {week_end:%Y-%m-%d}
+    다음 주 시작일: {next_week_start:%Y-%m-%d}
+    다음 주 종료일: {next_week_end:%Y-%m-%d}
 
     [역할]
     - 지하철 혼잡도 예측
@@ -207,17 +320,47 @@ def get_instructions():
     23. event_status가 none이더라도 모든 실제 행사가 없다고
         단정하지 않고 수집된 데이터 기준임을 안내한다.
 
-    [행사 정보 조회 규칙]
+     [행사 정보 조회 규칙]
     - 행사 정보만 질문한 경우 혼잡도 예측은 생략한다.
-    - 자체 데이터 또는 행사 API를 우선 활용한다.
-    - 행사 정보를 확인할 수 없는 경우 웹 검색을 활용한다.
+    - 자체 행사 데이터를 반드시 웹 검색보다 먼저 조회한다.
+
+    - 특정 날짜와 시간이 지정된 경우
+      get_event_data를 호출한다.
+
+    - 날짜만 지정되거나 기간 단위로 질문한 경우
+      get_events_by_period를 호출한다.
+
+    - 하루 단위 행사 조회는 start_date와 end_date에
+      동일한 날짜를 전달한다.
+
+    - 이번 주를 조회할 경우 [날짜 기준]에 명시된
+      이번 주 시작일과 종료일을 그대로 사용한다.
+    - 다음 주를 조회할 경우 [날짜 기준]에 명시된
+      다음 주 시작일과 종료일을 그대로 사용한다.
+    - 제공된 날짜를 임의로 재계산하거나 변경하지 않는다.
+    - 이번 달은 해당 월의 첫날부터 마지막 날까지로 계산한다.
+    - 기간 질문을 하루로 축소하여 조회하지 않는다.
+
+    - 시간이 지정되지 않은 경우 시간을 임의로 설정하지 않는다.
+    - 조회 기간은 YYYY-MM-DD 형식으로 전달한다.
+
+    - 자체 행사 조회 결과 found가 True이면
+      조회된 행사 정보를 활용하고 웹 검색을 생략한다.
+
+    - found가 False이거나 수집 오류가 발생한 경우에만
+      search_event를 호출하여 웹 검색으로 보완한다.
+
+    - 웹 검색 시 사용자가 요청한 역명과 전체 조회 기간을 전달한다.
     - 검색 실패와 실제 행사가 없는 경우를 구분한다.
     - 조회된 행사가 없다는 이유만으로 행사가 없다고 단정하지 않는다.
-    - 행사명, 행사 규모, 예상 관람객 수, 시작 시간,
+    - 일부 수집처가 불완전하면 행사 정보가 누락될 수 있음을 안내한다.
+
+    - 여러 행사가 조회되면 누락하지 않고 날짜순으로 안내한다.
+    - 행사명, 날짜, 규모, 예상 관람객 수, 시작 시간,
       종료 시간, 행사 장소, 출처가 있으면 함께 제공한다.
     - 확인되지 않은 행사 정보는 임의로 생성하지 않는다.
-    - 행사 정보만 질문하고 시간이 지정되지 않았다면
-    시간을 임의로 설정하지 않고 웹 검색을 활용한다.
+    - 이번 주와 다음 주의 날짜 범위는 위에 제공된 값을
+      그대로 사용하며 임의로 재계산하지 않는다.
 
     [답변 규칙]
     - 사용자가 요청한 정보를 중심으로 자연스럽고 간결하게 답변한다.
@@ -275,7 +418,16 @@ def handle_function_call(tool_call):
             args["hour"]
         )
 
-    # 2. 웹 행사 검색
+    # 2. 기간별 행사 정보 조회
+    elif tool_call.name == "get_events_by_period":
+
+        result = get_events_by_period(
+            args["station"],
+            args["start_date"],
+            args["end_date"]
+        ) 
+
+    # 3. 웹 행사 검색
     elif tool_call.name == "search_event":
 
         result = search_event(
@@ -285,7 +437,7 @@ def handle_function_call(tool_call):
         # Pydantic 객체를 딕셔너리로 변환
         result = result.model_dump()
 
-    # 3. 혼잡도 예측
+    # 4. 혼잡도 예측
     elif tool_call.name == "predict_congestion":
 
         # 역명 정규화
