@@ -1,6 +1,5 @@
-"""서울 지하철 기본 MLP와 행사 잔차 앙상블의 통합 학습."""
+"""검증에서 선택한 기본 MLP와 두 행사 잔차 MLP를 학습해 models/model.pkl에 저장한다."""
 import argparse
-import copy
 import json
 import os
 import tempfile
@@ -63,60 +62,19 @@ def scale_of(typical):
     return 100 + 0.25 * typical
 
 
+def predict_batches(network, matrix, batch_size=8192):
+    # 큰 은닉층을 전체 검증 기간에 적용할 때 최대 메모리 사용량을 제한한다.
+    return np.concatenate([network.predict(matrix[i:i + batch_size])
+                           for i in range(0, len(matrix), batch_size)])
+
+
 class SubwayRegressor:
     """원본 11열 DataFrame을 받아 역·시간대별 승하차 예측치를 반환한다."""
     def predict(self, frame):
         data = prepare(frame)
         typical = self.profile.transform(data)
         inputs = self.scaler.transform(features(data, typical))
-        return np.maximum(0, typical + self.weight * scale_of(typical) * self.network.predict(inputs))
-
-
-def base_metrics(actual, pred):
-    return [float(mean_absolute_error(actual, pred)), float(np.sqrt(mean_squared_error(actual, pred))),
-            float(r2_score(actual, pred))]
-
-
-def fit_base(raw, train_rows, val_rows):
-    dates = np.sort(raw.loc[train_rows, "date"].unique())
-    data = prepare(raw)
-    train_x, val_x = data[train_rows], data[val_rows]
-    train_y = raw.loc[train_rows, TARGET].to_numpy()
-    val_y = raw.loc[val_rows, TARGET].to_numpy()
-    # 훈련 행의 평균 특성에는 해당 날짜 블록의 정답을 사용하지 않는다.
-    folds = np.array_split(dates, 5)
-    typical = np.empty(len(train_y))
-    for fold in folds:
-        held = train_x.date.isin(fold).to_numpy()
-        typical[held] = fit_profile(train_x[~held], train_y[~held]).transform(train_x[held])
-    model = SubwayRegressor()
-    model.profile = fit_profile(train_x, train_y)
-    val_typical = model.profile.transform(val_x)
-    model.scaler = StandardScaler()
-    inputs = model.scaler.fit_transform(features(train_x, typical))
-    val_inputs = model.scaler.transform(features(val_x, val_typical))
-    residual = ((train_y - typical) / scale_of(typical)).astype("float32")
-    best_mae = np.inf
-    for shape in [(32, 16), (64, 32), (128, 32), (128, 64)]:
-        net = MLPRegressor(hidden_layer_sizes=shape, batch_size=2048, random_state=42,
-                           learning_rate_init=.001, activation="relu")
-        best_local = np.inf
-        for epoch in range(1, 13):
-            net.partial_fit(inputs, residual)
-            correction = scale_of(val_typical) * net.predict(val_inputs)
-            weights = [0, 0.05, 0.1, 0.25, 0.5, 1]
-            weight = min(weights, key=lambda w: np.abs(val_y - np.maximum(0, val_typical + w * correction)).mean())
-            scores = base_metrics(val_y, np.maximum(0, val_typical + weight * correction))
-            if scores[0] < best_local:
-                best_local, best_epoch, best_scores, best_weight = scores[0], epoch, scores, weight
-            if scores[0] < best_mae:
-                best_mae = scores[0]
-                model.network = copy.deepcopy(net)
-                model.weight = weight
-            if epoch - best_epoch >= 3:
-                break
-        print(f"기본 MLP {shape} | epoch {best_epoch} | 검증 MAE {best_scores[0]:.2f} | 보정 비중 {best_weight}", flush=True)
-    return model
+        return np.maximum(0, typical + self.weight * scale_of(typical) * predict_batches(self.network, inputs))
 
 
 CATEGORIES = ["station", "event_type", "event_scale", "scale_method"]
@@ -124,16 +82,13 @@ EVENT_NUMERIC = ["hour", "is_weekend", "event_capacity", "scale_known", "event_c
            "expected_visitors_daily", "visitors_known", "scale_unknown_event_count",
            "event_duration_minutes", "is_before_event", "is_during_event",
            "is_after_event", "end_time_estimated"]
-SHAPES = [(32,), (64,), (32,32), (64,64), (128,128), (64,64,64), (256,), (256,256), (128,128,128), (256,256,256)]
-SEEDS = [17, 42, 73]
-
 
 def event_features(rows, base):
     data = rows[CATEGORIES + EVENT_NUMERIC].copy()
     for key in ["event_capacity", "expected_visitors_daily", "event_duration_minutes"]:
         data[key] = np.log1p(data[key].fillna(0))
     data["usual_people"] = np.log1p(base)
-    center = pd.to_datetime(rows.date) + pd.to_timedelta(rows.hour + 0.5, unit="h")
+    center = pd.to_datetime(rows.date) + pd.to_timedelta(rows.hour.replace(0, 24) + 0.5, unit="h")
     for key in ["event_start_times", "event_end_times"]:
         # 다중 행사에서는 해당 시간대에 가장 가까운 경계 시각을 사용한다.
         offsets = []
@@ -142,11 +97,6 @@ def event_features(rows, base):
             offsets.append(min(diffs, key=abs) if diffs else 0)
         data[key] = np.clip(offsets, -24, 24)
     return data
-
-
-def metrics(y, p):
-    return dict(mae=mean_absolute_error(y,p), rmse=np.sqrt(mean_squared_error(y,p)), r2=r2_score(y,p),
-                hit10=float(np.mean(abs(y-p)<=0.1*y)))
 
 
 class EventMLP:
@@ -161,45 +111,77 @@ class EventMLP:
         return pred
 
 
-def fit_events(base, train, valid, select_by):
-    model = EventMLP()
-    model.base = base
-    bt, bv = base.predict(train), base.predict(valid)
-    ft, fv = event_features(train, bt), event_features(valid, bv)
-    model.encoder = ColumnTransformer([
-        ("category", OneHotEncoder(handle_unknown="ignore", sparse_output=False), CATEGORIES),
-        ("numeric", StandardScaler(), [col for col in ft if col not in CATEGORIES]),
-    ])
-    xt = model.encoder.fit_transform(ft).astype("float32")
-    xv = model.encoder.transform(fv).astype("float32")
-    residual = ((train[TARGET].to_numpy() - bt) / 1000).astype("float32")
-    best = {"mae": np.inf, "r2": -np.inf}
-    winners = {}
-    for shape in SHAPES:
-        nets = [MLPRegressor(hidden_layer_sizes=shape, batch_size=128, alpha=.001,
-                             random_state=seed) for seed in SEEDS]
-        for epoch in range(1, 65):
-            for net in nets:
-                net.partial_fit(xt, residual)
-            if epoch not in (4, 8, 16, 32, 64):
-                continue
-            correction = np.mean([net.predict(xv) for net in nets], axis=0)
-            scores = metrics(valid[TARGET].to_numpy(), np.maximum(0, bv + 1000 * correction))
-            for key, improves in (("mae", scores["mae"] < best["mae"]),
-                                  ("r2", scores["r2"] > best["r2"])):
-                if improves:
-                    best[key] = scores[key]
-                    winners[key] = (shape, epoch)
-                    if key == select_by:
-                        model.nets = copy.deepcopy(nets)
-        print(f"행사 MLP {shape} 학습 완료", flush=True)
-    for key, (shape, epoch) in winners.items():
-        print(f"행사 검증 {key} 최적 | {shape} | epoch {epoch} | {best[key]:.5f}")
-    print(f"저장할 후보는 행사 검증 {select_by} 기준 {winners[select_by]}")
+
+BASE_SHAPE = (32, 64)
+BASE_SEED = 42
+BASE_EPOCHS = 8
+BASE_WEIGHT = 0.5
+EVENT_NETWORKS = (((128, 128, 128), 17), ((256, 256, 256), 42))
+EVENT_EPOCHS = 64
+
+
+def fit_base(train):
+    data = prepare(train)
+    target = train[TARGET].to_numpy(dtype=float)
+    dates = np.sort(data.date.unique())
+    typical = np.empty(len(train))
+    # 해당 블록의 정답이 그 블록의 평균 특성에 들어가지 않게 한다.
+    for block in np.array_split(dates, 5):
+        held = data.date.isin(block).to_numpy()
+        profile = fit_profile(data[~held], target[~held])
+        typical[held] = profile.transform(data[held])
+    model = SubwayRegressor()
+    model.profile = fit_profile(data, target)
+    model.scaler = StandardScaler()
+    x = model.scaler.fit_transform(features(data, typical))
+    residual = ((target - typical) / scale_of(typical)).astype("float32")
+    model.network = MLPRegressor(hidden_layer_sizes=BASE_SHAPE, activation="relu",
+                                 solver="adam", learning_rate_init=.001, alpha=.0001,
+                                 batch_size=min(len(x), 2048), random_state=BASE_SEED)
+    for _ in range(BASE_EPOCHS):
+        model.network.partial_fit(x, residual)
+    model.weight = BASE_WEIGHT
+    model.epoch = BASE_EPOCHS
     return model
 
 
-def train(csv, output, select_by):
+def fit_events(base, train):
+    model = EventMLP()
+    model.base = base
+    base_pred = base.predict(train)
+    frame = event_features(train, base_pred)
+    model.encoder = ColumnTransformer([
+        ("cat", OneHotEncoder(handle_unknown="ignore", sparse_output=False, dtype=np.float32), CATEGORIES),
+        ("num", StandardScaler(), [col for col in frame if col not in CATEGORIES]),
+    ], sparse_threshold=1.0)
+    x = model.encoder.fit_transform(frame).astype("float32")
+    residual = ((train[TARGET].to_numpy() - base_pred) / 1000).astype("float32")
+    model.nets = []
+    for shape, seed in EVENT_NETWORKS:
+        net = MLPRegressor(hidden_layer_sizes=shape, activation="relu", solver="adam",
+                           learning_rate_init=.001, alpha=.001, batch_size=min(128, len(x)),
+                           random_state=seed)
+        for _ in range(EVENT_EPOCHS):
+            net.partial_fit(x, residual)
+        model.nets.append(net)
+    return model
+
+
+def evaluate(split, model, data):
+    x = data.drop(columns=TARGET)
+    actual = data[TARGET].to_numpy()
+    pred = model.predict(x)
+    event = data.has_event.eq(1).to_numpy()
+    for group, mask in (("전체", np.ones(len(data), dtype=bool)), ("행사", event), ("비행사", ~event)):
+        if mask.any():
+            y, p = actual[mask], pred[mask]
+            r2 = r2_score(y, p) if len(y) > 1 and np.ptp(y) else float("nan")
+            print(f"{split} {group} | {len(y):,}행 | MAE {mean_absolute_error(y,p):,.2f}명"
+                  f" | RMSE {np.sqrt(mean_squared_error(y,p)):,.2f}명 | R² {r2:.5f}")
+    return pred
+
+
+def train(csv, output):
     required = {TARGET, *INPUTS, *CATEGORIES, *EVENT_NUMERIC, "has_event",
                 "event_start_times", "event_end_times"}
     raw = pd.read_csv(csv, usecols=lambda col: col in required, low_memory=False)
@@ -220,11 +202,11 @@ def train(csv, output, select_by):
     if raw.loc[va & event, TARGET].nunique() < 2:
         raise ValueError("행사 검증 R²를 비교하려면 서로 다른 실제 인원이 필요합니다.")
     print(f"검증 시작 {cut1} | 테스트 시작 {cut2}", flush=True)
-    base = fit_base(raw, tr, va)
-    model = fit_events(base, raw[tr & event], raw[va & event], select_by)
-    test = raw.loc[te]
-    X = test.drop(columns=TARGET)
-    expected = model.predict(X)
+    base = fit_base(raw.loc[tr])
+    model = fit_events(base, raw.loc[tr & event])
+    evaluate("검증", model, raw.loc[va])
+    expected = evaluate("테스트", model, raw.loc[te])
+    X = raw.loc[te].drop(columns=TARGET)
     output.parent.mkdir(parents=True, exist_ok=True)
     # 복원 및 예측 확인이 끝난 파일만 서비스 경로에 배치한다.
     with tempfile.NamedTemporaryFile(dir=output.parent, delete=False) as tmp:
@@ -240,26 +222,12 @@ def train(csv, output, select_by):
     finally:
         temp_path.unlink(missing_ok=True)
     print(f"저장 완료 {output}", flush=True)
-    has = test.has_event.eq(1).to_numpy()
-    base_pred = base.predict(X)
-    np.testing.assert_array_equal(base_pred[~has], pred[~has])
-    actual = test[TARGET].to_numpy()
-    for group, mask in (("전체", np.ones(len(test), dtype=bool)), ("행사", has), ("비행사", ~has)):
-        if mask.any():
-            for label, values in (("기본", base_pred), ("멀티", pred)):
-                y, p = actual[mask], values[mask]
-                r2 = r2_score(y, p) if len(y) > 1 and np.ptp(y) else float("nan")
-                print(f"{group} {label} | {len(y):,}행 | MAE {mean_absolute_error(y,p):,.2f}명"
-                      f" | RMSE {np.sqrt(mean_squared_error(y,p)):,.2f}명 | R² {r2:.5f}")
-
-
 if __name__ == "__main__":
     root = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("csv", nargs="?", type=Path,
                         default=root / "data/training/master_subway_weather_event.csv")
     parser.add_argument("--output", type=Path, default=root / "models/model.pkl")
-    parser.add_argument("--select-by", choices=("mae", "r2"), default="mae")
     args = parser.parse_args()
     with threadpool_limits(limits=1):
-        train(args.csv, args.output, args.select_by)
+        train(args.csv, args.output)
