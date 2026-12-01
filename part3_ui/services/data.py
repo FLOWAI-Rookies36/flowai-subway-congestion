@@ -1,28 +1,16 @@
 
 """
-[Part 1] 데이터 & ML 연결 파일  —  A1 / A2 / A3 가 채우는 곳
+[C1] 화면 ↔ 데이터·ML 연결 파일 — 화면(part3_ui)은 이 파일의 함수만 부른다.
 
-▶ 이 파일에서 할 일
-  화면(C1)은 아래 함수만 부른다. 함수 이름 · 인자 · 반환 형식만 지키면 안쪽은 자유롭게 바꿔도 된다.
-  실제 코드는 팀 폴더(part1_ml/)에 두고, 여기 함수 안쪽에서 불러오기만 하면 화면에 바로 반영된다.
-      예) from part1_ml.predictor import predict_congestion
-          (노션 약속: predict_congestion(station, date, hour, has_event, event_type)
-                      → {"expected_people", "level", "is_dummy", ...})
-  각 함수 안의 # [A1] TODO / # [A2] TODO / # [A3] TODO 표시가 담당자 자리다.
-
-▶ 담당별
-  A1  get_stations · get_lines · get_stations_by_line · get_station_info
-      load_ridership 의 normal · get_weather (날씨 카드)
-  A2  get_events · get_today_event
-      연결이 끝나면 아래 EVENTS_READY = True 로 바꾼다.
-  A3  load_ridership 의 predicted · summarize (추천 도착·귀가 시간)
+▶ 연결 현황
+  A1  part1_ml.data_loader  역 목록 · 평소 시간대별 이용객 · 날씨
+  A2  행사 수집(API 2곳 · 크롤링 2곳) → 주 단위 비동기 수집 · 캐시 (poll_live_* / get_live_*)
+  A3  part1_ml.predictor    실제 ML 혼잡도 예측 (get_real_prediction, 행사 피처 포함)
 
 ▶ 화면 어디에 나오나
   get_stations / get_station_info   홈·예측 화면 역 선택 목록
-  load_ridership                    홈·예측 화면 그래프
-  summarize                         홈 추천 도착/귀가 시간 및 AI 안내
-  get_today_event                   홈 주변 행사 정보
-  get_events                        행사 안내 화면 전체
+  get_real_prediction               홈·예측 화면 그래프 · 추천 시간 · AI 안내
+  poll_live_station_events          홈 주변 행사 정보
   get_weather                       홈 날씨 정보
 
 [반환 형식 약속]
@@ -66,11 +54,6 @@ STATION_INFO = {
     "월드컵경기장": {"lines": ["6호선"], "lat": 37.5696, "lon": 126.8990},
     "고척(구일)": {"lines": ["1호선"], "lat": 37.4966, "lon": 126.8706},
 }
-
-
-# [A2] 행사 데이터가 실제로 연결되면 True.
-# False 인 동안 행사 안내 화면은 '연동 예정'으로 표시
-EVENTS_READY = False
 
 
 # 혼잡 단계 (기존 UI 임시 기준)

@@ -3,7 +3,7 @@
 
 - 조건(호선·역·날짜·시간대) 선택 → [혼잡도 예측 실행] → 지표·그래프·비교·추천 표시
 - 값은 services/data.py 함수 결과 (실제 ML 예측 · 수집된 행사 피처 반영)
-- [C2] 그래프·비교 차트는 components/charts.py, [B] AI 안내 문구는 추후 services/agent.py 와 연결
+- [C2] 그래프·비교 차트는 components/charts.py · 하단 안내 문구는 예측 결과로 생성 (AI 챗봇은 홈 화면)
 """
 from datetime import date, datetime
 from html import escape
