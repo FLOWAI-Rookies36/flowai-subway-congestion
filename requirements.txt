@@ -19,3 +19,7 @@ plotly
 folium
 streamlit-folium
 shapely
+
+
+# 웹크롤링
+beautifulsoup4
