@@ -1,102 +1,115 @@
-"""Part 1 (A3). 프로젝트 루트에서 python -m part1_ml.predictor 로 예시 실행."""
-import json
+"""Part 1/A3. models/model.pkl 다중 MLP를 이용한 시간대별 승하차 예측.
+
+프로젝트 루트에서 사용:
+    from part1_ml.predictor import predict_congestion
+    result = predict_congestion(
+        station, service_date, hour,
+        event_features=matched_row.to_dict() if matched_row is not None else None,
+        source_statuses=source_statuses,
+    )
+
+호출자가 학습용 병합과 같은 기준으로 매칭한 한 행을 전달한다.
+0은 수송일 24시 이후, 5는 06시 이전 구간이다.
+"""
 import pickle
-from datetime import datetime, timedelta
+from datetime import date as Date
 from functools import lru_cache
+from numbers import Integral
 from pathlib import Path
 
 import pandas as pd
 
-from part1_ml.data_loader import get_forecast_weather, get_usual_people
+if __package__:
+    from .data_loader import get_forecast_weather, get_usual_people
+else:
+    from data_loader import get_forecast_weather, get_usual_people
 
 MODEL_PATH = Path(__file__).resolve().parents[1] / "models" / "model.pkl"
+EVENT_SOURCES = ("culture", "stadium", "olympic", "sisul")
+WEATHER_COLUMNS = ("temp", "rain", "wind", "humidity", "snow")
+EVENT_COLUMNS = (
+    "has_event", "event_type", "event_capacity", "event_scale", "scale_known",
+    "event_count", "capacity_known", "expected_visitors_daily", "visitors_known",
+    "scale_method", "scale_unknown_event_count", "event_start_times",
+    "event_end_times", "event_duration_minutes", "is_before_event",
+    "is_during_event", "is_after_event", "end_time_estimated",
+)
 
 
 @lru_cache(maxsize=1)
 def _model():
-    with MODEL_PATH.open("rb") as file:
-        return pickle.load(file)
+    with MODEL_PATH.open("rb") as stream:
+        return pickle.load(stream)
 
 
-def level_from_people(expected_people: int, usual_people: int | None = None) -> str:
-    """예측 인원과 비행사일 동시간대 중앙값 비율·상하한선을 결합해 4단계 혼잡도를 반환합니다."""
-    if usual_people is None:
-        ratio = 1.0  # 인자 1개만 넘겨 호출해도 에러 없이 절대 상·하한선으로 판정
-    elif usual_people <= 0:
-        ratio = float("inf") if expected_people > 0 else 0.0  # 0으로 나누기 방지
-    else:
-        ratio = expected_people / usual_people
-
-    # 1. 붐빔: 평소 대비 1.6배 이상(최소 3,000명) 또는 절대 상한 15,000명 이상
-    if (ratio >= 1.6 and expected_people >= 3000) or expected_people >= 15000:
-        return "붐빔"
-    # 2. 약간 붐빔: 평소 대비 1.25배 이상(최소 1,800명) 또는 절대 상한 9,000명 이상
-    if (ratio >= 1.25 and expected_people >= 1800) or expected_people >= 9000:
-        return "약간 붐빔"
-    # 3. 여유: 평소 대비 0.85배 미만 또는 절대 하한 1,200명 미만
-    if ratio < 0.85 or expected_people < 1200:
+def level_from_people(people):
+    """기존 다중 MLP 예시의 임시 인원 기준."""
+    if people < 2000:
         return "여유"
-    # 4. 보통: 평소 대비 0.85배 ~ 1.25배 미만 (일상적 변동 범위)
-    return "보통"
+    if people < 5000:
+        return "보통"
+    if people < 9000:
+        return "약간 붐빔"
+    return "붐빔"
 
 
-def predict_congestion(station, date, hour, has_event=False, event_type="없음"):
-    if not 0 <= hour <= 23:
-        raise ValueError("hour는 0~23이어야 합니다.")
-    day = datetime.strptime(date, "%Y-%m-%d")
+def prepare_event_inputs(event_features, source_statuses):
+    statuses = source_statuses or {}
 
-    # 1. 날씨 예보 연동 (Open-Meteo 16일 예보 캐싱 + 범위 밖 날짜는 CSV 동월·동시간대 평균 자동 대체)
-    forecast = get_forecast_weather(date, hour)
-    weather = dict(
-        temp=forecast["temp"],
-        rain=forecast["rain"],
-        wind=forecast["wind"],
-        humidity=float(forecast["humidity"]),
-        snow=forecast["snow"],
-    )
+    def source_ok(name):
+        info = statuses.get(name) or {}
+        return info.get("status") in {"ok", "empty"} and not info.get("raw_cache_stale", False)
 
-    # TODO [행사 일정 API + 행사장↔역 매핑] 현재는 호출자가 넘긴 행사 여부·종류 사용.
-    # has_event=True이면 해당 날짜의 18~21시 행사 1건을 가정한다.
-    start = day + timedelta(hours=18)
-    end = day + timedelta(hours=21)
-    midpoint = day + timedelta(hours=hour + 0.5)
-    event = bool(has_event)
-    # TODO [행사장 수용 인원 / 사전 방문객 자료] 미확인은 NaN과 known=0으로 표시.
-    row = dict(
-        station=station, date=date, hour=hour, day_of_week=day.weekday(),
-        is_weekend=int(day.weekday() >= 5), **weather,
-        is_rain_or_snow=int(weather["rain"] > 0 or weather["snow"] > 0),
-        has_event=int(event), event_type=event_type if event else "없음",
-        event_count=int(event), event_scale="미확인" if event else "없음",
-        scale_method="unknown" if event else "없음", scale_known=0,
-        scale_unknown_event_count=int(event), capacity_known=0, visitors_known=0,
-        event_capacity=float("nan") if event else 0.0,
-        expected_visitors_daily=float("nan") if event else 0.0,
-        event_start_times=json.dumps([str(start)] if event else []),
-        event_end_times=json.dumps([str(end)] if event else []),
-        event_duration_minutes=(end-start).total_seconds()/60 if event else 0.0,
-        end_time_estimated=int(event),
-        is_before_event=int(event and midpoint < start),
-        is_during_event=int(event and start <= midpoint < end),
-        is_after_event=int(event and midpoint >= end),
-    )
-    prediction = _model().predict(pd.DataFrame([row]))[0]
-    people = max(0, round(float(prediction)))
-    usual_people = get_usual_people(station, date, hour)
-    ratio = round(people / usual_people, 2) if usual_people > 0 else 1.0
+    complete = all(source_ok(name) for name in EVENT_SOURCES)
+    if event_features is None:
+        return {"has_event": 0}, "none" if complete else "unknown"
 
-    return dict(
-        station=station,
-        date=date,
-        hour=hour,
-        expected_people=people,
-        usual_people=usual_people,
-        ratio=ratio,
-        level=level_from_people(people, usual_people),
-        is_dummy=False,
-    )
+    missing = [key for key in EVENT_COLUMNS if key not in event_features]
+    if missing:
+        raise ValueError(f"실시간 행사 피처 열 누락: {missing}")
+    if pd.isna(event_features["has_event"]) or event_features["has_event"] != 1:
+        raise ValueError("행사 영향 행의 has_event는 1이어야 합니다.")
+
+    values = {key: event_features[key] for key in EVENT_COLUMNS}
+    for key in ("event_capacity", "expected_visitors_daily"):
+        if pd.isna(values[key]):
+            values[key] = float("nan")
+    return values, "confirmed" if complete else "partial"
 
 
-if __name__ == "__main__":
-    print(predict_congestion("월드컵경기장", "2026-12-06", 19, True, "콘서트"))
-    print(predict_congestion("광화문", "2026-12-08", 11))
+def predict_congestion(station, date, hour, has_event=False, event_type="없음", *,
+                       event_features=None, source_statuses=None):
+    """event_features에는 매칭된 한 행의 dict, source_statuses에는 같은 조회의 상태를 전달."""
+    if isinstance(hour, bool) or not isinstance(hour, Integral) or hour not in (0, *range(5, 24)):
+        raise ValueError("hour에는 수송일 기준 0 또는 5~23을 입력하세요.")
+    hour = int(hour)
+    service_date = Date.fromisoformat(date)
+    if has_event and event_features is None:
+        raise ValueError("행사 예측에는 해당 역·수송일·시간대의 event_features가 필요합니다.")
+    if event_features is not None and event_type != "없음" and event_type != event_features.get("event_type"):
+        raise ValueError("event_type 인자와 행사 피처의 event_type이 다릅니다.")
+
+    event, status = prepare_event_inputs(event_features, source_statuses)
+    # 학습용 날씨 병합과 동일한 date/hour 키로 조회한다.
+    weather = get_forecast_weather(date, hour)
+    weekday = service_date.weekday()
+    row = {
+        "station": station, "date": date, "hour": hour,
+        "day_of_week": weekday, "is_weekend": int(weekday >= 5),
+        **{key: weather[key] for key in WEATHER_COLUMNS},
+        "is_rain_or_snow": weather["is_rain_or_snow"],
+        **event,
+    }
+    predicted = _model().predict(pd.DataFrame([row]))[0]
+    people = max(0, round(float(predicted)))
+    usual = get_usual_people(station, date, hour)
+    return {
+        "station": station, "date": date, "hour": hour,
+        "expected_people": people, "usual_people": usual,
+        "ratio": people / usual if usual > 0 else None,
+        "level": level_from_people(people), "is_dummy": False,
+        "event_status": status,
+    }
+
+
+
