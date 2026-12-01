@@ -7,7 +7,7 @@ supported_stations = set(get_supported_stations())
 
 # 역명 정규화 함수
 def normalize_station(station):
-    station = station.strip()
+    station = station.strip().replace(" ", "")
 
     if station in supported_stations:
         return station

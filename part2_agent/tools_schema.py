@@ -35,7 +35,43 @@ tools = [
         "strict": True
     },
 
-    # 2. 웹 행사 검색
+    # 2. 기간별 행사 정보 조회
+    {
+        "type": "function",
+        "name": "get_events_by_period",
+        "description": (
+            "특정 역의 하루 또는 기간별 행사 정보를 "
+            "자체 행사 수집 데이터에서 조회합니다. "
+            "오늘, 내일, 이번 주, 다음 주, 이번 달 등 "
+            "시간이 지정되지 않은 행사 조회 질문에 사용합니다. "
+            "웹 검색보다 반드시 먼저 호출합니다."
+        ),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "station": {
+                    "type": "string",
+                    "description": "지하철 역 이름"
+                },
+                "start_date": {
+                    "type": "string",
+                    "description": "조회 시작 날짜 (YYYY-MM-DD)"
+                },
+                "end_date": {
+                    "type": "string",
+                    "description": "조회 종료 날짜 (YYYY-MM-DD)"
+                }
+            },
+            "required": [
+                "station",
+                "start_date",
+                "end_date"
+            ],
+            "additionalProperties": False
+        },
+        "strict": True
+    },
+    # 3. 웹 행사 검색
     {
         "type": "function",
         "name": "search_event",
@@ -61,7 +97,7 @@ tools = [
         "strict": True
     },
 
-    # 3. 혼잡도 예측
+    # 4. 혼잡도 예측
     {
         "type": "function",
         "name": "predict_congestion",
