@@ -2,7 +2,7 @@
 홈 = 실시간 지도 화면 (상단 '홈' / 왼쪽 '실시간 지도' 공통). AI 챗봇 패널도 여기서 열림
 
 - 박스마다 고유 key(area_*)가 있다. 박스 크기·간격·디자인은 assets/style.css 에서 관리
-- 화면에 나오는 값은 services/data.py 함수 결과 (현재는 예시 데이터 → A1·A2·A3 가 실제로 교체)
+- 화면에 나오는 값은 실제 ML 예측 및 수집된 행사 피처 결과
 - 이전 예시 화면은 legacy/home_dashboard_v1.py 에 보관 (실행되지 않음)
 """
 import math
@@ -24,6 +24,27 @@ from services.data import (get_station_info, get_stations, get_weather,
 from services.map_prediction import get_map_prediction, EXCLUDED_MAP_IDS
 from utils import chat_panel
 from utils.ui import shell
+
+def prediction_event_summary(statuses, unit="시간대"):
+    """Summarize actual model statuses, not the event collection alone."""
+    values = list(statuses)
+    if not values:
+        return "예측 데이터 없음"
+    confirmed = values.count("confirmed")
+    partial = values.count("partial")
+    none = values.count("none")
+    unknown = len(values) - confirmed - partial - none
+    parts = []
+    if confirmed:
+        parts.append(f"행사 피처 반영 {confirmed}{unit}")
+    if partial:
+        parts.append(f"일부 행사 피처 반영 {partial}{unit}")
+    if none:
+        parts.append(f"수집 기준 일치 피처 없음 {none}{unit}")
+    if unknown:
+        parts.append(f"행사 영향 미확인 {unknown}{unit}")
+    return " · ".join(parts)
+
 
 main = shell()
 
@@ -172,13 +193,13 @@ if ss.sel_pt is None or ss.get("sel_pt_name") != station:
 ss.sel_pt_name = station
 sel_lat, sel_lon = ss.sel_pt
 basic = station_basic(station, sel_lat, sel_lon)  # 호선·환승·소재지: 선택 역사 좌표 기준
-# [C1] 실제 평균 및 ML 예측 연결 (행사 피처 연동 전 기준 예측)
+# [C1] 실제 평균 및 행사 피처 기반 ML 예측 연결
 now_hour = datetime.now(KST).hour
 is_today = target_date == datetime.now(KST).date()
 weather = get_weather(station)
-event = None  # A2/A3 실제 행사 연동 전: 더미 행사 사용 금지
-# [C1] Start collection without waiting; only the event card polls its result.
-data_service.poll_live_station_events(station, target_date)
+event = None  # 단일 행사 기반 귀가 추천은 아직 미구현
+# [C1] Start collection without waiting; refresh predictions on completion.
+initial_event_state, _, _ = data_service.poll_live_station_events(station, target_date)
 # [C1] Avoid presenting another line's model result for an ambiguous map node.
 selected_map_id = (ss.map_sel_id if ss.get("map_sel_name") == station and ss.get("map_sel_id")
                    else linemap.to_map_id(station, basic["lines"]))
@@ -239,7 +260,7 @@ def render_map():
             map_id = linemap.to_map_id(station, basic["lines"])
         # [C2] 전체 지하철역 혼잡도 반영---
         # [C1] 선택 날짜의 현재 시각과 같은 시간대, 전체 지원 역사 기준 예측.
-        # 행사 수집과 독립적으로 계산하고 날짜·시간 단위 캐시를 재사용한다.
+        # 날짜·시간 및 행사 피처 기반 예측 캐시를 재사용한다.
         with st.spinner("전체 노선 혼잡도 예측 중..."):
             map_results, failures = get_map_prediction(target_date, now_hour)
         map_levels = {
@@ -250,8 +271,10 @@ def render_map():
             st.caption("01~04시 미수집 시간대 · 혼잡도 색상 미표시")
         else:
             total = len(linemap.map_stations())
-            st.caption(f"{target_date:%m/%d} {now_hour:02d}시 기준 예측 · 행사 미반영 · "
+            st.caption(f"{target_date:%m/%d} {now_hour:02d}시 기준 예측 · "
                        f"{len(map_levels)}/{total}개 지도 역사 표시")
+            st.caption(prediction_event_summary(
+                (v.get("event_status") for v in map_results.values()), "개 역"))
             if failures:
                 st.caption(f"예측 실패 또는 무효 결과 {failures}개 제외")
 
@@ -356,6 +379,8 @@ def render_event(selected_station, selected_date):
     with box("area_event", "주변 행사 정보"):
         status, items, sources = data_service.poll_live_station_events(selected_station, selected_date)
         html(live_event_html(status, items, sources))
+        if initial_event_state == "loading" and status != "loading":
+            st.rerun(scope="app")
 
 
 def render_chart():
@@ -365,7 +390,8 @@ def render_chart():
         elif prediction_status == "error":
             st.warning("예측 데이터를 불러오지 못했습니다.")
         else:
-            st.caption("승하차 합산 · 행사 미반영 · 01~04시 미수집 (00시: 24시 이후, 05시: 06시 이전)")
+            st.caption("승하차 합산 · 01~04시 미수집 (00시: 24시 이후, 05시: 06시 이전)")
+            st.caption(prediction_event_summary(df.get("event_status", [])))
             st.caption("그래프 색상은 모델의 혼잡 단계 기준으로 표시됩니다.")
         fig = congestion_bar(df, now_hour if is_today else None)
         fig.update_layout(height=280, margin=dict(l=4, r=4, t=40, b=20))
@@ -383,7 +409,7 @@ def render_arrive():
 
 def render_return():
     with box("area_return", "추천 귀가 시간"):
-        html('<div class="v-big">-</div><div class="v-sub">행사 연동 후 제공 예정</div>')
+        html('<div class="v-big">-</div><div class="v-sub">귀가 시간 추천 기능 준비 중</div>')
 
 
 def render_guide():
@@ -391,8 +417,9 @@ def render_guide():
         if df.empty:
             msg = "현재 선택 역사에 표시할 예측 데이터가 없습니다."
         else:
-            msg = (f'{target_date} {station}역의 기준 예측에서 가장 이용객이 많은 시간은 '
-                   f'<b>{s["peak_hour"]}시</b>입니다. 실제 행사 영향은 아직 반영되지 않았습니다.')
+            msg = (f'{target_date} {escape(station)}역의 모델 예측에서 가장 이용객이 많은 시간은 '
+                   f'<b>{s["peak_hour"]}시</b>입니다. '
+                   + escape(prediction_event_summary(df.get("event_status", []))) + ".")
         html(f'<div class="v-guide">{msg}</div>')
 
 
@@ -490,5 +517,6 @@ with main:
                     ss.chat_open = False
                     st.rerun()
             else:
-                st.caption("현재 예측은 행사 미반영 기준입니다. 챗봇 행사 안내는 연동 검증 전입니다.")
+                st.caption(prediction_event_summary(df.get("event_status", [])))
+                st.caption("챗봇은 별도 행사 조회 결과를 사용할 수 있습니다.")
                 chat_panel.render(ctx, station_info=basic)

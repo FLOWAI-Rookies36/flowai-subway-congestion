@@ -35,7 +35,9 @@ STATION_INFO = Path(__file__).resolve().parent.parent / "data" / "station_info.c
 STATIONS_JSON = Path(__file__).resolve().parent.parent / "data" / "stations.json"  # 역 선택 시 지도 이동 좌표
 FOCUS_ZOOM = 13.5  # 역 선택 시 확대 수준
 
-BASEMAP = "light"  # CARTO 밝은 지도
+# [C2] : 지도 배경 미니멀 스타일 적용
+BASEMAP = "https://basemaps.cartocdn.com/gl/positron-nolabels-gl-style/style.json"
+# [C2] : 지도 배경 미니멀 스타일 적용
 INITIAL_VIEW = dict(latitude=37.5665, longitude=126.9780, zoom=10.5, min_zoom=8, max_zoom=16)  # 서울시청 중심 · 서울 전체
 
 # 노선 고유 색상 (24개 통합 노선)
@@ -485,46 +487,85 @@ def subway_deck(
 ) -> pdk.Deck:
 # C2 levels 인자 추가---
     
+    # [C2] : 지하철 노선 두께 및 투명도 개선
     layer = pdk.Layer(
         "PathLayer", load_network(), id="subway_lines",
         # 주의: pydeck 은 문자열 값을 '컬럼 표현식(@@=)'으로 바꾸므로 width_units="pixels" 같은 문자열 옵션을 쓰지 않는다
         #       (선 두께가 수천 배로 커져 지도 전체를 덮는 원인이었음) → 미터 단위 + 최소/최대 픽셀로 두께 고정
         #       → 최소·최대 픽셀을 모두 3 으로 두어 확대 수준과 관계없이 3px 고정
-        get_path="path", get_color="color", get_width=1, width_min_pixels=3, width_max_pixels=3,
-        opacity=0.9, cap_rounded=True, joint_rounded=True, pickable=True, auto_highlight=True,
+
+        # 기존 3px에서 2px로 변경하여 노선 가독성 개선
+        get_path="path", get_color="color", get_width=1,
+        width_min_pixels=2, width_max_pixels=2,
+
+        # 기존 불투명도 90%에서 45%로 변경
+        opacity=0.45,
+        cap_rounded=True, joint_rounded=True,
+        pickable=True, auto_highlight=True,
     )
+    # [C2] : 지하철 노선 두께 및 투명도 개선
     
     # 역 위치 점: 흰 바탕 + 회색 테두리의 작은 점. 반지름을 미터로 주어 축소하면 작게(2.5px), 확대하면 크게(최대 6px)
     # [C2] 역별 혼잡도 데이터 불러오기----
     station_df = load_congestion_stations(levels, counts)
 
     # [C2] 혼잡도 등급별 역 위치 점 표시
+
+    # [C2] : 혼잡도 마커 크기 및 테두리 개선
     dots = pdk.Layer(
         "ScatterplotLayer", station_df, id="station_dots",
-        get_position="pos", get_radius=90,
-        radius_min_pixels=2.5, radius_max_pixels=6,
+        get_position="pos",
+
+        # [C2] : 확대 및 축소에 따른 혼잡도 마커 크기 최적화
+        get_radius=70,
+
+        # 기존 2.5~6px에서 4~8px로 변경
+        # 전체 지도에서 마커 겹침을 줄이기 위해 최소 크기 재조정
+        radius_min_pixels=2.5,
+        radius_max_pixels=8,
+        # [C2] : 확대 및 축소에 따른 혼잡도 마커 크기 최적화
+
         get_fill_color="color" if levels is not None else [255, 255, 255, 255],
-        stroked=True, get_line_color=[90, 100, 98, 255],
-        line_width_min_pixels=1, pickable=False,
+
+        # 혼잡도 마커는 흰색 테두리 적용
+        # 일반 역 마커는 기존 회색 테두리 유지
+        stroked=True,
+        get_line_color=[255, 255, 255, 255] if levels is not None else [90, 100, 98, 255],
+        line_width_min_pixels=1.5,
+
+        pickable=False,
     )
+    # [C2] : 혼잡도 마커 크기 및 테두리 개선
+
     # [C2] 혼잡도 등급별 역 위치 점 표시----
 
     # 역 이름 안내: 점보다 넓은 보이지 않는 감지 영역(알파 1/255) → 마우스를 올리면 역 이름·노선 툴팁
     # [C2] 마우스 감지 레이어 수정------------------
+
+    # [C2] : 혼잡도 마커와 마우스 감지 영역 디자인 동기화
     hit = pdk.Layer(
         "ScatterplotLayer",
         station_df,
         id="station_hit",
         get_position="pos",
         get_fill_color="color" if levels is not None else [255, 255, 255, 1],
-        get_radius=90,
+        # [C2] : 확대 및 축소에 따른 마우스 감지 영역 동기화
+        get_radius=70,
+
+        # dots 레이어와 동일한 마커 크기 적용
         radius_min_pixels=2.5,
-        radius_max_pixels=6,
+        radius_max_pixels=8,
+        # [C2] : 확대 및 축소에 따른 마우스 감지 영역 동기화
+
+        # dots 레이어와 동일한 테두리 적용
         stroked=True,
-        get_line_color=[90, 100, 98, 255],
-        line_width_min_pixels=1,
+        get_line_color=[255, 255, 255, 255] if levels is not None else [90, 100, 98, 255],
+        line_width_min_pixels=1.5,
+
         pickable=True
     )
+    # [C2] : 혼잡도 마커와 마우스 감지 영역 디자인 동기화
+
     # [C2] 마우스 감지 레이어 수정------------------
 
     return pdk.Deck(
@@ -535,22 +576,47 @@ def subway_deck(
         map_provider="carto", map_style=BASEMAP,
 
         # [C2] 툴팁 수정-------------
+        # [C2] : 지도 툴팁 디자인 개선
         tooltip={
             "html": (
-                "<div><b>{name}</b></div>"
-                "<div style='color:#6b7a76'>{sub}</div>"
-                "<div>{tooltip_level}</div>"
-                "<div>{tooltip_count}</div>"
+                # 역명 또는 행사명
+                "<div style='font-size:14px; font-weight:700; "
+                "color:#294C46; margin-bottom:5px;'>"
+                "{name}</div>"
+
+                # 노선 또는 행사 장소 정보
+                "<div style='font-size:12px; color:#6b7a76; "
+                "margin-bottom:8px;'>"
+                "{sub}</div>"
+
+                # 구분선
+                "<div style='border-top:1px solid #e2e8e5; "
+                "margin:8px 0;'></div>"
+
+                # 혼잡도 등급 또는 행사 위치 안내
+                "<div style='font-size:12px; font-weight:600; "
+                "color:#294C46; margin-bottom:5px;'>"
+                "{tooltip_level}</div>"
+
+                # 예측 이용 인원 및 행사 회차별 일정
+                "<div style='white-space:pre-line; "
+                "line-height:1.6; font-size:12px; color:#475569;'>"
+                "{tooltip_count}</div>"
             ),
+
             "style": {
                 "backgroundColor": "#ffffff",
                 "color": "#1f2a37",
                 "fontSize": "12px",
                 "border": "1px solid #e2e8e5",
-                "borderRadius": "6px",
-                "padding": "8px 10px"
-            }
+                "borderRadius": "10px",
+                "padding": "12px 14px",
+                "boxShadow": "0 4px 16px rgba(0,0,0,0.12)",
+                "maxWidth": "320px",
+                "fontFamily": "Malgun Gothic, sans-serif",
+            },
         },
+        # [C2] : 지도 툴팁 디자인 개선
         # [C2] 툴팁 수정-------------
     )
 

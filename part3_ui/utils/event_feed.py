@@ -1,15 +1,13 @@
 """
 행사 안내 화면(C1)용 데이터 연결부 — 화면은 이 파일만 통해 행사 데이터를 받는다.
 
-▶ A2 는 이 파일을 고칠 필요 없음. 할 일은 두 가지뿐:
-    ① services/data.py 의 get_events() 가 아래 열을 가진 표를 돌려주게 하기
-    ② 같은 파일의 EVENTS_READY = True
-  그러면 행사 안내 화면(분류·캘린더·역/호선 필터·목록·지도·TOP 5·동시 개최)이 자동으로 채워진다.
+▶ 연결 현황
+  load_events() 가 services/data.py 의 실시간 행사 수집 결과(A2, poll_live_event_rows)를
+  선택한 주(월~일) 기준으로 아래 공통 열 형식으로 바꿔 화면(분류·캘린더·역/호선 필터·목록·지도·TOP 5·동시 개최)에 넘긴다.
+  수집이 끝나기 전에는 'pending', 실패하면 'error' 를 돌려준다 (예시 데이터로 대신하지 않는다).
 
-[연동 방법: A2 / B 담당]
-  1) services/data.py 에 EVENTS_READY = True 를 추가하면 '연동 전' 화면이 실제 데이터 화면으로 바뀐다.
-     (현재 get_events() 는 화면 확인용 예시 값이므로 False 상태에서는 화면에 보여주지 않는다)
-  2) get_events() 가 아래 열을 가진 DataFrame 을 돌려주면 된다. 없는 열은 빈 값으로 처리한다.
+[공통 열 형식]
+  normalize() 가 아래 열을 맞춘다. 없는 열은 빈 값으로 처리한다.
        필수  event_name, date
        권장  event_id, category(또는 event_type), start, end("HH:MM"), venue, venue_lat, venue_lon,
              station, station_id(역사마스터 ID), line, image_url, detail_url, description,

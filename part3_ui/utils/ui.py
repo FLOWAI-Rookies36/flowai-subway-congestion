@@ -55,7 +55,7 @@ def header(active: str):
         st.markdown(
             '<div class="fa-logo"><div class="mark">🚇</div><div class="name">FlōAI</div>'
             '<div class="slogan">지하철도, 이제는 AI와 함께</div>'
-            '<span class="demo-chip" title="services/data.py 의 더미 데이터로 표시 중">예시 데이터</span></div>', unsafe_allow_html=True)
+            '<span class="demo-chip" title="A3 ML 모델 예측값과 서울시 API 실제 행사 데이터로 표시 중">실제 ML 예측</span></div>', unsafe_allow_html=True)
     with right:
         with st.container(key="topnav"):
             for col, (key, page, label, icon) in zip(st.columns(4), TOP_NAV):

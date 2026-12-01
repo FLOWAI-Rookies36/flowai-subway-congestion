@@ -2,8 +2,8 @@
 혼잡도 예측 화면
 
 - 조건(호선·역·날짜·시간대) 선택 → [혼잡도 예측 실행] → 지표·그래프·비교·추천 표시
-- 값은 services/data.py 함수 결과 (실제 ML 기준 예측 · 행사 영향 미반영)
-- [C2] 그래프·비교 차트는 components/charts.py, [B] AI 안내 문구는 추후 services/agent.py 와 연결
+- 값은 services/data.py 함수 결과 (실제 ML 예측 · 수집된 행사 피처 반영)
+- [C2] 그래프·비교 차트는 components/charts.py · 하단 안내 문구는 예측 결과로 생성 (AI 챗봇은 홈 화면)
 """
 from datetime import date, datetime
 from html import escape
@@ -15,7 +15,7 @@ import streamlit as st
 
 from components.charts import FONT, congestion_bar
 from services.data import (get_lines, get_stations_by_line, get_real_prediction,
-                           is_supported_station)
+                           is_supported_station, poll_live_event_rows)
 from utils.dialogs import log_usage
 from utils.ui import footer, mi, page_head, shell
 
@@ -23,6 +23,34 @@ KST = ZoneInfo("Asia/Seoul")
 MODEL_LEVEL_COLORS = {"여유": "#22c55e", "보통": "#facc15", "약간 붐빔": "#fb923c", "붐빔": "#ef4444"}
 TIME_SLOTS = {"전체 (0~23시)": (0, 23), "출근 (6~9시)": (6, 9), "낮 (10~16시)": (10, 16),
               "퇴근 (17~20시)": (17, 20), "저녁 (21~23시)": (21, 23)}
+
+
+def event_hours(df, statuses=("confirmed", "partial")):
+    """모델이 행사 피처를 실제로 반영한 시간대 목록"""
+    if "event_status" not in df:
+        return []
+    return df.loc[df["event_status"].isin(statuses), "hour"].tolist()
+
+
+def prediction_event_summary(statuses, unit="시간대"):
+    """모델 반환 event_status 기준 행사 반영 요약 (홈 화면과 동일 기준)"""
+    values = list(statuses)
+    if not values:
+        return "예측 데이터 없음"
+    confirmed = values.count("confirmed")
+    partial = values.count("partial")
+    none = values.count("none")
+    unknown = len(values) - confirmed - partial - none
+    parts = []
+    if confirmed:
+        parts.append(f"행사 피처 반영 {confirmed}{unit}")
+    if partial:
+        parts.append(f"일부 행사 피처 반영 {partial}{unit}")
+    if none:
+        parts.append(f"수집 기준 일치 피처 없음 {none}{unit}")
+    if unknown:
+        parts.append(f"행사 영향 미확인 {unknown}{unit}")
+    return " · ".join(parts)
 
 
 def kpi(icon: str, label: str, value: str = "—", sub: str = "") -> str:
@@ -345,7 +373,7 @@ with main:
         st.markdown('<div class="fl-card fl-dash pr-wait">조건을 선택하고 <b>혼잡도 예측 실행</b>을 눌러 주세요.</div>',
                     unsafe_allow_html=True)
     else:
-        # [C1] 실제 ML 기준 예측 (행사 영향 미반영)
+        # [C1] 실제 ML 예측 (수집된 행사 피처 반영)
         if not is_supported_station(res["station"]):
             st.info("현재 모델이 지원하지 않는 역사입니다.")
             footer()
@@ -376,7 +404,23 @@ with main:
         warn = part.loc[part["level"].isin(["약간 붐빔", "붐빔"]), "hour"].tolist()
         ok = part.loc[part["level"].eq("여유") & ~part["hour"].isin([0, 5]), "hour"].tolist()
         ratio_text = f"약 {peak['predicted'] / peak['normal']:.2f}배" if peak["normal"] > 0 else "비교 불가"
-        st.caption("승하차 합산 · 행사 미반영 기준 예측 · 01~04시 미수집 (00시: 24시 이후, 05시: 06시 이전)")
+        ev_hours = event_hours(part)
+        ev_summary = prediction_event_summary(part["event_status"] if "event_status" in part else [])
+        # [C1] 행사 수집이 끝나기 전에는 '행사 없음'이 아니라 '수집 중'으로 표시하고, 완료되면 자동 갱신
+        ev_state, _, _ = poll_live_event_rows(res["date"])
+        ev_loading = ev_state == "loading"
+        if ev_loading:
+            ev_summary = "행사 정보 수집 중 (완료 시 자동 갱신)"
+
+            @st.fragment(run_every=2)
+            def _wait_events(target):
+                if poll_live_event_rows(target)[0] != "loading":
+                    st.rerun(scope="app")
+
+            _wait_events(res["date"])
+        elif ev_state == "error":
+            ev_summary = "행사 정보 수집 실패 · 행사 미반영 예측"
+        st.caption(f"승하차 합산 · {ev_summary} · 01~04시 미수집 (00시: 24시 이후, 05시: 06시 이전)")
 
         st.markdown(f'<div class="pr-ctx">{mi("place")}<b>{escape(res["station"])}역</b> · {res["date"]:%Y-%m-%d} · {res["slot"]}'
                     + "</div>",
@@ -396,7 +440,7 @@ with main:
             # [C1/C2] 공통 차트의 ML 혼잡 단계 및 색상 적용
             for trace in fig.data:
                 if trace.type == "bar" and "예측" in str(trace.name):
-                    trace.name = "기준 예측"
+                    trace.name = "행사 반영 예측" if ev_hours else "ML 예측"
             fig.update_layout(xaxis_range=[lo - 0.5, hi + 0.5])
             fig.update_xaxes(tickmode="linear", tick0=lo,
                              dtick=1 if hi - lo <= 8 else 3,
@@ -415,15 +459,21 @@ with main:
                 st.plotly_chart(compare_chart(part, lo, hi), height=210, config={"displayModeBar": False}, key="pr_cmp")
         with b:
             with st.container(key="pr_factor_box"):
-                factors = [("event", "행사", "실제 행사 영향 미반영"),
+                ev_text = (f"행사 피처 반영 · {format_hours(ev_hours)}" if ev_hours
+                           else "행사 정보 수집 중" if ev_loading
+                           else "선택 시간대 반영된 행사 없음")
+                factors = [("event", "행사", ev_text),
                            ("calendar_month", "요일", ["월", "화", "수", "목", "금", "토", "일"][res["date"].weekday()] + "요일"),
                            ("partly_cloudy_day", "날씨", "모델 입력 사용 · 개별 영향도 미확인"),
                            ("schedule", "시간대", res["slot"])]
                 rows = "".join(f'<div class="pr-frow">{mi(i)}<b>{k}</b><span>{v}</span></div>' for i, k, v in factors)
                 st.markdown('<div class="pr-factors">' + title("hub", "혼잡도 영향 요인 분석") + rows
-                            + '<div class="v-sub">※ 요인별 영향도(기여도)는 모델(A3) 연동 후 표시</div></div>',
+                            + '<div class="v-sub">※ 요인별 영향도(기여도)는 현재 모델에서 제공하지 않아 표시하지 않음</div></div>',
                             unsafe_allow_html=True)
 
+        ev_msg = (f"행사 피처가 <b>{format_hours(ev_hours)}</b>에 반영된 예측입니다." if ev_hours
+                  else "행사 정보를 수집 중이며, 완료되면 행사 반영 예측으로 자동 갱신됩니다." if ev_loading
+                  else "선택 시간대에 반영된 행사는 없습니다.")
         st.markdown(f"""
         <div class="pr-row2">
           <div class="fl-card pr-reco">{title("event_available", "추천 이동 시간")}
@@ -437,7 +487,7 @@ with main:
           <div class="pr-ai-l"><div class="pr-bot">🤖</div><b>FlōAI 모델 예측 분석 및 안내</b></div>
           <div class="pr-ai-t">{escape(res["station"])}역은 {res["slot"]}에 <b>{int(peak["hour"])}시</b>에 예상 승하차가 가장 많고
             ({int(peak["predicted"]):,}명), <b>{int(low["hour"])}시</b>에 가장 적습니다.
-            실제 행사 영향은 아직 반영되지 않았습니다.</div>
+            {ev_msg}</div>
         </div>""", unsafe_allow_html=True)
 
     footer()
