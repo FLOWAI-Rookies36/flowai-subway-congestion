@@ -20,9 +20,9 @@ from pathlib import Path
 import pandas as pd
 
 if __package__:
-    from .data_loader import get_forecast_weather, get_usual_people
+    from .data_loader import get_forecast_weather
 else:
-    from data_loader import get_forecast_weather, get_usual_people
+    from data_loader import get_forecast_weather
 
 MODEL_PATH = Path(__file__).resolve().parents[1] / "models" / "model.pkl"
 EVENT_SOURCES = ("culture", "stadium", "olympic", "sisul")
@@ -42,13 +42,13 @@ def _model():
         return pickle.load(stream)
 
 
-def level_from_people(people):
-    """기존 다중 MLP 예시의 임시 인원 기준."""
-    if people < 2000:
+def level_from_people(expected_people: int, usual_people: int | None = None) -> str:
+    """예상 인원으로 혼잡도를 판정한다. usual_people은 기존 호출 호환용이다."""
+    if expected_people < 2000:
         return "여유"
-    if people < 5000:
+    if expected_people < 5000:
         return "보통"
-    if people < 9000:
+    if expected_people < 9000:
         return "약간 붐빔"
     return "붐빔"
 
@@ -79,7 +79,7 @@ def prepare_event_inputs(event_features, source_statuses):
 
 def predict_congestion(station, date, hour, has_event=False, event_type="없음", *,
                        event_features=None, source_statuses=None):
-    """event_features에는 매칭된 한 행의 dict, source_statuses에는 같은 조회의 상태를 전달."""
+    """event_features는 매칭된 한 행의 dict. source_statuses는 같은 조회의 출처별 상태."""
     if isinstance(hour, bool) or not isinstance(hour, Integral) or hour not in (0, *range(5, 24)):
         raise ValueError("hour에는 수송일 기준 0 또는 5~23을 입력하세요.")
     hour = int(hour)
@@ -102,14 +102,9 @@ def predict_congestion(station, date, hour, has_event=False, event_type="없음"
     }
     predicted = _model().predict(pd.DataFrame([row]))[0]
     people = max(0, round(float(predicted)))
-    usual = get_usual_people(station, date, hour)
     return {
         "station": station, "date": date, "hour": hour,
-        "expected_people": people, "usual_people": usual,
-        "ratio": people / usual if usual > 0 else None,
+        "expected_people": people,
         "level": level_from_people(people), "is_dummy": False,
         "event_status": status,
     }
-
-
-
