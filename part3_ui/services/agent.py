@@ -15,6 +15,8 @@ C1 챗봇 화면과 B1 총괄 에이전트를 연결한다.
 
 import os
 import logging
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 from dotenv import load_dotenv
 
@@ -66,6 +68,9 @@ def chat(messages: list[dict], ctx: dict) -> dict:
     # 3. 현재 화면의 역명 및 날짜 확인
     station = str(ctx.get("station") or "미선택")
     selected_date = str(ctx.get("date") or "미선택")
+    # [C1] '오늘·내일·이번 주' 같은 상대 날짜 기준 (조회 날짜와 오늘 날짜를 구분)
+    today = datetime.now(ZoneInfo("Asia/Seoul"))
+    today_text = f"{today:%Y-%m-%d} ({'월화수목금토일'[today.weekday()]}요일)"
 
     # 4. 기존 대화 기록 전달
     input_list = []
@@ -83,12 +88,17 @@ def chat(messages: list[dict], ctx: dict) -> dict:
     # 5. 현재 화면 정보와 사용자 질문 전달
     question = (
         f"[현재 화면 정보]\n"
+        f"오늘 날짜(한국 시간): {today_text}\n"
         f"선택된 지하철역: {station}\n"
         f"선택된 조회 날짜: {selected_date}\n\n"
         f"현재 화면 정보는 사용자 질문에서 생략된 맥락을 "
         f"보완하는 참고 정보입니다.\n"
         f"사용자가 직접 지정한 역명, 날짜 및 시간과 "
-        f"이전 대화에서 명확하게 확인한 조건을 우선 적용하세요.\n\n"
+        f"이전 대화에서 명확하게 확인한 조건을 우선 적용하세요.\n"
+        f"'오늘·내일·이번 주' 같은 상대 날짜는 조회 날짜가 아니라 "
+        f"오늘 날짜를 기준으로 계산하세요.\n"
+        f"사용자가 말한 역이 예측 지원 역이 아니거나 확인되지 않으면 "
+        f"선택된 지하철역으로 바꾸지 말고, 해당 역은 확인할 수 없다고 안내하세요.\n\n"
         f"[사용자 질문]\n"
         f"{prompt}"
     )
