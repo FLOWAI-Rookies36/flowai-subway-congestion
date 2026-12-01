@@ -19,6 +19,11 @@ from __future__ import annotations
 import ast
 import calendar
 import html
+
+# [C2] : SVG 행사 마커 이미지 변환
+import base64
+# [C2] : SVG 행사 마커 이미지 변환
+
 # C2 라이브러리 및 함수 추가-----
 import math
 from datetime import date, timedelta, datetime
@@ -53,6 +58,48 @@ CAT_STYLE = {  # 분류별 (메인 색 · 아이콘(Material Symbols) · 카드 
     "축제": ("#AD8848", "celebration", "#F4EDDF"),
     "전시·문화": ("#397BA5", "museum", "#E5EFF7"),
 }
+# [C2] : 행사 분류별 지도 마커 아이콘 설정
+EVENT_MAP_ICONS = {
+    "스포츠": '<circle cx="12" cy="12" r="9"/><path d="M6 5 Q15 12 6 19 M18 5 Q9 12 18 19"/>',
+
+    "공연": '<path d="M9 18V5L20 3V16 M9 8L20 6"/><ellipse cx="6" cy="18" rx="3" ry="2"/><ellipse cx="17" cy="16" rx="3" ry="2"/>',
+
+    "축제": '<path d="M3 21L8 8L16 16Z M13 3L12 7 M21 5L17 9 M21 13L18 13"/>',
+
+    "전시·문화": '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="2"/><path d="M3 17L10 11L15 16L18 13L21 16"/>',
+
+    "기타": '<rect x="4" y="6" width="16" height="15" rx="2"/><path d="M8 3V9 M16 3V9 M4 11H20"/>',
+}
+# [C2] : 행사 분류별 지도 마커 아이콘 설정
+
+
+# [C2] : SVG 아이콘을 Pydeck 이미지 데이터로 변환
+def make_event_icon(category):
+    shape = EVENT_MAP_ICONS.get(
+        category, EVENT_MAP_ICONS["기타"]
+    )
+
+    svg = (
+        '<svg xmlns="http://www.w3.org/2000/svg" '
+        'width="48" height="48" viewBox="0 0 24 24" '
+        'fill="none" stroke="white" stroke-width="1.8" '
+        'stroke-linecap="round" stroke-linejoin="round">'
+        f'{shape}</svg>'
+    )
+
+    encoded = base64.b64encode(
+        svg.encode("utf-8")
+    ).decode("ascii")
+
+    return {
+        "url": f"data:image/svg+xml;base64,{encoded}",
+        "width": 48,
+        "height": 48,
+        "anchorX": 24,
+        "anchorY": 24,
+    }
+# [C2] : SVG 아이콘을 Pydeck 이미지 데이터로 변환
+
 NO_CAT = ("#7a8580", "event", "#EEF1F0")
 PER_PAGE = [3, 5, 10]
 # 헤더 그래픽: 도시 스카이라인 · 노선 · 지하철 (직접 그린 단순 도형)
@@ -473,9 +520,12 @@ with main:
                         "event_time": str(r.start or ""),
                         # [C2] : 동일 행사 그룹화에 필요한 데이터 추가
 
-                        "color": subway_map._rgb(
-                            cat_style(r.category)[0]
-                        ) + [235],
+                        "color": subway_map._rgb(cat_style(r.category)[0]) + [235],
+
+                        # [C2] : 행사 분류별 아이콘 데이터 추가
+                        "map_icon": make_event_icon(r.category),
+                        # [C2] : 행사 분류별 아이콘 데이터 추가
+
                         "tooltip_level": esc(position_text),
                         "tooltip_count": ""
                     })
@@ -529,12 +579,19 @@ with main:
                             f'{row["venue"]} · '
                             f'{row["event_count"]}회 일정'
                         )
-                        # [C2] : 행사 툴팁 회차별 일정 줄바꿈
-                        row["tooltip_count"] = (
-                            "행사 일정\n"
-                            + "\n".join(row["schedules"])
-                        )
-                        # [C2] : 행사 툴팁 회차별 일정 줄바꿈
+
+                    # [C2] : 단일 행사 일정 표시 형식 통일
+                    else:
+                        row["sub"] = row["venue"]
+
+                    # [C2] : 행사 툴팁 회차별 일정 줄바꿈
+                    row["tooltip_count"] = (
+                        "행사 일정\n"
+                        + "\n".join(row["schedules"])
+                    )
+                    # [C2] : 행사 툴팁 회차별 일정 줄바꿈
+                    # [C2] : 단일 행사 일정 표시 형식 통일
+
                 # [C2] : 동일 행사 마커 그룹화
 
                 gids = {g for g in (shown["group_id"].dropna() if not shown.empty else [])}
@@ -622,8 +679,11 @@ with main:
                     row["tooltip_count"] = f"예측 이용 인원: {row['count_text']}"
 
                 # [C2]: 행사 마커와 혼잡도 마커 겹침 방지
+
+                # [C2] : 동일 역 주변 행사 마커 원형 분산
                 event_offsets = {}
 
+                # 연관 지하철역 좌표별 행사 그룹화
                 for row in venue_rows:
                     if not row["is_fallback"]:
                         continue
@@ -631,20 +691,44 @@ with main:
                     lon, lat = row["pos"]
                     key = (lon, lat)
 
-                    index = event_offsets.get(key, 0)
-                    event_offsets[key] = index + 1
+                    event_offsets.setdefault(key, []).append(row)
 
-                    # 같은 역의 여러 행사를 좌우로 분산
-                    offset_lon = (
-                        ((index + 1) // 2)
-                        * 0.0015
-                        * (1 if index % 2 else -1)
+                # 같은 역의 여러 행사를 좌우로 분산
+                # 기존 좌우 분산 방식에서 원형 분산 방식으로 개선
+                for (lon, lat), rows in event_offsets.items():
+
+                    count = len(rows)
+
+                    # 행사 수에 따라 분산 반경 조절
+                    radius = min(
+                        650,
+                        max(250, count * 100)
                     )
 
-                    row["pos"] = [
-                        lon + offset_lon,
-                        lat + 0.002
-                    ]
+                    for index, row in enumerate(rows):
+
+                        # 행사 수에 따라 각도 균등 분배
+                        angle = (
+                            math.pi / 2
+                            + 2 * math.pi * index / count
+                        )
+
+                        # 미터 단위 거리를 위도·경도로 변환
+                        offset_lat = (
+                            radius * math.sin(angle) / 111320
+                        )
+
+                        offset_lon = (
+                            radius * math.cos(angle)
+                            / (111320 * math.cos(math.radians(lat)))
+                        )
+
+                        row["pos"] = [
+                            lon + offset_lon,
+                            lat + offset_lat
+                        ]
+
+                # [C2] : 동일 역 주변 행사 마커 원형 분산
                 # [C2]: 행사 마커와 혼잡도 마커 겹침 방지
 
                 deck = subway_map.subway_deck(focus, levels=map_levels, counts=map_counts)
@@ -655,11 +739,52 @@ with main:
                                              get_fill_color="color", stroked=True,
                                              get_line_color=[41, 76, 70, 255], line_width_min_pixels=3, pickable=True))
                 # C2 행사 연관 역 레이어 수정-----
-                deck.layers.append(pdk.Layer("ScatterplotLayer", venue_rows, id="ev_venue", get_position="pos",
-                                             get_radius=160, radius_min_pixels=7, radius_max_pixels=12,
-                                             get_fill_color="color", stroked=True, get_line_color=[255, 255, 255, 255],
-                                             line_width_min_pixels=2, pickable=True))
-                
+                # [C2] : 행사 마커 배경 디자인 개선
+                deck.layers.append(
+                    pdk.Layer(
+                        "ScatterplotLayer",
+                        venue_rows,
+                        id="ev_venue",
+                        get_position="pos",
+                        # [C2] : 행사 마커 배경 크기 확대
+                        get_radius=160,
+                        radius_min_pixels=16,
+                        radius_max_pixels=18,
+                        # [C2] : 행사 마커 배경 크기 확대
+                        get_fill_color="color",
+                        stroked=True,
+                        get_line_color=[255, 255, 255, 255],
+                        line_width_min_pixels=2,
+                        pickable=True,
+                    )
+                )
+                # [C2] : 행사 마커 배경 디자인 개선
+
+                # [C2] : 행사 마커 중앙에 분류별 아이콘 표시
+                if venue_rows:
+                    deck.layers.append(
+                        pdk.Layer(
+                            "IconLayer",
+                            venue_rows,
+                            id="ev_icon",
+                            get_position="pos",
+                            get_icon="map_icon",
+
+                            # 아이콘 크기
+                            # [C2] : 행사 아이콘 크기 확대
+                            get_size=24,
+                            size_units="'pixels'",
+                            # [C2] : 행사 아이콘 크기 확대
+
+                            # 아이콘 중앙 정렬
+                            get_pixel_offset=[0, 0],
+
+                            billboard=True,
+                            pickable=False,
+                        )
+                    )
+                # [C2] : 행사 마커 중앙에 분류별 아이콘 표시
+
                 # [C2]: 행사명 겹침 방지를 위한 위치 분산 (추가)
                 for idx, row in enumerate(venue_rows):
                     offsets = [
@@ -681,12 +806,12 @@ with main:
                             get_position="pos",
                             get_text="label",
 
-                            # [C2] : 지도 확대·축소에 따른 행사명 크기 조절
-                            get_size=150,
-                            size_units="'meters'",
-                            size_min_pixels=0,
-                            size_max_pixels=14,
-                            # [C2] : 지도 확대·축소에 따른 행사명 크기 조절
+                            # [C2] : 행사명 가독성 개선
+                            get_size=12,
+                            size_units="'pixels'",
+                            size_min_pixels=12,
+                            size_max_pixels=12,
+                            # [C2] : 행사명 가독성 개선
 
                             get_color=[0, 0, 0, 255],
                             get_angle=0,
@@ -740,21 +865,311 @@ with main:
                 if failures:
                     st.caption(f"예측 실패 또는 무효 결과 {failures}개 제외")
 
-                with st.container(key="evx_mapbox"):
-                    st.pydeck_chart(deck, height=470, key=mkey, on_select=on_map, selection_mode="single-object")
-                legend = "".join(f'<span><i style="background:{c}"></i>{n}</span>'
-                                 for n, (c, *_r) in CAT_STYLE.items() if n != "전체")
-                st.markdown(f'<div class="evx-legend">{legend}<span><i class="st"></i>연관 지하철역</span></div>',
-                            unsafe_allow_html=True)
-                congestion_legend = "".join(
-                    f'<span><i style="background:{color}"></i>{level}</span>'
-                    for level, color in subway_map.CONGESTION_COLORS.items()
-                )
-                st.markdown(
-                    f'<div class="evx-legend"><b>예상 혼잡도</b>{congestion_legend}</div>',
-                    unsafe_allow_html=True
-                )
+                # [C2] : 지도 내부 표시 설정 패널 CSS
+                st.markdown("""
+                <style>
 
+                /* 지도 전체 컨테이너 */
+                .st-key-evx_map_overlay {
+                    position: relative;
+                }
+
+                /* [C2] : 지도 표시 설정 패널 반투명 디자인 개선 */
+
+                /* 지도 내부 표시 설정 패널 */
+                .st-key-evx_map_controls {
+                    position: absolute !important;
+                    top: 12px;
+                    right: 48px;
+                    width: 175px !important;
+                    z-index: 20;
+
+                    background: rgba(255, 255, 255, 0.85);
+                    backdrop-filter: blur(8px);
+                    -webkit-backdrop-filter: blur(8px);
+
+                    border: 1px solid rgba(255, 255, 255, 0.9);
+                    border-radius: 12px;
+                    box-shadow: 0 4px 16px rgba(41, 76, 70, 0.12);
+
+                    overflow: hidden;
+                }
+
+                /* [C2] : 지도 표시 설정 패널 반투명 디자인 개선 */
+                /* 설정 패널 테두리 정리 */
+                .st-key-evx_map_controls [data-testid="stExpander"] {
+                    border: none;
+                    background: transparent;
+                }
+
+                /* 체크박스 글자 크기 */
+                .st-key-evx_map_controls label p {
+                    font-size: 12px !important;
+                    color: #294C46;
+                }
+
+                /* 지도 영역 */
+                .st-key-evx_mapbox {
+                    position: relative;
+                    z-index: 1;
+                }
+
+                /* [C2] : 지도 내부 범례 패널 디자인 */
+
+                /* [C2] : 지도 내부 범례 여백 최적화 */
+
+                /* [C2] : 지도 범례 하단 위치 보정 */
+
+                /* 범례 패널 위치 */
+                .st-key-evx_map_legend {
+                    position: absolute !important;
+                    bottom: 32px;
+                    left: 12px;
+                    width: 220px !important;
+                    max-width: calc(100% - 24px);
+                    z-index: 20;
+                }
+
+                /* [C2] : 지도 범례 하단 위치 보정 */
+
+                /* [C2] : 지도 내부 범례 여백 최적화 */
+
+                /* [C2] : 지도 범례 패널 반투명 디자인 개선 */
+
+                /* 범례 패널 배경 */
+                .evx-overlay-legend {
+                    background: rgba(255, 255, 255, 0.85);
+                    backdrop-filter: blur(8px);
+                    -webkit-backdrop-filter: blur(8px);
+
+                    border: 1px solid rgba(255, 255, 255, 0.9);
+                    border-radius: 12px;
+                    padding: 12px;
+
+                    box-shadow: 0 4px 16px rgba(41, 76, 70, 0.12);
+
+                    color: #294C46;
+                    font-size: 11px;
+                }
+
+                /* [C2] : 지도 범례 패널 반투명 디자인 개선 */
+
+                /* 범례 제목 */
+                .evx-legend-title {
+                    font-size: 12px;
+                    font-weight: 700;
+                    margin-bottom: 8px;
+                }
+
+                /* 범례 2열 배치 */
+                .evx-legend-grid {
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    gap: 7px;
+                }
+
+                /* 범례 개별 항목 */
+                .evx-legend-item {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 5px;
+                    white-space: nowrap;
+                }
+
+                /* 행사 분류와 혼잡도 구분선 */
+                .evx-legend-divider {
+                    border-top: 1px solid #e2e8e5;
+                    margin: 10px 0;
+                }
+
+                /* [C2] : 지도 내부 범례 패널 디자인 */
+
+                /* [C2] : 지도 범례 접기 및 펼치기 디자인 */
+
+                /* 범례 제목 클릭 영역 */
+                .evx-legend-summary {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    font-size: 13px;
+                    font-weight: 700;
+                    cursor: pointer;
+                    list-style: none;
+                    user-select: none;
+                }
+
+                /* 기본 화살표 제거 */
+                .evx-legend-summary::-webkit-details-marker {
+                    display: none;
+                }
+
+                /* [C2] : 지도 범례 화살표 방향 반전 */
+
+                /* 접힌 상태 화살표 */
+                .evx-legend-summary::after {
+                    content: "";
+                    width: 7px;
+                    height: 7px;
+                    border-right: 2px solid #294C46;
+                    border-bottom: 2px solid #294C46;
+                    transform: rotate(225deg);
+                    margin-right: 3px;
+                }
+
+                /* 펼쳐진 상태 화살표 */
+                .evx-overlay-legend[open] > .evx-legend-summary::after {
+                    transform: rotate(45deg);
+                }
+
+                /* [C2] : 지도 범례 화살표 방향 반전 */
+
+                /* 범례 내부 콘텐츠 */
+                .evx-legend-content {
+                    border-top: 1px solid #e2e8e5;
+                    margin-top: 10px;
+                    padding-top: 10px;
+                }
+
+                /* 접힌 상태의 범례 패널 크기 */
+                .evx-overlay-legend:not([open]) {
+                    padding: 10px 12px;
+                }
+
+                /* [C2] : 지도 범례 접기 및 펼치기 디자인 */
+
+                </style>
+                """, unsafe_allow_html=True)
+                # [C2] : 지도 내부 표시 설정 패널 CSS
+
+                # [C2] : 지도 내부 표시 설정 패널 구현
+                with st.container(key="evx_map_overlay"):
+
+                    # [C2] : 지도 레이어 표시 설정
+                    with st.container(key="evx_map_controls"):
+                        with st.expander("지도 표시 설정", expanded=True):
+
+                            show_lines = st.checkbox(
+                                "지하철 노선",
+                                value=True,
+                                key="ev_show_lines"
+                            )
+
+                            show_congestion = st.checkbox(
+                                "역별 혼잡도",
+                                value=True,
+                                key="ev_show_congestion"
+                            )
+
+                            show_events = st.checkbox(
+                                "행사 마커",
+                                value=True,
+                                key="ev_show_events"
+                            )
+
+                            show_labels = st.checkbox(
+                                "행사명",
+                                value=True,
+                                key="ev_show_labels",
+                                disabled=not show_events
+                            )
+                    # [C2] : 지도 레이어 표시 설정
+
+                    # [C2] : 체크박스 선택에 따른 지도 레이어 ON/OFF
+                    layer_visibility = {
+                        "subway_lines": show_lines,
+                        "station_dots": show_congestion,
+                        "station_hit": show_congestion,
+                        "ev_station": show_congestion,
+                        "ev_venue": show_events,
+                        "ev_icon": show_events,
+                        "ev_label": show_events and show_labels,
+                    }
+
+                    for layer in deck.layers:
+                        layer.visible = layer_visibility.get(
+                            layer.id, True
+                        )
+                    # [C2] : 체크박스 선택에 따른 지도 레이어 ON/OFF
+
+                    with st.container(key="evx_mapbox"):
+                        st.pydeck_chart(
+                            deck,
+                            height=600,
+                            key=mkey,
+                            on_select=on_map,
+                            selection_mode="single-object"
+                        )
+
+                    # [C2] : 지도 내부 범례 패널 구현
+                    with st.container(key="evx_map_legend"):
+
+                        # [C2] : 행사 및 혼잡도 지도 범례 디자인 통일
+
+                        # 행사 분류별 아이콘 범례
+                        legend = "".join(
+                            f'<span class="evx-legend-item">'
+                            f'<span style="display:inline-flex; '
+                            f'align-items:center; justify-content:center; '
+                            f'width:22px; height:22px; '
+                            f'background:{c}; border-radius:50%;">'
+                            f'<img src="{make_event_icon(n)["url"]}" '
+                            f'width="15" height="15">'
+                            f'</span>{n}</span>'
+                            for n, (c, *_r) in CAT_STYLE.items()
+                            if n != "전체"
+                        )
+
+                        # 혼잡도 등급별 색상 범례
+                        congestion_legend = "".join(
+                            f'<span class="evx-legend-item">'
+                            f'<span style="width:10px; height:10px; '
+                            f'background:{color}; border-radius:50%;"></span>'
+                            f'{level}</span>'
+                            for level, color in subway_map.CONGESTION_COLORS.items()
+                        )
+
+                        # 행사 및 혼잡도 범례 통합 출력
+                        # [C2] : 지도 범례 접기 및 펼치기 기능 추가
+                        st.markdown(
+                            '<details class="evx-overlay-legend" open>'
+
+                            '<summary class="evx-legend-summary">'
+                            '지도 범례</summary>'
+
+                            '<div class="evx-legend-content">'
+
+                            '<div class="evx-legend-title">'
+                            '행사 분류</div>'
+
+                            '<div class="evx-legend-grid">'
+                            + legend +
+                            '</div>'
+
+                            '<div class="evx-legend-item" '
+                            'style="margin-top:6px;">'
+                            '<span style="width:12px; height:12px; '
+                            'border:2px solid #294C46; '
+                            'border-radius:50%;"></span>'
+                            '연관 지하철역</div>'
+
+                            '<div class="evx-legend-divider"></div>'
+
+                            '<div class="evx-legend-title">'
+                            '예상 혼잡도</div>'
+
+                            '<div class="evx-legend-grid">'
+                            + congestion_legend +
+                            '</div></div></details>',
+
+                            unsafe_allow_html=True
+                        )
+                        # [C2] : 지도 범례 접기 및 펼치기 기능 추가
+
+                        # [C2] : 행사 및 혼잡도 지도 범례 디자인 통일
+
+                    # [C2] : 지도 내부 범례 패널 구현
+
+                # [C2] : 지도 내부 표시 설정 패널 구현
                 # [C2] : 행사 지도 이용 안내 줄 간격 개선
                 if venue_rows:
                     notes = [
