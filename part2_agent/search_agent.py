@@ -8,6 +8,9 @@ from typing import Literal
 
 from dotenv import load_dotenv
 from pydantic import BaseModel
+import asyncio
+import threading
+
 from agents import Agent, Runner, WebSearchTool
 
 from .station_utils import supported_stations, normalize_station
@@ -107,9 +110,13 @@ SEARCH_INSTRUCTIONS = f"""
   (예: 강남역 질문에 코엑스·삼성역 행사) 그 행사를 대표 행사로 반환하지 않는다.
   이때 has_event는 false로 하고, 인근 다른 역의 행사로 note에만 기록한다.
   단, 위 지정 역명 대응표에서 같은 역으로 연결되는 장소는 같은 역으로 본다.
-- 개최 기간이 4일 이상 계속되는 전시, 상설 전시, 장기 공연, 장기 체험 행사는
-  특정 날짜·시간대의 혼잡을 만들지 않으므로 has_event를 false로 반환하고,
-  행사명과 기간은 note에만 기록한다. (개막일·폐막일 특별 행사는 예외)
+- 개최 기간이 4일 이상 계속되는 전시, 상설 전시, 장기 체험 행사처럼
+  정해진 시작 시각 없이 계속 열려 있는 행사는 특정 날짜·시간대의 혼잡을 만들지 않으므로
+  has_event를 false로 반환하고, 행사명과 기간은 note에만 기록한다. (개막일·폐막일 특별 행사는 예외)
+- 단, 공연 기간이 긴 공연(뮤지컬, 연극, 마술 공연, 콘서트 투어 등)이라도
+  요청한 날짜에 공연 회차(공연 시각)가 공식 출처로 확정되어 있으면 행사로 판단한다.
+  이때 has_event는 true로 하고, 그 날짜의 회차 시작 시각을 start_time에 넣는다.
+  요청한 날짜에 회차가 없거나 확인되지 않으면 has_event는 false로 하고 note에 기록한다.
 - 취소되거나 연기된 행사는 기존 일정만으로 개최를 확정하지 않는다.
 
 - 공식 공연, 콘서트, 스포츠 경기, 축제 등
@@ -246,10 +253,46 @@ search_agent = Agent(
 
 
 # 3. 다른 파트에서 부를 함수 (예외 처리 포함)
+# 검색 전용 이벤트 루프 (프로그램이 끝날 때까지 한 개만 계속 사용)
+_search_loop = None
+_search_loop_lock = threading.Lock()
+
+
+def _get_search_loop():
+    """검색 전용 이벤트 루프를 한 번만 만들고, 백그라운드 스레드에서 계속 돌린다."""
+    global _search_loop
+    with _search_loop_lock:
+        if _search_loop is None or _search_loop.is_closed():
+            _search_loop = asyncio.new_event_loop()
+            loop_thread = threading.Thread(
+                target=_search_loop.run_forever,
+                daemon=True,
+            )
+            loop_thread.start()
+    return _search_loop
+
+
+def _run_search_agent(question):
+    """검색 에이전트를 검색 전용 이벤트 루프에서 실행하고 결과를 기다린다.
+
+    - Streamlit처럼 이미 이벤트 루프가 돌고 있는 곳에서 Runner.run_sync를 쓰면
+      "This event loop is already running" 오류가 난다.
+    - 호출할 때마다 새 루프를 만들고 닫으면, OpenAI 연결이 닫힌 루프에 묶여
+      다음 호출에서 "Event loop is closed" 오류가 난다.
+    그래서 계속 살아 있는 루프 하나를 만들어 두고, 모든 검색을 그 루프에 맡긴다.
+    """
+    loop = _get_search_loop()
+    future = asyncio.run_coroutine_threadsafe(
+        Runner.run(search_agent, question),
+        loop,
+    )
+    return future.result()
+
+
 def search_event(question):
     """질문을 받아 행사 정보를 돌려준다."""
     try:
-        result = Runner.run_sync(search_agent, question)
+        result = _run_search_agent(question)
 
         info = result.final_output
 
