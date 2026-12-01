@@ -6,15 +6,8 @@ from datetime import datetime
 import pandas as pd
 from functools import lru_cache
 
-from part1_ml.events.live.live_culture_collection import collect_culture_events
-from part1_ml.events.live.live_stadium_collection import collect_stadium_events
-from part1_ml.events.live.live_olympic_collection import collect_olympic_events
-from part1_ml.events.live.live_sisul_collection import collect_sisul_events
-
-from part1_ml.events.live.live_event_preprocessing import (preprocess_culture, preprocess_stadium, preprocess_olympic, preprocess_sisul)
-
-from part1_ml.events.live.live_event_integration import integrate_live_events
-from part1_ml.events.live.live_event_features import generate_live_features
+from part1_ml.events.live.live_event_features import load_live_features
+from part1_ml.events.live._live_event_collection import LiveEventCollectionError
 
 from dotenv import load_dotenv
 from openai import OpenAI
@@ -36,39 +29,33 @@ model = "gpt-4o-mini"
 def load_live_events(date):
 
     print(f"[새로운 행사 데이터 수집] {date}")
-    
-    target = pd.Timestamp(date)
 
-    # 전날 및 다음날 행사의 영향까지 고려
-    lo = date
-    hi = date
+    features = load_live_features(date)
 
-    # 행사 데이터 수집 및 전처리
-    culture = preprocess_culture(
-        collect_culture_events(lo, hi), lo, hi
-    )
+    source_statuses = features.attrs.get("source_statuses", {})
 
-    stadium = preprocess_stadium(
-        collect_stadium_events(lo, hi), lo, hi
-    )
+    return features, source_statuses
 
-    olympic = preprocess_olympic(
-        collect_olympic_events(lo, hi), lo, hi
-    )
+# 역명, 날짜, 시간대별 실제 행사 피처 조회
+def get_matched_event_features(station, date, hour):
 
-    sisul = preprocess_sisul(
-        collect_sisul_events(lo, hi), lo, hi
-    )
+    station = normalize_station(station)
 
-    # 행사 데이터 통합 및 역명 매핑
-    events = integrate_live_events(
-        culture, stadium, olympic, sisul
-    )
+    features, source_statuses = load_live_events(date)
 
-    # 역명, 날짜, 시간대별 행사 Feature 생성
-    features = generate_live_features(events, date)
+    matched = features[
+        (features["station"] == station)
+        & (features["date"] == date)
+        & (features["hour"] == hour)
+        & (features["has_event"] == 1)
+    ]
 
-    return features
+    event_features = None
+
+    if not matched.empty:
+        event_features = matched.iloc[0].to_dict()
+
+    return event_features, source_statuses
 
 # 실제 행사 정보 조회
 def get_event_data(station, date, hour):
@@ -76,18 +63,14 @@ def get_event_data(station, date, hour):
     station = normalize_station(station)
 
     try:
-        features = load_live_events(date)
+        event_features, source_statuses = (
+            get_matched_event_features(station, date, hour)
+        )
+
         print("캐시 상태:", load_live_events.cache_info())
 
-        # 역명, 날짜, 시간 기준 필터링
-        matched = features[
-            (features["station"] == station)
-            & (features["date"] == date)
-            & (features["hour"] == hour)
-        ]
-
-        # 행사 정보가 조회되지 않은 경우
-        if matched.empty:
+        # 행사 피처가 조회되지 않은 경우
+        if event_features is None:
             return {
                 "found": False,
                 "station": station,
@@ -95,22 +78,39 @@ def get_event_data(station, date, hour):
                 "hour": hour,
                 "has_event": None,
                 "event_type": None,
+                "source_statuses": source_statuses,
                 "source": "행사 수집 데이터",
                 "status": "not_found"
             }
 
-        # 조회 결과를 JSON 호환 딕셔너리로 변환
+        # JSON 호환 형태로 변환
         result = json.loads(
-            matched.iloc[0].to_json(force_ascii=False)
+            pd.Series(event_features).to_json(force_ascii=False)
         )
 
         result["found"] = True
         result["has_event"] = bool(result["has_event"])
+        result["source_statuses"] = source_statuses
         result["source"] = "행사 API 및 크롤링 데이터"
         result["status"] = "success"
 
         return result
 
+    # 모든 행사 수집처 조회 실패
+    except LiveEventCollectionError as error:
+        return {
+            "found": False,
+            "station": station,
+            "date": date,
+            "hour": hour,
+            "has_event": None,
+            "event_type": None,
+            "source_statuses": error.source_statuses,
+            "status": "error",
+            "error": str(error)
+        }
+
+    # 기타 오류
     except Exception as error:
         return {
             "found": False,
@@ -159,7 +159,8 @@ def get_instructions():
     5. 역 이름은 임의로 변경하지 않고 함수에 전달한다.
        역명 정규화는 내부 함수에서 처리한다.
     6. 날짜는 YYYY-MM-DD 형식으로 변환한다.
-    7. 시간은 0~23 사이의 정수로 변환한다.
+    7. 시간은 수송일 기준 0 또는 5~23 사이의 정수로 변환한다.
+       지원하지 않는 시간대는 혼잡도 예측이 불가능하다고 안내한다.
     8. get_event_data를 호출하여 행사 정보를 우선 조회한다.
     9. found가 True이고 status가 success이면 조회 결과를 활용한다.
     10. found가 False이거나 status가 error이면
@@ -179,6 +180,32 @@ def get_instructions():
     15. 혼잡도 예측 결과는 predict_congestion의 반환값을 활용한다.
     16. 지원하지 않는 역이라는 오류가 반환되면
         다시 예측하지 않고 사용자에게 안내한다.
+    17. 상세 행사 피처(event_features)와 수집처 상태(source_statuses)는
+        내부 함수에서 직접 처리하므로 임의로 생성하지 않는다.
+
+    18. 웹 검색으로만 행사가 확인되고 상세 행사 피처가 없는 경우
+        event_features_missing 오류가 반환될 수 있다.
+        이 경우 행사를 반영한 혼잡도 예측이 불가능하다고 안내하고
+        동일한 조건으로 예측 함수를 반복 호출하지 않는다.
+
+    19. 상세 행사 피처가 부족하다는 이유로 행사 여부를 False로
+        변경하여 다시 예측하지 않는다.
+
+    20. 혼잡도 예측 결과의 event_status를 확인한다.
+        - confirmed: 행사 피처 존재 및 수집처 정상 판정
+        - partial: 행사 피처 존재 및 일부 수집처 불완전
+        - none: 수집된 행사 피처 없음 및 수집처 정상 판정
+        - unknown: 행사 피처 없음 및 수집처 불완전
+
+    21. event_status가 unknown이면 행사가 없다고 단정하지 않는다.
+        예측값이 반환된 경우 행사 영향이 확인되지 않은 상태의
+        예측값이라는 한계를 안내한다.
+
+    22. 수집처 상태에 partial 또는 raw_cache_stale이 표시된 경우
+        일부 행사 정보가 누락되거나 최신 정보가 아닐 수 있음을 안내한다.
+
+    23. event_status가 none이더라도 모든 실제 행사가 없다고
+        단정하지 않고 수집된 데이터 기준임을 안내한다.
 
     [행사 정보 조회 규칙]
     - 행사 정보만 질문한 경우 혼잡도 예측은 생략한다.
@@ -192,7 +219,7 @@ def get_instructions():
     - 행사 정보만 질문하고 시간이 지정되지 않았다면
     시간을 임의로 설정하지 않고 웹 검색을 활용한다.
 
-[답변 규칙]
+    [답변 규칙]
     - 사용자가 요청한 정보를 중심으로 자연스럽고 간결하게 답변한다.
     - 사용자가 요청하지 않은 정보를 불필요하게 나열하지 않는다.
     - 이전 대화에서 확인한 정보를 활용하여 후속 질문에 답변한다.
@@ -271,15 +298,62 @@ def handle_function_call(tool_call):
                 "station": station
             }
 
-        # 정규화된 역명으로 변경
         args["station"] = station
+
+        # 지원 시간대 검증
+        if args["hour"] not in (0, *range(5, 24)):
+            return {
+                "error": "해당 시간대는 혼잡도 예측을 지원하지 않습니다."
+            }
+
+        # 실제 행사 피처 및 수집 상태 조회
+        try:
+            event_features, source_statuses = (
+                get_matched_event_features(
+                    station,
+                    args["date"],
+                    args["hour"]
+                )
+            )
+
+        except LiveEventCollectionError as error:
+            event_features = None
+            source_statuses = error.source_statuses or {}
+
+        # 웹 검색으로만 행사가 확인된 경우
+        if args["has_event"] and event_features is None:
+            return {
+                "error": (
+                    "행사는 확인되었으나 상세 행사 피처가 부족하여 "
+                    "행사를 반영한 혼잡도 예측을 제공할 수 없습니다."
+                ),
+                "status": "event_features_missing",
+                "station": station,
+                "date": args["date"],
+                "hour": args["hour"],
+                "source_statuses": source_statuses
+            }
+
+        # 실제 행사 피처가 있는 경우
+        if event_features is not None:
+            args["has_event"] = True
+            args["event_type"] = event_features["event_type"]
+
+        # 행사 피처가 없는 경우
+        else:
+            args["has_event"] = False
+            args["event_type"] = "없음"
+
+        # 실제 행사 피처 및 수집 상태 전달
+        args["event_features"] = event_features
+        args["source_statuses"] = source_statuses
 
         # 혼잡도 예측 함수 실행
         result = predict_congestion(**args)
+        result["source_statuses"] = source_statuses
 
     # 등록되지 않은 함수
     else:
-
         result = {
             "error": "등록되지 않은 함수입니다."
         }
