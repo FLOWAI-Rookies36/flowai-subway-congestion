@@ -389,13 +389,34 @@ def render_chart():
             st.info("해당 역은 현재 예측 지원 대상이 아닙니다.")
         elif prediction_status == "error":
             st.warning("예측 데이터를 불러오지 못했습니다.")
-        else:
-            st.caption("승하차 합산 · 01~04시 미수집 (00시: 24시 이후, 05시: 06시 이전)")
-            st.caption(prediction_event_summary(df.get("event_status", [])))
-            st.caption("그래프 색상은 모델의 혼잡 단계 기준으로 표시됩니다.")
+
         fig = congestion_bar(df, now_hour if is_today else None)
         fig.update_layout(height=280, margin=dict(l=4, r=4, t=40, b=20))
         st.plotly_chart(fig, height=280, config={"displayModeBar": False}, key="home_chart")
+
+        # [C2] : 혼잡도 예측 안내 문구 하단 배치
+        # [C2] : 안내 문구 상단 여백 및 줄 간격 개선
+        if prediction_status == "ready":
+            st.markdown(
+                f"""
+                <div style="
+                    font-size:13px;
+                    color:#808080;
+                    line-height:1.4;
+                    margin-top:-12px;
+                    margin-bottom:0;
+                    padding:0;
+                ">
+                    승하차 합산 · 01~04시 미수집
+                    (00시: 24시 이후, 05시: 06시 이전)
+                    <br>
+                    {prediction_event_summary(df.get("event_status", []))}
+                </div>
+                """,
+                unsafe_allow_html=True
+            )
+        # [C2] : 안내 문구 상단 여백 및 줄 간격 개선
+        # [C2] : 혼잡도 예측 안내 문구 하단 배치
 
 
 def render_arrive():
